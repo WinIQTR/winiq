@@ -24,7 +24,7 @@ import {
 import { probabilityTone } from "@/lib/probability-tone";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
 import { MEMBERSHIP_PLAN_LABELS } from "@/lib/membership-access";
-import { loadDashboardPredictionSnapshot } from "@/lib/prediction-dashboard-snapshot";
+import { loadMemberMatchPrediction } from "@/lib/member-match-prediction";
 import { getPredictionLabel } from "@/lib/prediction-dashboard-shared";
 import { prisma } from "@/lib/prisma";
 import { loadMatchSquadSignals } from "@/lib/squad-signals";
@@ -137,12 +137,13 @@ export default async function MemberMatchDetailPage({
   const matchId = Number((await params).matchId);
   if (!Number.isInteger(matchId)) notFound();
 
-  const predictions = await loadDashboardPredictionSnapshot(5_000);
-  const prediction = predictions.find((item) => item.matchId === matchId);
-  if (!prediction) notFound();
+  const loaded = await loadMemberMatchPrediction(matchId);
+  if (!loaded) notFound();
+  const { prediction, hasPublishedPrediction } = loaded;
 
   const tr = (source: string) => translateUiText(source, "tr");
-  const showOdds = true;
+  // Never invent markets for DB-only fixtures — keep odds locked until published.
+  const showOdds = hasPublishedPrediction;
 
   const groups = buildBetMarketCatalog({
     matchId: prediction.matchId,
@@ -540,6 +541,18 @@ export default async function MemberMatchDetailPage({
                   <IconFlag />
                 </span>
                 <p className={styles.formText}>{formTip}</p>
+              </aside>
+            ) : null}
+            {!hasPublishedPrediction ? (
+              <aside className={styles.formStrip} aria-label={tr("Published model prediction is not available for this fixture yet.")}>
+                <span className={styles.formIcon}>
+                  <IconFlag />
+                </span>
+                <p className={styles.formText}>
+                  {tr(
+                    "Match context is available; published picks will appear when the model covers this fixture.",
+                  )}
+                </p>
               </aside>
             ) : null}
             {squadSignals &&

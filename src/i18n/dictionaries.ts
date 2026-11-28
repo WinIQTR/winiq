@@ -973,6 +973,14 @@ entries.push(
     en: "Form and market signals are limited for this fixture; open the analysis for detail.",
     tr: "Bu maç için form ve market sinyali sınırlı; ayrıntı için analizi açın.",
   },
+  {
+    en: "Published model prediction is not available for this fixture yet.",
+    tr: "Bu maç için yayımlanmış model tahmini henüz yok.",
+  },
+  {
+    en: "Match context is available; published picks will appear when the model covers this fixture.",
+    tr: "Maç bağlamı açık; model bu maçı kapsayınca yayımlanmış seçimler görünecek.",
+  },
   { en: "Today's strongest pick", tr: "Günün en güçlü tahmini" },
   { en: "Today's coupon suggestion", tr: "Günün kupon önerisi" },
   { en: "Combined odds", tr: "Toplam Oran" },
