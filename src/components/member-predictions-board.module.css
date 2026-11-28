@@ -397,21 +397,24 @@
   gap: 6px;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(37, 99, 235, 0.18);
-  color: #dbeafe;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  background: rgba(37, 99, 235, 0.28);
+  color: #eff6ff;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
 }
 
 .liveBadge[data-status="LIVE"] {
-  background: rgba(220, 38, 38, 0.22);
-  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(220, 38, 38, 0.35);
+  color: #fff1f2;
 }
 
 .liveBadge[data-status="FINISHED"] {
-  background: rgba(15, 118, 110, 0.22);
-  color: #99f6e4;
+  border-color: rgba(45, 212, 191, 0.45);
+  background: rgba(15, 118, 110, 0.42);
+  color: #ecfdf5;
 }
 
 .liveBadge em {
@@ -419,10 +422,12 @@
   font-size: 10px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: inherit;
 }
 
 .liveBadge strong {
   font-variant-numeric: tabular-nums;
+  color: inherit;
 }
 
 .favBtn {
@@ -1573,4 +1578,47 @@
 :global(html:not([data-theme])) .sideLink {
   background: #2563eb;
   font-weight: 700;
+}
+
+/* MS / live score pill — light theme needs dark ink on tinted fill */
+:global(html[data-theme="light"]) .liveBadge,
+:global(html:not([data-theme])) .liveBadge {
+  border: 1px solid #93c5fd;
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+:global(html[data-theme="light"]) .liveBadge[data-status="LIVE"],
+:global(html:not([data-theme])) .liveBadge[data-status="LIVE"] {
+  border-color: #fca5a5;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+:global(html[data-theme="light"]) .liveBadge[data-status="FINISHED"],
+:global(html:not([data-theme])) .liveBadge[data-status="FINISHED"] {
+  border-color: #5eead4;
+  background: #ccfbf1;
+  color: #115e59;
+}
+
+:global(html[data-theme="light"]) .liveBadge em,
+:global(html:not([data-theme])) .liveBadge em,
+:global(html[data-theme="light"]) .liveBadge strong,
+:global(html:not([data-theme])) .liveBadge strong {
+  color: inherit;
+}
+
+:global(html[data-theme="light"]) .favBtn,
+:global(html:not([data-theme])) .favBtn {
+  background: #0f172a;
+  border-color: #cbd5e1;
+  color: #e2e8f0;
+}
+
+:global(html[data-theme="light"]) .favBtn[data-on="true"],
+:global(html:not([data-theme])) .favBtn[data-on="true"] {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
 }

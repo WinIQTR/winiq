@@ -187,9 +187,23 @@ html:not([data-theme]) .app-shell .main-content [class*="confidenceBox"] small {
 
 html[data-theme="light"] .app-shell .main-content [class*="liveBadge"],
 html:not([data-theme]) .app-shell .main-content [class*="liveBadge"] {
-  background: #d1fae5 !important;
-  border-color: #6ee7b7 !important;
-  color: #047857 !important;
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1e3a8a !important;
+}
+
+html[data-theme="light"] .app-shell .main-content [class*="liveBadge"][data-status="LIVE"],
+html:not([data-theme]) .app-shell .main-content [class*="liveBadge"][data-status="LIVE"] {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+
+html[data-theme="light"] .app-shell .main-content [class*="liveBadge"][data-status="FINISHED"],
+html:not([data-theme]) .app-shell .main-content [class*="liveBadge"][data-status="FINISHED"] {
+  background: #ccfbf1 !important;
+  border-color: #5eead4 !important;
+  color: #115e59 !important;
 }
 
 html[data-theme="light"] .app-shell .main-content [class*="resetButton"],

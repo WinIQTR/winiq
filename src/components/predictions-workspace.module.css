@@ -3174,10 +3174,22 @@
 }
 :global(html[data-theme="light"]) .liveBadge,
 :global(html:not([data-theme])) .liveBadge {
-  background: #d1fae5 !important;
-  border-color: #6ee7b7 !important;
-  color: #047857 !important;
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1e3a8a !important;
   font-weight: 800 !important;
+}
+:global(html[data-theme="light"]) .liveBadge[data-status="LIVE"],
+:global(html:not([data-theme])) .liveBadge[data-status="LIVE"] {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+:global(html[data-theme="light"]) .liveBadge[data-status="FINISHED"],
+:global(html:not([data-theme])) .liveBadge[data-status="FINISHED"] {
+  background: #ccfbf1 !important;
+  border-color: #5eead4 !important;
+  color: #115e59 !important;
 }
 :global(html[data-theme="light"]) .toolbarSummary,
 :global(html:not([data-theme])) .toolbarSummary {
