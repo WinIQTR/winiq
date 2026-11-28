@@ -2,6 +2,30 @@ import { ACTIVE_SEASON_YEAR, isDateInSeason } from "@/config/season";
 import { loadDashboardPredictions } from "@/lib/prediction-dashboard";
 import { loadDashboardPredictionSnapshot } from "@/lib/prediction-dashboard-snapshot";
 import type { DashboardPrediction } from "@/lib/prediction-dashboard-shared";
+import {
+  applySpecialChipFilters,
+  parseSpecialOddsBand,
+  parseSpecialProbMin,
+  passesSpecialOddsFloor,
+  SPECIAL_ODDS_BANDS,
+  SPECIAL_ODDS_FLOOR_EXCLUSIVE,
+  SPECIAL_PROB_MIN_CHIPS,
+  specialChipsToEvalFilter,
+  type SpecialOddsBandId,
+  type SpecialProbMinChip,
+} from "@/lib/special-list-chips";
+
+export {
+  applySpecialChipFilters,
+  parseSpecialOddsBand,
+  parseSpecialProbMin,
+  passesSpecialOddsFloor,
+  SPECIAL_ODDS_BANDS,
+  SPECIAL_ODDS_FLOOR_EXCLUSIVE,
+  SPECIAL_PROB_MIN_CHIPS,
+  specialChipsToEvalFilter,
+};
+export type { SpecialOddsBandId, SpecialProbMinChip };
 
 export type SpecialListRange = "day" | "week";
 export type SpecialListDataSource = "LIVE" | "SNAPSHOT";
@@ -267,76 +291,6 @@ export function buildSpecialCandidates(
       (minProb == null || row.probability >= minProb) &&
       (maxProb == null || row.probability <= maxProb),
   );
-}
-
-/** Minimum model-% chips: All (null) or ≥N%. */
-export const SPECIAL_PROB_MIN_CHIPS = [50, 60, 70, 80, 90, 100] as const;
-export type SpecialProbMinChip = (typeof SPECIAL_PROB_MIN_CHIPS)[number];
-
-/**
- * Special List floor: only show fair odds strictly after 1.10
- * (excludes 1.01 … 1.10). Applies even when the odds chip is “All”.
- */
-export const SPECIAL_ODDS_FLOOR_EXCLUSIVE = 1.1;
-
-export const SPECIAL_ODDS_BANDS = [
-  /** >1.10 and <1.20 (id kept as lt120 for existing query URLs). */
-  { id: "lt120", min: 1.1, max: 1.2, minExclusive: true },
-  { id: "120_160", min: 1.2, max: 1.6, minExclusive: false },
-  { id: "160_190", min: 1.6, max: 1.9, minExclusive: false },
-  { id: "190_250", min: 1.9, max: 2.5, minExclusive: false },
-  { id: "250_300", min: 2.5, max: 3.0, minExclusive: false },
-  { id: "300p", min: 3.0, max: null, minExclusive: false },
-] as const;
-
-export type SpecialOddsBandId = (typeof SPECIAL_ODDS_BANDS)[number]["id"];
-
-export function passesSpecialOddsFloor(fairOdds: number): boolean {
-  return Number.isFinite(fairOdds) && fairOdds > SPECIAL_ODDS_FLOOR_EXCLUSIVE;
-}
-
-export function parseSpecialProbMin(value?: string | null): SpecialProbMinChip | null {
-  const n = Number(value);
-  return (SPECIAL_PROB_MIN_CHIPS as readonly number[]).includes(n)
-    ? (n as SpecialProbMinChip)
-    : null;
-}
-
-export function parseSpecialOddsBand(value?: string | null): SpecialOddsBandId | null {
-  return SPECIAL_ODDS_BANDS.some((band) => band.id === value)
-    ? (value as SpecialOddsBandId)
-    : null;
-}
-
-function matchesOddsBand(fairOdds: number, bandId: SpecialOddsBandId): boolean {
-  const band = SPECIAL_ODDS_BANDS.find((item) => item.id === bandId);
-  if (!band || !passesSpecialOddsFloor(fairOdds)) return false;
-  const aboveMin =
-    band.min == null
-      ? true
-      : band.minExclusive
-        ? fairOdds > band.min
-        : fairOdds >= band.min;
-  const belowMax = band.max == null ? true : fairOdds < band.max;
-  return aboveMin && belowMax;
-}
-
-/** Apply chip filters after candidates are built. */
-export function applySpecialChipFilters(
-  candidates: SpecialListCandidate[],
-  options: {
-    probMin?: SpecialProbMinChip | null;
-    oddsBand?: SpecialOddsBandId | null;
-  },
-): SpecialListCandidate[] {
-  const probMin = options.probMin ?? null;
-  const oddsBand = options.oddsBand ?? null;
-  return candidates.filter((row) => {
-    if (!passesSpecialOddsFloor(row.fairOdds)) return false;
-    if (probMin != null && row.probability < probMin) return false;
-    if (oddsBand != null && !matchesOddsBand(row.fairOdds, oddsBand)) return false;
-    return true;
-  });
 }
 
 export function sortSpecialCandidates(

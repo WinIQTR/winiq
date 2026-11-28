@@ -1014,6 +1014,18 @@ const popularPicks =
         awayVenueResults:
           teamFormMaps.away.get(match.awayTeamId) ?? [],
 
+        homeRecentGd:
+          teamFormMaps.overallGd.get(match.homeTeamId) ?? [],
+
+        awayRecentGd:
+          teamFormMaps.overallGd.get(match.awayTeamId) ?? [],
+
+        homeVenueGd:
+          teamFormMaps.homeGd.get(match.homeTeamId) ?? [],
+
+        awayVenueGd:
+          teamFormMaps.awayGd.get(match.awayTeamId) ?? [],
+
         popularMarketsSummary,
 
         awayTeamLogo:

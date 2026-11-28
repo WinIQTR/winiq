@@ -91,6 +91,14 @@ export type DashboardPrediction = {
   homeVenueResults?: ("W" | "D" | "L")[];
   /** Away team's last away-period results (oldest → newest). */
   awayVenueResults?: ("W" | "D" | "L")[];
+  /** Signed GD aligned with homeRecentResults (team perspective). */
+  homeRecentGd?: number[];
+  /** Signed GD aligned with awayRecentResults. */
+  awayRecentGd?: number[];
+  /** Signed GD aligned with homeVenueResults. */
+  homeVenueGd?: number[];
+  /** Signed GD aligned with awayVenueResults. */
+  awayVenueGd?: number[];
 
   popularMarketsSummary?: PopularMarketRow[];
 

@@ -1,3 +1,8 @@
+import {
+  inferEvalOutcome,
+  passesEvalFilter,
+  PUBLISH_EVAL_PRESET,
+} from "@/lib/eval-filter";
 import type { MarketLineMove } from "@/lib/market-line-move-shared";
 import { marketLineMoveKey } from "@/lib/market-line-move-shared";
 import {
@@ -113,6 +118,19 @@ export function buildMemberV2Desk(options: {
 
   const upcoming = options.predictions
     .filter((row) => isUpcoming(row, now))
+    .filter((row) => {
+      const top = row.topPicks?.[0];
+      const odds = fairOddsOf(row);
+      if (odds == null) return false;
+      return passesEvalFilter(
+        {
+          outcome: inferEvalOutcome(top?.selection),
+          odds,
+          probability: confidenceOf(row),
+        },
+        PUBLISH_EVAL_PRESET,
+      );
+    })
     .slice()
     .sort((a, b) => confidenceOf(b) - confidenceOf(a));
 

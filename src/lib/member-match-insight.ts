@@ -1,5 +1,9 @@
 import type { AppLocale } from "@/i18n/dictionaries";
 import type { DashboardPrediction } from "@/lib/prediction-dashboard-shared";
+import {
+  countMarginalResults,
+  MARGINAL_GD_THRESHOLD,
+} from "@/lib/team-form-margin";
 
 export type Translate = (source: string) => string;
 export type FormResult = "W" | "D" | "L";
@@ -17,6 +21,11 @@ export type MatchFormTipInput = {
   homeVenueResults?: FormResult[] | null;
   /** Away-only period (for the away team). */
   awayVenueResults?: FormResult[] | null;
+  /** Signed GD aligned with overall / venue strips. */
+  homeRecentGd?: number[] | null;
+  awayRecentGd?: number[] | null;
+  homeVenueGd?: number[] | null;
+  awayVenueGd?: number[] | null;
 };
 
 /**
@@ -141,6 +150,50 @@ function formLine(
   return null;
 }
 
+/**
+ * Convincing margin tip (|GD| ≥ 2). Prefers venue period when available.
+ */
+function marginalLine(
+  team: string,
+  results: FormResult[] | undefined | null,
+  gds: number[] | undefined | null,
+  side: FormSide,
+  t: Translate,
+): string | null {
+  const wins = countMarginalResults(results, gds, "win", MARGINAL_GD_THRESHOLD);
+  const losses = countMarginalResults(results, gds, "loss", MARGINAL_GD_THRESHOLD);
+  const n = Math.min(results?.length ?? 0, gds?.length ?? 0);
+  if (n < 3) return null;
+
+  if (wins >= 2 && wins >= losses) {
+    const key =
+      side === "home"
+        ? "{team} won {n} of their last {total} home matches by 2+ goals."
+        : side === "away"
+          ? "{team} won {n} of their last {total} away matches by 2+ goals."
+          : "{team} won {n} of their last {total} matches by 2+ goals.";
+    return t(key)
+      .replace("{team}", team)
+      .replace("{n}", String(wins))
+      .replace("{total}", String(n));
+  }
+
+  if (losses >= 2 && losses > wins) {
+    const key =
+      side === "home"
+        ? "{team} lost {n} of their last {total} home matches by 2+ goals."
+        : side === "away"
+          ? "{team} lost {n} of their last {total} away matches by 2+ goals."
+          : "{team} lost {n} of their last {total} matches by 2+ goals.";
+    return t(key)
+      .replace("{team}", team)
+      .replace("{n}", String(losses))
+      .replace("{total}", String(n));
+  }
+
+  return null;
+}
+
 function goalsLine(prediction: DashboardPrediction, t: Translate): string | null {
   const home = prediction.expectedHomeGoals;
   const away = prediction.expectedAwayGoals;
@@ -158,7 +211,8 @@ function goalsLine(prediction: DashboardPrediction, t: Translate): string | null
 
 /**
  * Form/streak tip only. Returns null when there is no honest signal.
- * Prefers venue-period tips when they are stronger than overall streaks.
+ * Prefers venue-period tips when they are stronger than overall streaks;
+ * falls back to convincing-margin (|GD|≥2) notes when streak text is thin.
  */
 export function buildMatchFormTip(input: MatchFormTipInput, t: Translate): string | null {
   const homeVenue = formLine(input.homeTeam, input.homeVenueResults, "home", t);
@@ -166,8 +220,37 @@ export function buildMatchFormTip(input: MatchFormTipInput, t: Translate): strin
   const homeOverall = formLine(input.homeTeam, input.homeRecentResults, "overall", t);
   const awayOverall = formLine(input.awayTeam, input.awayRecentResults, "overall", t);
 
-  const home = homeVenue ?? homeOverall;
-  const away = awayVenue ?? awayOverall;
+  const homeMarginalVenue = marginalLine(
+    input.homeTeam,
+    input.homeVenueResults,
+    input.homeVenueGd,
+    "home",
+    t,
+  );
+  const awayMarginalVenue = marginalLine(
+    input.awayTeam,
+    input.awayVenueResults,
+    input.awayVenueGd,
+    "away",
+    t,
+  );
+  const homeMarginalOverall = marginalLine(
+    input.homeTeam,
+    input.homeRecentResults,
+    input.homeRecentGd,
+    "overall",
+    t,
+  );
+  const awayMarginalOverall = marginalLine(
+    input.awayTeam,
+    input.awayRecentResults,
+    input.awayRecentGd,
+    "overall",
+    t,
+  );
+
+  const home = homeVenue ?? homeOverall ?? homeMarginalVenue ?? homeMarginalOverall;
+  const away = awayVenue ?? awayOverall ?? awayMarginalVenue ?? awayMarginalOverall;
 
   if (home && away) {
     const combined = `${home} ${away}`;
@@ -198,6 +281,10 @@ export function buildMatchCardInsight(
       awayRecentResults: prediction.awayRecentResults,
       homeVenueResults: prediction.homeVenueResults,
       awayVenueResults: prediction.awayVenueResults,
+      homeRecentGd: prediction.homeRecentGd,
+      awayRecentGd: prediction.awayRecentGd,
+      homeVenueGd: prediction.homeVenueGd,
+      awayVenueGd: prediction.awayVenueGd,
     },
     t,
   );
