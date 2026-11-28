@@ -24,6 +24,20 @@ const API_FOOTBALL_MIN_INTERVAL_MS =
       "7000",
   );
 
+/*
+ * Aynı endpoint+parametre için kısa TTL bellek önbelleği.
+ * Free günlük kotayı korur; canlı (live=) istekleri cache'e girmez.
+ *
+ * API_FOOTBALL_CACHE_TTL_MS="300000"  (varsayılan 5 dk)
+ * API_FOOTBALL_CACHE_TTL_MS="0"       (kapalı)
+ */
+const API_FOOTBALL_CACHE_TTL_MS =
+  Number(
+    process.env.API_FOOTBALL_CACHE_TTL_MS ??
+      "300000",
+  );
+
+const MAX_CACHE_ENTRIES = 500;
 const MAX_RETRY_COUNT = 5;
 
 type ApiFootballParameters = Record<
@@ -53,6 +67,21 @@ export type ApiFootballResponse<T> = {
   response: T;
 };
 
+export type ApiFootballRequestOptions = {
+  bypassRateLimit?: boolean;
+  /** Skip TTL memo for this call (still rate-limited unless bypassRateLimit). */
+  bypassCache?: boolean;
+  /** Override default TTL for this call; 0 disables caching for the write. */
+  cacheTtlMs?: number;
+};
+
+export type ApiFootballCacheStats = {
+  hits: number;
+  misses: number;
+  entries: number;
+  ttlMs: number;
+};
+
 export class ApiFootballError extends Error {
   constructor(
     message: string,
@@ -66,6 +95,15 @@ export class ApiFootballError extends Error {
 }
 
 let lastRequestStartedAt = 0;
+
+type CacheEntry = {
+  expiresAt: number;
+  payload: ApiFootballResponse<unknown>;
+};
+
+const responseCache = new Map<string, CacheEntry>();
+let cacheHits = 0;
+let cacheMisses = 0;
 
 function sleep(
   milliseconds: number,
@@ -159,15 +197,112 @@ function getRetryDelay(
   );
 }
 
+export function buildApiFootballCacheKey(
+  endpoint: string,
+  parameters: ApiFootballParameters = {},
+): string {
+  const normalizedEndpoint = endpoint
+    .replace(/^\/+/, "")
+    .replace(/\/+$/, "");
+
+  const parts = Object.entries(parameters)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => [key, String(value)] as const)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${value}`);
+
+  return parts.length
+    ? `${normalizedEndpoint}?${parts.join("&")}`
+    : normalizedEndpoint;
+}
+
+function isLiveOrVolatileRequest(
+  endpoint: string,
+  parameters: ApiFootballParameters,
+): boolean {
+  const path = endpoint.replace(/^\/+/, "").toLowerCase();
+  if (path === "status") return true;
+  if (parameters.live !== undefined) return true;
+  if (String(parameters.live ?? "").length > 0) return true;
+  return false;
+}
+
+function readCache<T>(
+  key: string,
+): ApiFootballResponse<T> | null {
+  const entry = responseCache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    responseCache.delete(key);
+    return null;
+  }
+  return entry.payload as ApiFootballResponse<T>;
+}
+
+function writeCache(
+  key: string,
+  payload: ApiFootballResponse<unknown>,
+  ttlMs: number,
+): void {
+  if (!Number.isFinite(ttlMs) || ttlMs <= 0) return;
+
+  if (responseCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey) responseCache.delete(oldestKey);
+  }
+
+  responseCache.set(key, {
+    expiresAt: Date.now() + ttlMs,
+    payload,
+  });
+}
+
+export function getApiFootballCacheStats(): ApiFootballCacheStats {
+  return {
+    hits: cacheHits,
+    misses: cacheMisses,
+    entries: responseCache.size,
+    ttlMs: Number.isFinite(API_FOOTBALL_CACHE_TTL_MS)
+      ? API_FOOTBALL_CACHE_TTL_MS
+      : 0,
+  };
+}
+
+export function clearApiFootballCache(): void {
+  responseCache.clear();
+  cacheHits = 0;
+  cacheMisses = 0;
+}
+
 export async function apiFootballRequest<T>(
   endpoint: string,
   parameters: ApiFootballParameters = {},
-  options?: { bypassRateLimit?: boolean },
+  options?: ApiFootballRequestOptions,
 ): Promise<ApiFootballResponse<T>> {
   if (!API_FOOTBALL_KEY) {
     throw new ApiFootballError(
       "API_FOOTBALL_KEY .env dosyasında tanımlı değil.",
     );
+  }
+
+  const cacheKey = buildApiFootballCacheKey(endpoint, parameters);
+  const effectiveTtl =
+    options?.cacheTtlMs ??
+    (Number.isFinite(API_FOOTBALL_CACHE_TTL_MS)
+      ? API_FOOTBALL_CACHE_TTL_MS
+      : 0);
+  const allowCache =
+    !options?.bypassCache &&
+    effectiveTtl > 0 &&
+    !isLiveOrVolatileRequest(endpoint, parameters);
+
+  if (allowCache) {
+    const cached = readCache<T>(cacheKey);
+    if (cached) {
+      cacheHits += 1;
+      return cached;
+    }
+    cacheMisses += 1;
   }
 
   const url =
@@ -299,6 +434,10 @@ export async function apiFootballRequest<T>(
           data.errors,
         )}`,
       );
+    }
+
+    if (allowCache) {
+      writeCache(cacheKey, data as ApiFootballResponse<unknown>, effectiveTtl);
     }
 
     return data;

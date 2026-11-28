@@ -231,3 +231,11 @@ export const PlayerLeaderboardKind = {
 } as const
 
 export type PlayerLeaderboardKind = (typeof PlayerLeaderboardKind)[keyof typeof PlayerLeaderboardKind]
+
+
+export const TransferDirection = {
+  IN: 'IN',
+  OUT: 'OUT'
+} as const
+
+export type TransferDirection = (typeof TransferDirection)[keyof typeof TransferDirection]

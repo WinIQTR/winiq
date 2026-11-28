@@ -414,6 +414,8 @@ model Team {
   matchEvents             MatchEvent[]
   teamSeasonApiStatistics TeamSeasonApiStatistic[]
   playerLeaderboardEntries PlayerLeaderboardEntry[]
+  coaches                 TeamCoach[]
+  transfers               TeamTransfer[]
 
   @@index([countryId])
 }
@@ -500,6 +502,7 @@ model Player {
   impactScores      PlayerImpactScore[]
   matchPerformances PlayerMatchPerformance[]
   leaderboardEntries PlayerLeaderboardEntry[]
+  transfers         TeamTransfer[]
 
   @@index([teamId])
   @@index([countryId])
@@ -1367,4 +1370,56 @@ model PlayerLeaderboardEntry {
 
   @@unique([seasonId, leagueId, kind, playerId])
   @@index([seasonId, leagueId, kind, rank])
+}
+
+/// Current/known coach for a club (API-Football /coachs).
+model TeamCoach {
+  id              Int       @id @default(autoincrement())
+  teamId          Int
+  apiId           Int       @unique
+  name            String
+  firstName       String?
+  lastName        String?
+  nationality     String?
+  photoUrl        String?
+  startDate       DateTime?
+  endDate         DateTime?
+  sourceUpdatedAt DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId, endDate])
+  @@index([teamId, startDate])
+}
+
+enum TransferDirection {
+  IN
+  OUT
+}
+
+/// Recent club transfers (API-Football /transfers), last windows only.
+model TeamTransfer {
+  id              Int               @id @default(autoincrement())
+  teamId          Int
+  /// API player id; 0 when the provider omits it (keeps the unique key dense).
+  playerApiId     Int               @default(0)
+  playerId        Int?
+  playerName      String
+  direction       TransferDirection
+  fromTeamName    String?
+  toTeamName      String?
+  transferDate    DateTime
+  transferType    String?
+  sourceUpdatedAt DateTime          @default(now())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  team   Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  player Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+
+  @@unique([teamId, playerApiId, transferDate, direction])
+  @@index([teamId, transferDate])
+  @@index([playerId])
 }

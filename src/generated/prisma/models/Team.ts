@@ -359,6 +359,8 @@ export type TeamWhereInput = {
   matchEvents?: Prisma.MatchEventListRelationFilter
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticListRelationFilter
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryListRelationFilter
+  coaches?: Prisma.TeamCoachListRelationFilter
+  transfers?: Prisma.TeamTransferListRelationFilter
 }
 
 export type TeamOrderByWithRelationInput = {
@@ -399,6 +401,8 @@ export type TeamOrderByWithRelationInput = {
   matchEvents?: Prisma.MatchEventOrderByRelationAggregateInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticOrderByRelationAggregateInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryOrderByRelationAggregateInput
+  coaches?: Prisma.TeamCoachOrderByRelationAggregateInput
+  transfers?: Prisma.TeamTransferOrderByRelationAggregateInput
 }
 
 export type TeamWhereUniqueInput = Prisma.AtLeast<{
@@ -442,6 +446,8 @@ export type TeamWhereUniqueInput = Prisma.AtLeast<{
   matchEvents?: Prisma.MatchEventListRelationFilter
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticListRelationFilter
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryListRelationFilter
+  coaches?: Prisma.TeamCoachListRelationFilter
+  transfers?: Prisma.TeamTransferListRelationFilter
 }, "id" | "apiId">
 
 export type TeamOrderByWithAggregationInput = {
@@ -530,6 +536,8 @@ export type TeamCreateInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateInput = {
@@ -569,6 +577,8 @@ export type TeamUncheckedCreateInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUpdateInput = {
@@ -607,6 +617,8 @@ export type TeamUpdateInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateInput = {
@@ -646,6 +658,8 @@ export type TeamUncheckedUpdateInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateManyInput = {
@@ -1114,6 +1128,34 @@ export type TeamUpdateOneWithoutPlayerLeaderboardEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TeamUpdateToOneWithWhereWithoutPlayerLeaderboardEntriesInput, Prisma.TeamUpdateWithoutPlayerLeaderboardEntriesInput>, Prisma.TeamUncheckedUpdateWithoutPlayerLeaderboardEntriesInput>
 }
 
+export type TeamCreateNestedOneWithoutCoachesInput = {
+  create?: Prisma.XOR<Prisma.TeamCreateWithoutCoachesInput, Prisma.TeamUncheckedCreateWithoutCoachesInput>
+  connectOrCreate?: Prisma.TeamCreateOrConnectWithoutCoachesInput
+  connect?: Prisma.TeamWhereUniqueInput
+}
+
+export type TeamUpdateOneRequiredWithoutCoachesNestedInput = {
+  create?: Prisma.XOR<Prisma.TeamCreateWithoutCoachesInput, Prisma.TeamUncheckedCreateWithoutCoachesInput>
+  connectOrCreate?: Prisma.TeamCreateOrConnectWithoutCoachesInput
+  upsert?: Prisma.TeamUpsertWithoutCoachesInput
+  connect?: Prisma.TeamWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TeamUpdateToOneWithWhereWithoutCoachesInput, Prisma.TeamUpdateWithoutCoachesInput>, Prisma.TeamUncheckedUpdateWithoutCoachesInput>
+}
+
+export type TeamCreateNestedOneWithoutTransfersInput = {
+  create?: Prisma.XOR<Prisma.TeamCreateWithoutTransfersInput, Prisma.TeamUncheckedCreateWithoutTransfersInput>
+  connectOrCreate?: Prisma.TeamCreateOrConnectWithoutTransfersInput
+  connect?: Prisma.TeamWhereUniqueInput
+}
+
+export type TeamUpdateOneRequiredWithoutTransfersNestedInput = {
+  create?: Prisma.XOR<Prisma.TeamCreateWithoutTransfersInput, Prisma.TeamUncheckedCreateWithoutTransfersInput>
+  connectOrCreate?: Prisma.TeamCreateOrConnectWithoutTransfersInput
+  upsert?: Prisma.TeamUpsertWithoutTransfersInput
+  connect?: Prisma.TeamWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TeamUpdateToOneWithWhereWithoutTransfersInput, Prisma.TeamUpdateWithoutTransfersInput>, Prisma.TeamUncheckedUpdateWithoutTransfersInput>
+}
+
 export type TeamCreateWithoutCountryInput = {
   apiId: number
   name: string
@@ -1149,6 +1191,8 @@ export type TeamCreateWithoutCountryInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutCountryInput = {
@@ -1187,6 +1231,8 @@ export type TeamUncheckedCreateWithoutCountryInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutCountryInput = {
@@ -1274,6 +1320,8 @@ export type TeamCreateWithoutPlayerMatchPerformancesInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutPlayerMatchPerformancesInput = {
@@ -1312,6 +1360,8 @@ export type TeamUncheckedCreateWithoutPlayerMatchPerformancesInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutPlayerMatchPerformancesInput = {
@@ -1365,6 +1415,8 @@ export type TeamUpdateWithoutPlayerMatchPerformancesInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutPlayerMatchPerformancesInput = {
@@ -1403,6 +1455,8 @@ export type TeamUncheckedUpdateWithoutPlayerMatchPerformancesInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutHomeMatchesInput = {
@@ -1440,6 +1494,8 @@ export type TeamCreateWithoutHomeMatchesInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutHomeMatchesInput = {
@@ -1478,6 +1534,8 @@ export type TeamUncheckedCreateWithoutHomeMatchesInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutHomeMatchesInput = {
@@ -1520,6 +1578,8 @@ export type TeamCreateWithoutAwayMatchesInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutAwayMatchesInput = {
@@ -1558,6 +1618,8 @@ export type TeamUncheckedCreateWithoutAwayMatchesInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutAwayMatchesInput = {
@@ -1611,6 +1673,8 @@ export type TeamUpdateWithoutHomeMatchesInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutHomeMatchesInput = {
@@ -1649,6 +1713,8 @@ export type TeamUncheckedUpdateWithoutHomeMatchesInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUpsertWithoutAwayMatchesInput = {
@@ -1697,6 +1763,8 @@ export type TeamUpdateWithoutAwayMatchesInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutAwayMatchesInput = {
@@ -1735,6 +1803,8 @@ export type TeamUncheckedUpdateWithoutAwayMatchesInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutPlayersInput = {
@@ -1772,6 +1842,8 @@ export type TeamCreateWithoutPlayersInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutPlayersInput = {
@@ -1810,6 +1882,8 @@ export type TeamUncheckedCreateWithoutPlayersInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutPlayersInput = {
@@ -1863,6 +1937,8 @@ export type TeamUpdateWithoutPlayersInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutPlayersInput = {
@@ -1901,6 +1977,8 @@ export type TeamUncheckedUpdateWithoutPlayersInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutPlayerSeasonStatisticsInput = {
@@ -1938,6 +2016,8 @@ export type TeamCreateWithoutPlayerSeasonStatisticsInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutPlayerSeasonStatisticsInput = {
@@ -1976,6 +2056,8 @@ export type TeamUncheckedCreateWithoutPlayerSeasonStatisticsInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutPlayerSeasonStatisticsInput = {
@@ -2029,6 +2111,8 @@ export type TeamUpdateWithoutPlayerSeasonStatisticsInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutPlayerSeasonStatisticsInput = {
@@ -2067,6 +2151,8 @@ export type TeamUncheckedUpdateWithoutPlayerSeasonStatisticsInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutInjuriesInput = {
@@ -2104,6 +2190,8 @@ export type TeamCreateWithoutInjuriesInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutInjuriesInput = {
@@ -2142,6 +2230,8 @@ export type TeamUncheckedCreateWithoutInjuriesInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutInjuriesInput = {
@@ -2195,6 +2285,8 @@ export type TeamUpdateWithoutInjuriesInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutInjuriesInput = {
@@ -2233,6 +2325,8 @@ export type TeamUncheckedUpdateWithoutInjuriesInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutLineupsInput = {
@@ -2270,6 +2364,8 @@ export type TeamCreateWithoutLineupsInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutLineupsInput = {
@@ -2308,6 +2404,8 @@ export type TeamUncheckedCreateWithoutLineupsInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutLineupsInput = {
@@ -2361,6 +2459,8 @@ export type TeamUpdateWithoutLineupsInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutLineupsInput = {
@@ -2399,6 +2499,8 @@ export type TeamUncheckedUpdateWithoutLineupsInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutLineupPlayersInput = {
@@ -2436,6 +2538,8 @@ export type TeamCreateWithoutLineupPlayersInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutLineupPlayersInput = {
@@ -2474,6 +2578,8 @@ export type TeamUncheckedCreateWithoutLineupPlayersInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutLineupPlayersInput = {
@@ -2527,6 +2633,8 @@ export type TeamUpdateWithoutLineupPlayersInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutLineupPlayersInput = {
@@ -2565,6 +2673,8 @@ export type TeamUncheckedUpdateWithoutLineupPlayersInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutPlayerImpactScoresInput = {
@@ -2602,6 +2712,8 @@ export type TeamCreateWithoutPlayerImpactScoresInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutPlayerImpactScoresInput = {
@@ -2640,6 +2752,8 @@ export type TeamUncheckedCreateWithoutPlayerImpactScoresInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutPlayerImpactScoresInput = {
@@ -2693,6 +2807,8 @@ export type TeamUpdateWithoutPlayerImpactScoresInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutPlayerImpactScoresInput = {
@@ -2731,6 +2847,8 @@ export type TeamUncheckedUpdateWithoutPlayerImpactScoresInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutSquadStrengthScoresInput = {
@@ -2768,6 +2886,8 @@ export type TeamCreateWithoutSquadStrengthScoresInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutSquadStrengthScoresInput = {
@@ -2806,6 +2926,8 @@ export type TeamUncheckedCreateWithoutSquadStrengthScoresInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutSquadStrengthScoresInput = {
@@ -2859,6 +2981,8 @@ export type TeamUpdateWithoutSquadStrengthScoresInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutSquadStrengthScoresInput = {
@@ -2897,6 +3021,8 @@ export type TeamUncheckedUpdateWithoutSquadStrengthScoresInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutFeatureValuesInput = {
@@ -2934,6 +3060,8 @@ export type TeamCreateWithoutFeatureValuesInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutFeatureValuesInput = {
@@ -2972,6 +3100,8 @@ export type TeamUncheckedCreateWithoutFeatureValuesInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutFeatureValuesInput = {
@@ -3025,6 +3155,8 @@ export type TeamUpdateWithoutFeatureValuesInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutFeatureValuesInput = {
@@ -3063,6 +3195,8 @@ export type TeamUncheckedUpdateWithoutFeatureValuesInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutTeamSeasonsInput = {
@@ -3100,6 +3234,8 @@ export type TeamCreateWithoutTeamSeasonsInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutTeamSeasonsInput = {
@@ -3138,6 +3274,8 @@ export type TeamUncheckedCreateWithoutTeamSeasonsInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutTeamSeasonsInput = {
@@ -3191,6 +3329,8 @@ export type TeamUpdateWithoutTeamSeasonsInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutTeamSeasonsInput = {
@@ -3229,6 +3369,8 @@ export type TeamUncheckedUpdateWithoutTeamSeasonsInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutDataQualitySnapshotsInput = {
@@ -3266,6 +3408,8 @@ export type TeamCreateWithoutDataQualitySnapshotsInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutDataQualitySnapshotsInput = {
@@ -3304,6 +3448,8 @@ export type TeamUncheckedCreateWithoutDataQualitySnapshotsInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutDataQualitySnapshotsInput = {
@@ -3357,6 +3503,8 @@ export type TeamUpdateWithoutDataQualitySnapshotsInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutDataQualitySnapshotsInput = {
@@ -3395,6 +3543,8 @@ export type TeamUncheckedUpdateWithoutDataQualitySnapshotsInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutMatchStatisticsInput = {
@@ -3432,6 +3582,8 @@ export type TeamCreateWithoutMatchStatisticsInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutMatchStatisticsInput = {
@@ -3470,6 +3622,8 @@ export type TeamUncheckedCreateWithoutMatchStatisticsInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutMatchStatisticsInput = {
@@ -3523,6 +3677,8 @@ export type TeamUpdateWithoutMatchStatisticsInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutMatchStatisticsInput = {
@@ -3561,6 +3717,8 @@ export type TeamUncheckedUpdateWithoutMatchStatisticsInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutLeagueStandingsInput = {
@@ -3598,6 +3756,8 @@ export type TeamCreateWithoutLeagueStandingsInput = {
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutLeagueStandingsInput = {
@@ -3636,6 +3796,8 @@ export type TeamUncheckedCreateWithoutLeagueStandingsInput = {
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutLeagueStandingsInput = {
@@ -3689,6 +3851,8 @@ export type TeamUpdateWithoutLeagueStandingsInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutLeagueStandingsInput = {
@@ -3727,6 +3891,8 @@ export type TeamUncheckedUpdateWithoutLeagueStandingsInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutMatchEventsInput = {
@@ -3764,6 +3930,8 @@ export type TeamCreateWithoutMatchEventsInput = {
   leagueStandings?: Prisma.LeagueStandingCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutMatchEventsInput = {
@@ -3802,6 +3970,8 @@ export type TeamUncheckedCreateWithoutMatchEventsInput = {
   leagueStandings?: Prisma.LeagueStandingUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutMatchEventsInput = {
@@ -3855,6 +4025,8 @@ export type TeamUpdateWithoutMatchEventsInput = {
   leagueStandings?: Prisma.LeagueStandingUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutMatchEventsInput = {
@@ -3893,6 +4065,8 @@ export type TeamUncheckedUpdateWithoutMatchEventsInput = {
   leagueStandings?: Prisma.LeagueStandingUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutTeamSeasonApiStatisticsInput = {
@@ -3930,6 +4104,8 @@ export type TeamCreateWithoutTeamSeasonApiStatisticsInput = {
   leagueStandings?: Prisma.LeagueStandingCreateNestedManyWithoutTeamInput
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutTeamSeasonApiStatisticsInput = {
@@ -3968,6 +4144,8 @@ export type TeamUncheckedCreateWithoutTeamSeasonApiStatisticsInput = {
   leagueStandings?: Prisma.LeagueStandingUncheckedCreateNestedManyWithoutTeamInput
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutTeamSeasonApiStatisticsInput = {
@@ -4021,6 +4199,8 @@ export type TeamUpdateWithoutTeamSeasonApiStatisticsInput = {
   leagueStandings?: Prisma.LeagueStandingUpdateManyWithoutTeamNestedInput
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutTeamSeasonApiStatisticsInput = {
@@ -4059,6 +4239,8 @@ export type TeamUncheckedUpdateWithoutTeamSeasonApiStatisticsInput = {
   leagueStandings?: Prisma.LeagueStandingUncheckedUpdateManyWithoutTeamNestedInput
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateWithoutPlayerLeaderboardEntriesInput = {
@@ -4096,6 +4278,8 @@ export type TeamCreateWithoutPlayerLeaderboardEntriesInput = {
   leagueStandings?: Prisma.LeagueStandingCreateNestedManyWithoutTeamInput
   matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
 }
 
 export type TeamUncheckedCreateWithoutPlayerLeaderboardEntriesInput = {
@@ -4134,6 +4318,8 @@ export type TeamUncheckedCreateWithoutPlayerLeaderboardEntriesInput = {
   leagueStandings?: Prisma.LeagueStandingUncheckedCreateNestedManyWithoutTeamInput
   matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
 }
 
 export type TeamCreateOrConnectWithoutPlayerLeaderboardEntriesInput = {
@@ -4187,6 +4373,8 @@ export type TeamUpdateWithoutPlayerLeaderboardEntriesInput = {
   leagueStandings?: Prisma.LeagueStandingUpdateManyWithoutTeamNestedInput
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutPlayerLeaderboardEntriesInput = {
@@ -4225,6 +4413,356 @@ export type TeamUncheckedUpdateWithoutPlayerLeaderboardEntriesInput = {
   leagueStandings?: Prisma.LeagueStandingUncheckedUpdateManyWithoutTeamNestedInput
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
+}
+
+export type TeamCreateWithoutCoachesInput = {
+  apiId: number
+  name: string
+  shortName?: string | null
+  code?: string | null
+  logoUrl?: string | null
+  founded?: number | null
+  national?: boolean
+  venueApiId?: number | null
+  venueName?: string | null
+  venueAddress?: string | null
+  venueCity?: string | null
+  venueCapacity?: number | null
+  venueSurface?: string | null
+  venueImageUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  country?: Prisma.CountryCreateNestedOneWithoutTeamsInput
+  homeMatches?: Prisma.MatchCreateNestedManyWithoutHomeTeamInput
+  awayMatches?: Prisma.MatchCreateNestedManyWithoutAwayTeamInput
+  players?: Prisma.PlayerCreateNestedManyWithoutTeamInput
+  playerSeasonStatistics?: Prisma.PlayerSeasonStatisticCreateNestedManyWithoutTeamInput
+  injuries?: Prisma.InjuryCreateNestedManyWithoutTeamInput
+  lineups?: Prisma.LineupCreateNestedManyWithoutTeamInput
+  lineupPlayers?: Prisma.LineupPlayerCreateNestedManyWithoutTeamInput
+  playerImpactScores?: Prisma.PlayerImpactScoreCreateNestedManyWithoutTeamInput
+  squadStrengthScores?: Prisma.SquadStrengthScoreCreateNestedManyWithoutTeamInput
+  featureValues?: Prisma.MatchFeatureValueCreateNestedManyWithoutTeamInput
+  teamSeasons?: Prisma.TeamSeasonCreateNestedManyWithoutTeamInput
+  dataQualitySnapshots?: Prisma.DataQualitySnapshotCreateNestedManyWithoutTeamInput
+  playerMatchPerformances?: Prisma.PlayerMatchPerformanceCreateNestedManyWithoutTeamInput
+  matchStatistics?: Prisma.MatchTeamStatisticCreateNestedManyWithoutTeamInput
+  leagueStandings?: Prisma.LeagueStandingCreateNestedManyWithoutTeamInput
+  matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
+  teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
+  playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferCreateNestedManyWithoutTeamInput
+}
+
+export type TeamUncheckedCreateWithoutCoachesInput = {
+  id?: number
+  apiId: number
+  name: string
+  shortName?: string | null
+  code?: string | null
+  logoUrl?: string | null
+  countryId?: number | null
+  founded?: number | null
+  national?: boolean
+  venueApiId?: number | null
+  venueName?: string | null
+  venueAddress?: string | null
+  venueCity?: string | null
+  venueCapacity?: number | null
+  venueSurface?: string | null
+  venueImageUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  homeMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHomeTeamInput
+  awayMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutAwayTeamInput
+  players?: Prisma.PlayerUncheckedCreateNestedManyWithoutTeamInput
+  playerSeasonStatistics?: Prisma.PlayerSeasonStatisticUncheckedCreateNestedManyWithoutTeamInput
+  injuries?: Prisma.InjuryUncheckedCreateNestedManyWithoutTeamInput
+  lineups?: Prisma.LineupUncheckedCreateNestedManyWithoutTeamInput
+  lineupPlayers?: Prisma.LineupPlayerUncheckedCreateNestedManyWithoutTeamInput
+  playerImpactScores?: Prisma.PlayerImpactScoreUncheckedCreateNestedManyWithoutTeamInput
+  squadStrengthScores?: Prisma.SquadStrengthScoreUncheckedCreateNestedManyWithoutTeamInput
+  featureValues?: Prisma.MatchFeatureValueUncheckedCreateNestedManyWithoutTeamInput
+  teamSeasons?: Prisma.TeamSeasonUncheckedCreateNestedManyWithoutTeamInput
+  dataQualitySnapshots?: Prisma.DataQualitySnapshotUncheckedCreateNestedManyWithoutTeamInput
+  playerMatchPerformances?: Prisma.PlayerMatchPerformanceUncheckedCreateNestedManyWithoutTeamInput
+  matchStatistics?: Prisma.MatchTeamStatisticUncheckedCreateNestedManyWithoutTeamInput
+  leagueStandings?: Prisma.LeagueStandingUncheckedCreateNestedManyWithoutTeamInput
+  matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
+  teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
+  playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  transfers?: Prisma.TeamTransferUncheckedCreateNestedManyWithoutTeamInput
+}
+
+export type TeamCreateOrConnectWithoutCoachesInput = {
+  where: Prisma.TeamWhereUniqueInput
+  create: Prisma.XOR<Prisma.TeamCreateWithoutCoachesInput, Prisma.TeamUncheckedCreateWithoutCoachesInput>
+}
+
+export type TeamUpsertWithoutCoachesInput = {
+  update: Prisma.XOR<Prisma.TeamUpdateWithoutCoachesInput, Prisma.TeamUncheckedUpdateWithoutCoachesInput>
+  create: Prisma.XOR<Prisma.TeamCreateWithoutCoachesInput, Prisma.TeamUncheckedCreateWithoutCoachesInput>
+  where?: Prisma.TeamWhereInput
+}
+
+export type TeamUpdateToOneWithWhereWithoutCoachesInput = {
+  where?: Prisma.TeamWhereInput
+  data: Prisma.XOR<Prisma.TeamUpdateWithoutCoachesInput, Prisma.TeamUncheckedUpdateWithoutCoachesInput>
+}
+
+export type TeamUpdateWithoutCoachesInput = {
+  apiId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  founded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  national?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  venueApiId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  venueName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  venueSurface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  country?: Prisma.CountryUpdateOneWithoutTeamsNestedInput
+  homeMatches?: Prisma.MatchUpdateManyWithoutHomeTeamNestedInput
+  awayMatches?: Prisma.MatchUpdateManyWithoutAwayTeamNestedInput
+  players?: Prisma.PlayerUpdateManyWithoutTeamNestedInput
+  playerSeasonStatistics?: Prisma.PlayerSeasonStatisticUpdateManyWithoutTeamNestedInput
+  injuries?: Prisma.InjuryUpdateManyWithoutTeamNestedInput
+  lineups?: Prisma.LineupUpdateManyWithoutTeamNestedInput
+  lineupPlayers?: Prisma.LineupPlayerUpdateManyWithoutTeamNestedInput
+  playerImpactScores?: Prisma.PlayerImpactScoreUpdateManyWithoutTeamNestedInput
+  squadStrengthScores?: Prisma.SquadStrengthScoreUpdateManyWithoutTeamNestedInput
+  featureValues?: Prisma.MatchFeatureValueUpdateManyWithoutTeamNestedInput
+  teamSeasons?: Prisma.TeamSeasonUpdateManyWithoutTeamNestedInput
+  dataQualitySnapshots?: Prisma.DataQualitySnapshotUpdateManyWithoutTeamNestedInput
+  playerMatchPerformances?: Prisma.PlayerMatchPerformanceUpdateManyWithoutTeamNestedInput
+  matchStatistics?: Prisma.MatchTeamStatisticUpdateManyWithoutTeamNestedInput
+  leagueStandings?: Prisma.LeagueStandingUpdateManyWithoutTeamNestedInput
+  matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
+  teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
+  playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
+}
+
+export type TeamUncheckedUpdateWithoutCoachesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  apiId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  founded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  national?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  venueApiId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  venueName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  venueSurface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  homeMatches?: Prisma.MatchUncheckedUpdateManyWithoutHomeTeamNestedInput
+  awayMatches?: Prisma.MatchUncheckedUpdateManyWithoutAwayTeamNestedInput
+  players?: Prisma.PlayerUncheckedUpdateManyWithoutTeamNestedInput
+  playerSeasonStatistics?: Prisma.PlayerSeasonStatisticUncheckedUpdateManyWithoutTeamNestedInput
+  injuries?: Prisma.InjuryUncheckedUpdateManyWithoutTeamNestedInput
+  lineups?: Prisma.LineupUncheckedUpdateManyWithoutTeamNestedInput
+  lineupPlayers?: Prisma.LineupPlayerUncheckedUpdateManyWithoutTeamNestedInput
+  playerImpactScores?: Prisma.PlayerImpactScoreUncheckedUpdateManyWithoutTeamNestedInput
+  squadStrengthScores?: Prisma.SquadStrengthScoreUncheckedUpdateManyWithoutTeamNestedInput
+  featureValues?: Prisma.MatchFeatureValueUncheckedUpdateManyWithoutTeamNestedInput
+  teamSeasons?: Prisma.TeamSeasonUncheckedUpdateManyWithoutTeamNestedInput
+  dataQualitySnapshots?: Prisma.DataQualitySnapshotUncheckedUpdateManyWithoutTeamNestedInput
+  playerMatchPerformances?: Prisma.PlayerMatchPerformanceUncheckedUpdateManyWithoutTeamNestedInput
+  matchStatistics?: Prisma.MatchTeamStatisticUncheckedUpdateManyWithoutTeamNestedInput
+  leagueStandings?: Prisma.LeagueStandingUncheckedUpdateManyWithoutTeamNestedInput
+  matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
+  teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
+  playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
+}
+
+export type TeamCreateWithoutTransfersInput = {
+  apiId: number
+  name: string
+  shortName?: string | null
+  code?: string | null
+  logoUrl?: string | null
+  founded?: number | null
+  national?: boolean
+  venueApiId?: number | null
+  venueName?: string | null
+  venueAddress?: string | null
+  venueCity?: string | null
+  venueCapacity?: number | null
+  venueSurface?: string | null
+  venueImageUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  country?: Prisma.CountryCreateNestedOneWithoutTeamsInput
+  homeMatches?: Prisma.MatchCreateNestedManyWithoutHomeTeamInput
+  awayMatches?: Prisma.MatchCreateNestedManyWithoutAwayTeamInput
+  players?: Prisma.PlayerCreateNestedManyWithoutTeamInput
+  playerSeasonStatistics?: Prisma.PlayerSeasonStatisticCreateNestedManyWithoutTeamInput
+  injuries?: Prisma.InjuryCreateNestedManyWithoutTeamInput
+  lineups?: Prisma.LineupCreateNestedManyWithoutTeamInput
+  lineupPlayers?: Prisma.LineupPlayerCreateNestedManyWithoutTeamInput
+  playerImpactScores?: Prisma.PlayerImpactScoreCreateNestedManyWithoutTeamInput
+  squadStrengthScores?: Prisma.SquadStrengthScoreCreateNestedManyWithoutTeamInput
+  featureValues?: Prisma.MatchFeatureValueCreateNestedManyWithoutTeamInput
+  teamSeasons?: Prisma.TeamSeasonCreateNestedManyWithoutTeamInput
+  dataQualitySnapshots?: Prisma.DataQualitySnapshotCreateNestedManyWithoutTeamInput
+  playerMatchPerformances?: Prisma.PlayerMatchPerformanceCreateNestedManyWithoutTeamInput
+  matchStatistics?: Prisma.MatchTeamStatisticCreateNestedManyWithoutTeamInput
+  leagueStandings?: Prisma.LeagueStandingCreateNestedManyWithoutTeamInput
+  matchEvents?: Prisma.MatchEventCreateNestedManyWithoutTeamInput
+  teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticCreateNestedManyWithoutTeamInput
+  playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachCreateNestedManyWithoutTeamInput
+}
+
+export type TeamUncheckedCreateWithoutTransfersInput = {
+  id?: number
+  apiId: number
+  name: string
+  shortName?: string | null
+  code?: string | null
+  logoUrl?: string | null
+  countryId?: number | null
+  founded?: number | null
+  national?: boolean
+  venueApiId?: number | null
+  venueName?: string | null
+  venueAddress?: string | null
+  venueCity?: string | null
+  venueCapacity?: number | null
+  venueSurface?: string | null
+  venueImageUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  homeMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHomeTeamInput
+  awayMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutAwayTeamInput
+  players?: Prisma.PlayerUncheckedCreateNestedManyWithoutTeamInput
+  playerSeasonStatistics?: Prisma.PlayerSeasonStatisticUncheckedCreateNestedManyWithoutTeamInput
+  injuries?: Prisma.InjuryUncheckedCreateNestedManyWithoutTeamInput
+  lineups?: Prisma.LineupUncheckedCreateNestedManyWithoutTeamInput
+  lineupPlayers?: Prisma.LineupPlayerUncheckedCreateNestedManyWithoutTeamInput
+  playerImpactScores?: Prisma.PlayerImpactScoreUncheckedCreateNestedManyWithoutTeamInput
+  squadStrengthScores?: Prisma.SquadStrengthScoreUncheckedCreateNestedManyWithoutTeamInput
+  featureValues?: Prisma.MatchFeatureValueUncheckedCreateNestedManyWithoutTeamInput
+  teamSeasons?: Prisma.TeamSeasonUncheckedCreateNestedManyWithoutTeamInput
+  dataQualitySnapshots?: Prisma.DataQualitySnapshotUncheckedCreateNestedManyWithoutTeamInput
+  playerMatchPerformances?: Prisma.PlayerMatchPerformanceUncheckedCreateNestedManyWithoutTeamInput
+  matchStatistics?: Prisma.MatchTeamStatisticUncheckedCreateNestedManyWithoutTeamInput
+  leagueStandings?: Prisma.LeagueStandingUncheckedCreateNestedManyWithoutTeamInput
+  matchEvents?: Prisma.MatchEventUncheckedCreateNestedManyWithoutTeamInput
+  teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedCreateNestedManyWithoutTeamInput
+  playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedCreateNestedManyWithoutTeamInput
+  coaches?: Prisma.TeamCoachUncheckedCreateNestedManyWithoutTeamInput
+}
+
+export type TeamCreateOrConnectWithoutTransfersInput = {
+  where: Prisma.TeamWhereUniqueInput
+  create: Prisma.XOR<Prisma.TeamCreateWithoutTransfersInput, Prisma.TeamUncheckedCreateWithoutTransfersInput>
+}
+
+export type TeamUpsertWithoutTransfersInput = {
+  update: Prisma.XOR<Prisma.TeamUpdateWithoutTransfersInput, Prisma.TeamUncheckedUpdateWithoutTransfersInput>
+  create: Prisma.XOR<Prisma.TeamCreateWithoutTransfersInput, Prisma.TeamUncheckedCreateWithoutTransfersInput>
+  where?: Prisma.TeamWhereInput
+}
+
+export type TeamUpdateToOneWithWhereWithoutTransfersInput = {
+  where?: Prisma.TeamWhereInput
+  data: Prisma.XOR<Prisma.TeamUpdateWithoutTransfersInput, Prisma.TeamUncheckedUpdateWithoutTransfersInput>
+}
+
+export type TeamUpdateWithoutTransfersInput = {
+  apiId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  founded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  national?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  venueApiId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  venueName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  venueSurface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  country?: Prisma.CountryUpdateOneWithoutTeamsNestedInput
+  homeMatches?: Prisma.MatchUpdateManyWithoutHomeTeamNestedInput
+  awayMatches?: Prisma.MatchUpdateManyWithoutAwayTeamNestedInput
+  players?: Prisma.PlayerUpdateManyWithoutTeamNestedInput
+  playerSeasonStatistics?: Prisma.PlayerSeasonStatisticUpdateManyWithoutTeamNestedInput
+  injuries?: Prisma.InjuryUpdateManyWithoutTeamNestedInput
+  lineups?: Prisma.LineupUpdateManyWithoutTeamNestedInput
+  lineupPlayers?: Prisma.LineupPlayerUpdateManyWithoutTeamNestedInput
+  playerImpactScores?: Prisma.PlayerImpactScoreUpdateManyWithoutTeamNestedInput
+  squadStrengthScores?: Prisma.SquadStrengthScoreUpdateManyWithoutTeamNestedInput
+  featureValues?: Prisma.MatchFeatureValueUpdateManyWithoutTeamNestedInput
+  teamSeasons?: Prisma.TeamSeasonUpdateManyWithoutTeamNestedInput
+  dataQualitySnapshots?: Prisma.DataQualitySnapshotUpdateManyWithoutTeamNestedInput
+  playerMatchPerformances?: Prisma.PlayerMatchPerformanceUpdateManyWithoutTeamNestedInput
+  matchStatistics?: Prisma.MatchTeamStatisticUpdateManyWithoutTeamNestedInput
+  leagueStandings?: Prisma.LeagueStandingUpdateManyWithoutTeamNestedInput
+  matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
+  teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
+  playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+}
+
+export type TeamUncheckedUpdateWithoutTransfersInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  apiId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  founded?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  national?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  venueApiId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  venueName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  venueSurface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  venueImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  homeMatches?: Prisma.MatchUncheckedUpdateManyWithoutHomeTeamNestedInput
+  awayMatches?: Prisma.MatchUncheckedUpdateManyWithoutAwayTeamNestedInput
+  players?: Prisma.PlayerUncheckedUpdateManyWithoutTeamNestedInput
+  playerSeasonStatistics?: Prisma.PlayerSeasonStatisticUncheckedUpdateManyWithoutTeamNestedInput
+  injuries?: Prisma.InjuryUncheckedUpdateManyWithoutTeamNestedInput
+  lineups?: Prisma.LineupUncheckedUpdateManyWithoutTeamNestedInput
+  lineupPlayers?: Prisma.LineupPlayerUncheckedUpdateManyWithoutTeamNestedInput
+  playerImpactScores?: Prisma.PlayerImpactScoreUncheckedUpdateManyWithoutTeamNestedInput
+  squadStrengthScores?: Prisma.SquadStrengthScoreUncheckedUpdateManyWithoutTeamNestedInput
+  featureValues?: Prisma.MatchFeatureValueUncheckedUpdateManyWithoutTeamNestedInput
+  teamSeasons?: Prisma.TeamSeasonUncheckedUpdateManyWithoutTeamNestedInput
+  dataQualitySnapshots?: Prisma.DataQualitySnapshotUncheckedUpdateManyWithoutTeamNestedInput
+  playerMatchPerformances?: Prisma.PlayerMatchPerformanceUncheckedUpdateManyWithoutTeamNestedInput
+  matchStatistics?: Prisma.MatchTeamStatisticUncheckedUpdateManyWithoutTeamNestedInput
+  leagueStandings?: Prisma.LeagueStandingUncheckedUpdateManyWithoutTeamNestedInput
+  matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
+  teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
+  playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamCreateManyCountryInput = {
@@ -4282,6 +4820,8 @@ export type TeamUpdateWithoutCountryInput = {
   matchEvents?: Prisma.MatchEventUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateWithoutCountryInput = {
@@ -4320,6 +4860,8 @@ export type TeamUncheckedUpdateWithoutCountryInput = {
   matchEvents?: Prisma.MatchEventUncheckedUpdateManyWithoutTeamNestedInput
   teamSeasonApiStatistics?: Prisma.TeamSeasonApiStatisticUncheckedUpdateManyWithoutTeamNestedInput
   playerLeaderboardEntries?: Prisma.PlayerLeaderboardEntryUncheckedUpdateManyWithoutTeamNestedInput
+  coaches?: Prisma.TeamCoachUncheckedUpdateManyWithoutTeamNestedInput
+  transfers?: Prisma.TeamTransferUncheckedUpdateManyWithoutTeamNestedInput
 }
 
 export type TeamUncheckedUpdateManyWithoutCountryInput = {
@@ -4366,6 +4908,8 @@ export type TeamCountOutputType = {
   matchEvents: number
   teamSeasonApiStatistics: number
   playerLeaderboardEntries: number
+  coaches: number
+  transfers: number
 }
 
 export type TeamCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4387,6 +4931,8 @@ export type TeamCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   matchEvents?: boolean | TeamCountOutputTypeCountMatchEventsArgs
   teamSeasonApiStatistics?: boolean | TeamCountOutputTypeCountTeamSeasonApiStatisticsArgs
   playerLeaderboardEntries?: boolean | TeamCountOutputTypeCountPlayerLeaderboardEntriesArgs
+  coaches?: boolean | TeamCountOutputTypeCountCoachesArgs
+  transfers?: boolean | TeamCountOutputTypeCountTransfersArgs
 }
 
 /**
@@ -4525,6 +5071,20 @@ export type TeamCountOutputTypeCountPlayerLeaderboardEntriesArgs<ExtArgs extends
   where?: Prisma.PlayerLeaderboardEntryWhereInput
 }
 
+/**
+ * TeamCountOutputType without action
+ */
+export type TeamCountOutputTypeCountCoachesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TeamCoachWhereInput
+}
+
+/**
+ * TeamCountOutputType without action
+ */
+export type TeamCountOutputTypeCountTransfersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TeamTransferWhereInput
+}
+
 
 export type TeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4564,6 +5124,8 @@ export type TeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   matchEvents?: boolean | Prisma.Team$matchEventsArgs<ExtArgs>
   teamSeasonApiStatistics?: boolean | Prisma.Team$teamSeasonApiStatisticsArgs<ExtArgs>
   playerLeaderboardEntries?: boolean | Prisma.Team$playerLeaderboardEntriesArgs<ExtArgs>
+  coaches?: boolean | Prisma.Team$coachesArgs<ExtArgs>
+  transfers?: boolean | Prisma.Team$transfersArgs<ExtArgs>
   _count?: boolean | Prisma.TeamCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["team"]>
 
@@ -4653,6 +5215,8 @@ export type TeamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   matchEvents?: boolean | Prisma.Team$matchEventsArgs<ExtArgs>
   teamSeasonApiStatistics?: boolean | Prisma.Team$teamSeasonApiStatisticsArgs<ExtArgs>
   playerLeaderboardEntries?: boolean | Prisma.Team$playerLeaderboardEntriesArgs<ExtArgs>
+  coaches?: boolean | Prisma.Team$coachesArgs<ExtArgs>
+  transfers?: boolean | Prisma.Team$transfersArgs<ExtArgs>
   _count?: boolean | Prisma.TeamCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TeamIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4684,6 +5248,8 @@ export type $TeamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     matchEvents: Prisma.$MatchEventPayload<ExtArgs>[]
     teamSeasonApiStatistics: Prisma.$TeamSeasonApiStatisticPayload<ExtArgs>[]
     playerLeaderboardEntries: Prisma.$PlayerLeaderboardEntryPayload<ExtArgs>[]
+    coaches: Prisma.$TeamCoachPayload<ExtArgs>[]
+    transfers: Prisma.$TeamTransferPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -5117,6 +5683,8 @@ export interface Prisma__TeamClient<T, Null = never, ExtArgs extends runtime.Typ
   matchEvents<T extends Prisma.Team$matchEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$matchEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MatchEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   teamSeasonApiStatistics<T extends Prisma.Team$teamSeasonApiStatisticsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$teamSeasonApiStatisticsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamSeasonApiStatisticPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   playerLeaderboardEntries<T extends Prisma.Team$playerLeaderboardEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$playerLeaderboardEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlayerLeaderboardEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  coaches<T extends Prisma.Team$coachesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$coachesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamCoachPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  transfers<T extends Prisma.Team$transfersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Team$transfersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6013,6 +6581,54 @@ export type Team$playerLeaderboardEntriesArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.PlayerLeaderboardEntryScalarFieldEnum | Prisma.PlayerLeaderboardEntryScalarFieldEnum[]
+}
+
+/**
+ * Team.coaches
+ */
+export type Team$coachesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TeamCoach
+   */
+  select?: Prisma.TeamCoachSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TeamCoach
+   */
+  omit?: Prisma.TeamCoachOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TeamCoachInclude<ExtArgs> | null
+  where?: Prisma.TeamCoachWhereInput
+  orderBy?: Prisma.TeamCoachOrderByWithRelationInput | Prisma.TeamCoachOrderByWithRelationInput[]
+  cursor?: Prisma.TeamCoachWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TeamCoachScalarFieldEnum | Prisma.TeamCoachScalarFieldEnum[]
+}
+
+/**
+ * Team.transfers
+ */
+export type Team$transfersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TeamTransfer
+   */
+  select?: Prisma.TeamTransferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TeamTransfer
+   */
+  omit?: Prisma.TeamTransferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TeamTransferInclude<ExtArgs> | null
+  where?: Prisma.TeamTransferWhereInput
+  orderBy?: Prisma.TeamTransferOrderByWithRelationInput | Prisma.TeamTransferOrderByWithRelationInput[]
+  cursor?: Prisma.TeamTransferWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TeamTransferScalarFieldEnum | Prisma.TeamTransferScalarFieldEnum[]
 }
 
 /**

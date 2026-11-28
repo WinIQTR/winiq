@@ -952,6 +952,23 @@ entries.push(
     en: "Key squad availability notes apply for this fixture.",
     tr: "Bu maç için önemli kadro uygunluk notları var.",
   },
+  { en: "Squad signals", tr: "Kadro sinyalleri" },
+  { en: "Coach", tr: "Teknik direktör" },
+  { en: "New tenure", tr: "Yeni dönem" },
+  { en: "In", tr: "Gelen" },
+  { en: "Out", tr: "Giden" },
+  {
+    en: "{team} appointed {coach} recently — early tenure form can be unstable.",
+    tr: "{team}, yakın zamanda {coach} ile anlaştı — erken dönem formu dalgalı olabilir.",
+  },
+  {
+    en: "{team} signed {n} players in the last {days} days.",
+    tr: "{team}, son {days} günde {n} oyuncu transfer etti.",
+  },
+  {
+    en: "{team} lost {n} players in the last {days} days.",
+    tr: "{team}, son {days} günde {n} oyuncu kaybetti.",
+  },
   {
     en: "Form and market signals are limited for this fixture; open the analysis for detail.",
     tr: "Bu maç için form ve market sinyali sınırlı; ayrıntı için analizi açın.",

@@ -27,6 +27,7 @@ import { MEMBERSHIP_PLAN_LABELS } from "@/lib/membership-access";
 import { loadDashboardPredictionSnapshot } from "@/lib/prediction-dashboard-snapshot";
 import { getPredictionLabel } from "@/lib/prediction-dashboard-shared";
 import { prisma } from "@/lib/prisma";
+import { loadMatchSquadSignals } from "@/lib/squad-signals";
 import { labelGoalLineMarket } from "@/modules/match-context-engine";
 import styles from "./member-match.module.css";
 
@@ -208,7 +209,7 @@ export default async function MemberMatchDetailPage({
     tr,
   );
 
-  const [matchContext, liveBoardMap, events, standings, h2h] = await Promise.all([
+  const [matchContext, liveBoardMap, events, standings, h2h, squadSignals] = await Promise.all([
     buildMatchContextSummary(matchId).catch(() => null),
     loadMatchLiveBoards([matchId]),
     loadMatchEvents(matchId),
@@ -234,6 +235,14 @@ export default async function MemberMatchDetailPage({
           },
         })
       : Promise.resolve([]),
+    prediction.homeTeamId && prediction.awayTeamId
+      ? loadMatchSquadSignals({
+          homeTeamId: prediction.homeTeamId,
+          awayTeamId: prediction.awayTeamId,
+          homeTeamName: prediction.homeTeam,
+          awayTeamName: prediction.awayTeam,
+        }).catch(() => null)
+      : Promise.resolve(null),
   ]);
   const liveBoard = liveBoardMap[matchId] ?? null;
   const finalHomeScore =
@@ -531,6 +540,55 @@ export default async function MemberMatchDetailPage({
                   <IconFlag />
                 </span>
                 <p className={styles.formText}>{formTip}</p>
+              </aside>
+            ) : null}
+            {squadSignals &&
+            (squadSignals.home?.coachName ||
+              squadSignals.away?.coachName ||
+              squadSignals.tips.length) ? (
+              <aside className={styles.squadStrip} aria-label={tr("Squad signals")}>
+                <div className={styles.squadGrid}>
+                  {[squadSignals.home, squadSignals.away].map((side) =>
+                    side?.coachName ? (
+                      <div className={styles.squadSide} key={side.teamId}>
+                        <span className={styles.squadLabel}>{tr("Coach")}</span>
+                        <strong className={styles.squadCoach}>
+                          {side.teamName}: {side.coachName}
+                          {side.isNewCoach ? (
+                            <span className={styles.squadBadge}>{tr("New tenure")}</span>
+                          ) : null}
+                        </strong>
+                        {side.recentIns[0] ? (
+                          <span className={styles.squadMeta}>
+                            {tr("In")}: {side.recentIns[0].playerName}
+                            {side.recentIns.length > 1
+                              ? ` +${side.recentIns.length - 1}`
+                              : ""}
+                          </span>
+                        ) : null}
+                        {side.recentOuts[0] ? (
+                          <span className={styles.squadMeta}>
+                            {tr("Out")}: {side.recentOuts[0].playerName}
+                            {side.recentOuts.length > 1
+                              ? ` +${side.recentOuts.length - 1}`
+                              : ""}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null,
+                  )}
+                </div>
+                {squadSignals.tips.length ? (
+                  <ul className={styles.squadTips}>
+                    {squadSignals.tips.map((tip) => {
+                      let line = tr(tip.source);
+                      for (const [key, value] of Object.entries(tip.values)) {
+                        line = line.replaceAll(`{${key}}`, value);
+                      }
+                      return <li key={`${tip.source}-${tip.values.team}`}>{line}</li>;
+                    })}
+                  </ul>
+                ) : null}
               </aside>
             ) : null}
           </div>

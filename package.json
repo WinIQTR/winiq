@@ -13,6 +13,8 @@
     "refresh": "tsx scripts/refresh-production-data.ts",
     "live:poll": "tsx scripts/poll-live-fixtures.ts",
     "live:poll:loop": "tsx scripts/poll-live-fixtures.ts --loop --interval-sec=90",
+    "sync:squad-signals": "tsx scripts/sync-squad-signals.ts",
+    "test:api-cache": "tsx src/lib/api-football/client.cache.selftest.ts",
     "archive": "tsx scripts/run-prediction-archive.ts",
     "import-odds": "tsx scripts/import-upcoming-odds.ts",
     "value-bets": "tsx scripts/run-value-bet-archive.ts",

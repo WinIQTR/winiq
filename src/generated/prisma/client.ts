@@ -251,3 +251,13 @@ export type TeamSeasonApiStatistic = Prisma.TeamSeasonApiStatisticModel
  * Cached API-Football players/top* lists.
  */
 export type PlayerLeaderboardEntry = Prisma.PlayerLeaderboardEntryModel
+/**
+ * Model TeamCoach
+ * Current/known coach for a club (API-Football /coachs).
+ */
+export type TeamCoach = Prisma.TeamCoachModel
+/**
+ * Model TeamTransfer
+ * Recent club transfers (API-Football /transfers), last windows only.
+ */
+export type TeamTransfer = Prisma.TeamTransferModel

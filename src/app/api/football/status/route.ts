@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth-session";
 import {
   ApiFootballError,
   apiFootballRequest,
+  getApiFootballCacheStats,
 } from "@/lib/api-football/client";
 
 type ApiStatus = {
@@ -38,6 +39,7 @@ export async function GET() {
       message: "API-Football bağlantısı başarılı.",
       results: data.results,
       status: data.response,
+      cache: getApiFootballCacheStats(),
     });
   } catch (error) {
     const message =

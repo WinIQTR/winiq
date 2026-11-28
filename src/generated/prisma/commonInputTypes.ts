@@ -687,6 +687,23 @@ export type EnumPlayerLeaderboardKindWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumPlayerLeaderboardKindFilter<$PrismaModel>
 }
 
+export type EnumTransferDirectionFilter<$PrismaModel = never> = {
+  equals?: $Enums.TransferDirection | Prisma.EnumTransferDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.TransferDirection[] | Prisma.ListEnumTransferDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TransferDirection[] | Prisma.ListEnumTransferDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel> | $Enums.TransferDirection
+}
+
+export type EnumTransferDirectionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TransferDirection | Prisma.EnumTransferDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.TransferDirection[] | Prisma.ListEnumTransferDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TransferDirection[] | Prisma.ListEnumTransferDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTransferDirectionWithAggregatesFilter<$PrismaModel> | $Enums.TransferDirection
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1322,6 +1339,23 @@ export type NestedEnumPlayerLeaderboardKindWithAggregatesFilter<$PrismaModel = n
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPlayerLeaderboardKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPlayerLeaderboardKindFilter<$PrismaModel>
+}
+
+export type NestedEnumTransferDirectionFilter<$PrismaModel = never> = {
+  equals?: $Enums.TransferDirection | Prisma.EnumTransferDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.TransferDirection[] | Prisma.ListEnumTransferDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TransferDirection[] | Prisma.ListEnumTransferDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel> | $Enums.TransferDirection
+}
+
+export type NestedEnumTransferDirectionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TransferDirection | Prisma.EnumTransferDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.TransferDirection[] | Prisma.ListEnumTransferDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TransferDirection[] | Prisma.ListEnumTransferDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTransferDirectionWithAggregatesFilter<$PrismaModel> | $Enums.TransferDirection
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel>
 }
 
 

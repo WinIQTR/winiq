@@ -92,7 +92,9 @@ export const ModelName = {
   LeagueStanding: 'LeagueStanding',
   MatchEvent: 'MatchEvent',
   TeamSeasonApiStatistic: 'TeamSeasonApiStatistic',
-  PlayerLeaderboardEntry: 'PlayerLeaderboardEntry'
+  PlayerLeaderboardEntry: 'PlayerLeaderboardEntry',
+  TeamCoach: 'TeamCoach',
+  TeamTransfer: 'TeamTransfer'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1003,6 +1005,44 @@ export const PlayerLeaderboardEntryScalarFieldEnum = {
 } as const
 
 export type PlayerLeaderboardEntryScalarFieldEnum = (typeof PlayerLeaderboardEntryScalarFieldEnum)[keyof typeof PlayerLeaderboardEntryScalarFieldEnum]
+
+
+export const TeamCoachScalarFieldEnum = {
+  id: 'id',
+  teamId: 'teamId',
+  apiId: 'apiId',
+  name: 'name',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  nationality: 'nationality',
+  photoUrl: 'photoUrl',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  sourceUpdatedAt: 'sourceUpdatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TeamCoachScalarFieldEnum = (typeof TeamCoachScalarFieldEnum)[keyof typeof TeamCoachScalarFieldEnum]
+
+
+export const TeamTransferScalarFieldEnum = {
+  id: 'id',
+  teamId: 'teamId',
+  playerApiId: 'playerApiId',
+  playerId: 'playerId',
+  playerName: 'playerName',
+  direction: 'direction',
+  fromTeamName: 'fromTeamName',
+  toTeamName: 'toTeamName',
+  transferDate: 'transferDate',
+  transferType: 'transferType',
+  sourceUpdatedAt: 'sourceUpdatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TeamTransferScalarFieldEnum = (typeof TeamTransferScalarFieldEnum)[keyof typeof TeamTransferScalarFieldEnum]
 
 
 export const SortOrder = {

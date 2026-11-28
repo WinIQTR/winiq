@@ -605,6 +605,81 @@
   line-height: 1.45;
 }
 
+/* —— Coach / transfer signals —— */
+.squadStrip {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.squadGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.squadSide {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.squadLabel {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.squadCoach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #0b1f3a;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.squadBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.squadMeta {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.squadTips {
+  margin: 0;
+  padding-left: 18px;
+  color: #0b1f3a;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .squadGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* —— H2H card —— */
 .h2hCard {
   border: 1px solid #e5e7eb;
@@ -984,6 +1059,7 @@
 :global(html[data-theme="dark"]) .matchHead,
 :global(html[data-theme="dark"]) .metricCard,
 :global(html[data-theme="dark"]) .formStrip,
+:global(html[data-theme="dark"]) .squadStrip,
 :global(html[data-theme="dark"]) .h2hCard,
 :global(html[data-theme="dark"]) .recCard,
 :global(html[data-theme="dark"]) .recItem {
@@ -1000,6 +1076,8 @@
 :global(html[data-theme="dark"]) .team strong,
 :global(html[data-theme="dark"]) .pickTitle,
 :global(html[data-theme="dark"]) .formText,
+:global(html[data-theme="dark"]) .squadCoach,
+:global(html[data-theme="dark"]) .squadTips,
 :global(html[data-theme="dark"]) .h2hTitle,
 :global(html[data-theme="dark"]) .h2hTeamHome strong,
 :global(html[data-theme="dark"]) .h2hTeamAway strong,

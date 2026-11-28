@@ -438,7 +438,9 @@ export const ModelName = {
   LeagueStanding: 'LeagueStanding',
   MatchEvent: 'MatchEvent',
   TeamSeasonApiStatistic: 'TeamSeasonApiStatistic',
-  PlayerLeaderboardEntry: 'PlayerLeaderboardEntry'
+  PlayerLeaderboardEntry: 'PlayerLeaderboardEntry',
+  TeamCoach: 'TeamCoach',
+  TeamTransfer: 'TeamTransfer'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -454,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appUser" | "supportMessage" | "membershipPlanPrice" | "membershipUpgradeRequest" | "userSession" | "loginAttempt" | "country" | "league" | "season" | "playerMatchPerformance" | "team" | "match" | "player" | "playerSeasonStatistic" | "injury" | "lineup" | "lineupPlayer" | "playerImpactScore" | "squadStrengthScore" | "featureDefinition" | "matchFeatureValue" | "modelVersion" | "modelFeatureWeight" | "teamSeason" | "dataSource" | "importRun" | "sourceEntityMap" | "dataCoverage" | "dataQualitySnapshot" | "matchTeamStatistic" | "smartPickHistory" | "bookmaker" | "valueBetHistory" | "smartCouponHistory" | "smartCouponLegHistory" | "oddsSnapshot" | "oddsMarket" | "oddsSelection" | "leagueStanding" | "matchEvent" | "teamSeasonApiStatistic" | "playerLeaderboardEntry"
+    modelProps: "appUser" | "supportMessage" | "membershipPlanPrice" | "membershipUpgradeRequest" | "userSession" | "loginAttempt" | "country" | "league" | "season" | "playerMatchPerformance" | "team" | "match" | "player" | "playerSeasonStatistic" | "injury" | "lineup" | "lineupPlayer" | "playerImpactScore" | "squadStrengthScore" | "featureDefinition" | "matchFeatureValue" | "modelVersion" | "modelFeatureWeight" | "teamSeason" | "dataSource" | "importRun" | "sourceEntityMap" | "dataCoverage" | "dataQualitySnapshot" | "matchTeamStatistic" | "smartPickHistory" | "bookmaker" | "valueBetHistory" | "smartCouponHistory" | "smartCouponLegHistory" | "oddsSnapshot" | "oddsMarket" | "oddsSelection" | "leagueStanding" | "matchEvent" | "teamSeasonApiStatistic" | "playerLeaderboardEntry" | "teamCoach" | "teamTransfer"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3566,6 +3568,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TeamCoach: {
+      payload: Prisma.$TeamCoachPayload<ExtArgs>
+      fields: Prisma.TeamCoachFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TeamCoachFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TeamCoachFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>
+        }
+        findFirst: {
+          args: Prisma.TeamCoachFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TeamCoachFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>
+        }
+        findMany: {
+          args: Prisma.TeamCoachFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>[]
+        }
+        create: {
+          args: Prisma.TeamCoachCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>
+        }
+        createMany: {
+          args: Prisma.TeamCoachCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TeamCoachCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>[]
+        }
+        delete: {
+          args: Prisma.TeamCoachDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>
+        }
+        update: {
+          args: Prisma.TeamCoachUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>
+        }
+        deleteMany: {
+          args: Prisma.TeamCoachDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TeamCoachUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TeamCoachUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>[]
+        }
+        upsert: {
+          args: Prisma.TeamCoachUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamCoachPayload>
+        }
+        aggregate: {
+          args: Prisma.TeamCoachAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTeamCoach>
+        }
+        groupBy: {
+          args: Prisma.TeamCoachGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TeamCoachGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TeamCoachCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TeamCoachCountAggregateOutputType> | number
+        }
+      }
+    }
+    TeamTransfer: {
+      payload: Prisma.$TeamTransferPayload<ExtArgs>
+      fields: Prisma.TeamTransferFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TeamTransferFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TeamTransferFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>
+        }
+        findFirst: {
+          args: Prisma.TeamTransferFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TeamTransferFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>
+        }
+        findMany: {
+          args: Prisma.TeamTransferFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>[]
+        }
+        create: {
+          args: Prisma.TeamTransferCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>
+        }
+        createMany: {
+          args: Prisma.TeamTransferCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TeamTransferCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>[]
+        }
+        delete: {
+          args: Prisma.TeamTransferDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>
+        }
+        update: {
+          args: Prisma.TeamTransferUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>
+        }
+        deleteMany: {
+          args: Prisma.TeamTransferDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TeamTransferUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TeamTransferUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>[]
+        }
+        upsert: {
+          args: Prisma.TeamTransferUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeamTransferPayload>
+        }
+        aggregate: {
+          args: Prisma.TeamTransferAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTeamTransfer>
+        }
+        groupBy: {
+          args: Prisma.TeamTransferGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TeamTransferGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TeamTransferCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TeamTransferCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4499,6 +4649,44 @@ export const PlayerLeaderboardEntryScalarFieldEnum = {
 export type PlayerLeaderboardEntryScalarFieldEnum = (typeof PlayerLeaderboardEntryScalarFieldEnum)[keyof typeof PlayerLeaderboardEntryScalarFieldEnum]
 
 
+export const TeamCoachScalarFieldEnum = {
+  id: 'id',
+  teamId: 'teamId',
+  apiId: 'apiId',
+  name: 'name',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  nationality: 'nationality',
+  photoUrl: 'photoUrl',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  sourceUpdatedAt: 'sourceUpdatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TeamCoachScalarFieldEnum = (typeof TeamCoachScalarFieldEnum)[keyof typeof TeamCoachScalarFieldEnum]
+
+
+export const TeamTransferScalarFieldEnum = {
+  id: 'id',
+  teamId: 'teamId',
+  playerApiId: 'playerApiId',
+  playerId: 'playerId',
+  playerName: 'playerName',
+  direction: 'direction',
+  fromTeamName: 'fromTeamName',
+  toTeamName: 'toTeamName',
+  transferDate: 'transferDate',
+  transferType: 'transferType',
+  sourceUpdatedAt: 'sourceUpdatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TeamTransferScalarFieldEnum = (typeof TeamTransferScalarFieldEnum)[keyof typeof TeamTransferScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4916,6 +5104,20 @@ export type EnumPlayerLeaderboardKindFieldRefInput<$PrismaModel> = FieldRefInput
 export type ListEnumPlayerLeaderboardKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlayerLeaderboardKind[]'>
     
 
+
+/**
+ * Reference to a field of type 'TransferDirection'
+ */
+export type EnumTransferDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferDirection'>
+    
+
+
+/**
+ * Reference to a field of type 'TransferDirection[]'
+ */
+export type ListEnumTransferDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferDirection[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -5109,6 +5311,8 @@ export type GlobalOmitConfig = {
   matchEvent?: Prisma.MatchEventOmit
   teamSeasonApiStatistic?: Prisma.TeamSeasonApiStatisticOmit
   playerLeaderboardEntry?: Prisma.PlayerLeaderboardEntryOmit
+  teamCoach?: Prisma.TeamCoachOmit
+  teamTransfer?: Prisma.TeamTransferOmit
 }
 
 /* Types for Logging */
