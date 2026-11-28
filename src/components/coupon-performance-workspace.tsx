@@ -144,22 +144,77 @@ export function CouponPerformanceWorkspace({
 
     {rows.length === 0 ? <section className={styles.empty}><strong>Henüz kayıtlı kupon yok</strong><p>Takip V9.5.2 kurulduktan sonraki ilk `pnpm run value-bets` veya günlük yenileme çalışmasıyla başlar. Geçmişte kaydedilmemiş kuponlar sonradan uydurulmaz.</p></section> :
       visible.length === 0 ? <section className={styles.empty}><strong>Bu filtrede kupon bulunamadı</strong><p>Başka bir kupon türü, süre veya sonuç seçin.</p></section> :
-      <section className={styles.list}>{visible.map((coupon) => <details className={`${styles.coupon} ${styles[`result${coupon.result}`]} ${coupon.band === "WEAK" ? styles.weak : ""}`} key={coupon.id}>
-        <summary>
-          <div className={styles.date}><small>Yayın</small><strong>{date(coupon.publishedAt)}</strong></div>
-          <div><small>Tür</small><strong>{coupon.window === "DAILY" ? "Günlük" : "Haftalık"} · {BAND_LABEL[coupon.band] ?? coupon.band}</strong></div>
-          <div><small>Maç / Oran</small><strong>{coupon.legs.length} maç · {coupon.totalOdds.toFixed(2)}</strong></div>
-          <div><small>Birleşik model</small><strong>%{coupon.combinedModelProbability.toFixed(1)}</strong></div>
-          <span className={styles.status}>{RESULT_LABEL[coupon.result]}</span><b>Detay</b>
-        </summary>
-        <div className={styles.legs}>{coupon.legs.map((leg, index) => <article key={leg.id}>
-          <span>{String(index + 1).padStart(2, "0")}</span>
-          <div><small>{leg.leagueName} · {date(leg.kickoffAt)}</small><strong>{leg.homeTeam} – {leg.awayTeam}</strong></div>
-          <div><small>{leg.market}</small><strong>{leg.selection} · {leg.odds.toFixed(2)}</strong></div>
-          <div><small>Tekil maç modeli</small><strong>%{leg.modelProbability.toFixed(1)}</strong></div>
-          <div><small>Skor</small><strong>{leg.actualHomeScore === null || leg.actualAwayScore === null ? "—" : `${leg.actualHomeScore} – ${leg.actualAwayScore}`}</strong></div>
-          <em className={styles[`leg${leg.result}`]}>{RESULT_LABEL[leg.result]}</em>
-        </article>)}</div>
-      </details>)}</section>}
+      <section className={styles.list}>
+        <div className={styles.listHead} aria-hidden>
+          <span>Yayın</span>
+          <span>Tür</span>
+          <span>Maç / Oran</span>
+          <span>Birleşik model</span>
+          <span>Sonuç</span>
+          <span />
+        </div>
+        {visible.map((coupon) => (
+          <details
+            className={`${styles.coupon} ${styles[`result${coupon.result}`]} ${coupon.band === "WEAK" ? styles.weak : ""}`}
+            key={coupon.id}
+          >
+            <summary>
+              <div className={styles.date}>
+                <strong>{date(coupon.publishedAt)}</strong>
+              </div>
+              <div>
+                <strong>
+                  {coupon.window === "DAILY" ? "Günlük" : "Haftalık"} ·{" "}
+                  {BAND_LABEL[coupon.band] ?? coupon.band}
+                </strong>
+              </div>
+              <div>
+                <strong>
+                  {coupon.legs.length} maç · {coupon.totalOdds.toFixed(2)}
+                </strong>
+              </div>
+              <div>
+                <strong>%{coupon.combinedModelProbability.toFixed(1)}</strong>
+              </div>
+              <span className={styles.status}>{RESULT_LABEL[coupon.result]}</span>
+              <b>Detay</b>
+            </summary>
+            <div className={styles.legs}>
+              {coupon.legs.map((leg, index) => (
+                <article key={leg.id}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <div>
+                    <small>
+                      {leg.leagueName} · {date(leg.kickoffAt)}
+                    </small>
+                    <strong>
+                      {leg.homeTeam} – {leg.awayTeam}
+                    </strong>
+                  </div>
+                  <div>
+                    <small>{leg.market}</small>
+                    <strong>
+                      {leg.selection} · {leg.odds.toFixed(2)}
+                    </strong>
+                  </div>
+                  <div>
+                    <small>Tekil maç modeli</small>
+                    <strong>%{leg.modelProbability.toFixed(1)}</strong>
+                  </div>
+                  <div>
+                    <small>Skor</small>
+                    <strong>
+                      {leg.actualHomeScore === null || leg.actualAwayScore === null
+                        ? "—"
+                        : `${leg.actualHomeScore} – ${leg.actualAwayScore}`}
+                    </strong>
+                  </div>
+                  <em className={styles[`leg${leg.result}`]}>{RESULT_LABEL[leg.result]}</em>
+                </article>
+              ))}
+            </div>
+          </details>
+        ))}
+      </section>}
   </div>;
 }
