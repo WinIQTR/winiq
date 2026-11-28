@@ -16,6 +16,7 @@ import { ACTIVE_SEASON_YEAR } from "@/config/season";
 import { buildBetMarketCatalog } from "@/lib/bet-market-catalog";
 import { requireMember } from "@/lib/auth-session";
 import { buildMatchContextSummary } from "@/lib/match-context-summary";
+import { buildMatchCompareSignals } from "@/lib/match-compare-signals";
 import {
   loadLeagueStandingsForMatch,
   loadMatchEvents,
@@ -206,11 +207,21 @@ export default async function MemberMatchDetailPage({
       awayRecentResults: prediction.awayRecentResults,
       homeVenueResults: prediction.homeVenueResults,
       awayVenueResults: prediction.awayVenueResults,
+      homeRecentGd: prediction.homeRecentGd,
+      awayRecentGd: prediction.awayRecentGd,
+      homeVenueGd: prediction.homeVenueGd,
+      awayVenueGd: prediction.awayVenueGd,
     },
     tr,
   );
 
-  const [matchContext, liveBoardMap, events, standings, h2h, squadSignals] = await Promise.all([
+  const matchMeta = await prisma.match.findUnique({
+    where: { id: matchId },
+    select: { seasonId: true, kickoffAt: true },
+  });
+
+  const [matchContext, liveBoardMap, events, standings, h2h, squadSignals, compareSignals] =
+    await Promise.all([
     buildMatchContextSummary(matchId).catch(() => null),
     loadMatchLiveBoards([matchId]),
     loadMatchEvents(matchId),
@@ -242,6 +253,17 @@ export default async function MemberMatchDetailPage({
           awayTeamId: prediction.awayTeamId,
           homeTeamName: prediction.homeTeam,
           awayTeamName: prediction.awayTeam,
+        }).catch(() => null)
+      : Promise.resolve(null),
+    prediction.homeTeamId && prediction.awayTeamId && matchMeta?.seasonId
+      ? buildMatchCompareSignals({
+          homeTeamId: prediction.homeTeamId,
+          awayTeamId: prediction.awayTeamId,
+          homeTeamName: prediction.homeTeam,
+          awayTeamName: prediction.awayTeam,
+          seasonId: matchMeta.seasonId,
+          before: matchMeta.kickoffAt ?? new Date(prediction.kickoffAt),
+          t: tr,
         }).catch(() => null)
       : Promise.resolve(null),
   ]);
@@ -543,6 +565,46 @@ export default async function MemberMatchDetailPage({
                 <p className={styles.formText}>{formTip}</p>
               </aside>
             ) : null}
+            {compareSignals ? (
+              <aside className={styles.compareStrip} aria-label={tr("Team comparison")}>
+                <div className={styles.compareGrid}>
+                  {[compareSignals.home, compareSignals.away].map((side) => (
+                    <div className={styles.compareSide} key={side.teamId}>
+                      <strong className={styles.compareTeam}>{side.teamName}</strong>
+                      <span className={styles.compareMeta}>
+                        {side.rank != null
+                          ? `${tr("Rank")} #${side.rank}`
+                          : tr("Rank unavailable")}
+                        {side.points != null ? ` · ${side.points} ${tr("pts")}` : ""}
+                      </span>
+                      <span className={styles.compareMeta}>
+                        {side.xg
+                          ? `G ${side.xg.avgGoals.toFixed(2)} · xG ${side.xg.avgXg.toFixed(2)} · Δ ${
+                              side.xg.goalsMinusXg >= 0 ? "+" : ""
+                            }${side.xg.goalsMinusXg.toFixed(2)}`
+                          : tr("xG sample limited")}
+                      </span>
+                      <span className={styles.compareMeta}>
+                        {side.ppmAfterTrail != null
+                          ? `${tr("After trail")}: ${side.ppmAfterTrail.toFixed(2)} ${tr("pts")}`
+                          : tr("Trail sample limited")}
+                        {" · "}
+                        {side.ppmAfterLead != null
+                          ? `${tr("After lead")}: ${side.ppmAfterLead.toFixed(2)} ${tr("pts")}`
+                          : tr("Lead sample limited")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {compareSignals.tips.length ? (
+                  <ul className={styles.compareTips}>
+                    {compareSignals.tips.map((tip) => (
+                      <li key={tip}>{tip}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </aside>
+            ) : null}
             {!hasPublishedPrediction ? (
               <aside className={styles.formStrip} aria-label={tr("Published model prediction is not available for this fixture yet.")}>
                 <span className={styles.formIcon}>
@@ -689,6 +751,40 @@ export default async function MemberMatchDetailPage({
             ) : (
               <p className={styles.emptyPad}>{tr("No form data for this match.")}</p>
             )}
+            {compareSignals ? (
+              <aside className={styles.compareStrip} aria-label={tr("Team comparison")}>
+                <div className={styles.compareGrid}>
+                  {[compareSignals.home, compareSignals.away].map((side) => (
+                    <div className={styles.compareSide} key={`stats-${side.teamId}`}>
+                      <strong className={styles.compareTeam}>{side.teamName}</strong>
+                      <span className={styles.compareMeta}>
+                        {side.xg
+                          ? `G ${side.xg.avgGoals.toFixed(2)} · xG ${side.xg.avgXg.toFixed(2)} · Δ ${
+                              side.xg.goalsMinusXg >= 0 ? "+" : ""
+                            }${side.xg.goalsMinusXg.toFixed(2)}`
+                          : tr("xG sample limited")}
+                      </span>
+                      <span className={styles.compareMeta}>
+                        {side.ppmAfterTrail != null
+                          ? `${tr("After trail")}: ${side.ppmAfterTrail.toFixed(2)}`
+                          : tr("Trail sample limited")}
+                        {" · "}
+                        {side.ppmAfterLead != null
+                          ? `${tr("After lead")}: ${side.ppmAfterLead.toFixed(2)}`
+                          : tr("Lead sample limited")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {compareSignals.tips.length ? (
+                  <ul className={styles.compareTips}>
+                    {compareSignals.tips.map((tip) => (
+                      <li key={`stats-tip-${tip}`}>{tip}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </aside>
+            ) : null}
             {matchContext?.homeElo != null && matchContext.awayElo != null ? (
               <p className={styles.emptyPad}>
                 Elo {Math.round(matchContext.homeElo)}–{Math.round(matchContext.awayElo)}

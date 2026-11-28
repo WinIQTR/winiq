@@ -605,6 +605,53 @@
   line-height: 1.45;
 }
 
+/* —— Team compare: table + xG + game-state —— */
+.compareStrip {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #d1fae5;
+  border-radius: 14px;
+  background: #f0fdfa;
+}
+
+.compareGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.compareSide {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.compareTeam {
+  color: #0f766e;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.compareMeta {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.compareTips {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: #0b1f3a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 /* —— Coach / transfer signals —— */
 .squadStrip {
   display: grid;
@@ -1059,6 +1106,7 @@
 :global(html[data-theme="dark"]) .matchHead,
 :global(html[data-theme="dark"]) .metricCard,
 :global(html[data-theme="dark"]) .formStrip,
+:global(html[data-theme="dark"]) .compareStrip,
 :global(html[data-theme="dark"]) .squadStrip,
 :global(html[data-theme="dark"]) .h2hCard,
 :global(html[data-theme="dark"]) .recCard,
@@ -1076,6 +1124,9 @@
 :global(html[data-theme="dark"]) .team strong,
 :global(html[data-theme="dark"]) .pickTitle,
 :global(html[data-theme="dark"]) .formText,
+:global(html[data-theme="dark"]) .compareTeam,
+:global(html[data-theme="dark"]) .compareMeta,
+:global(html[data-theme="dark"]) .compareTips,
 :global(html[data-theme="dark"]) .squadCoach,
 :global(html[data-theme="dark"]) .squadTips,
 :global(html[data-theme="dark"]) .h2hTitle,
