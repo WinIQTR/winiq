@@ -26,9 +26,9 @@ assert(withProb.length === 1 && withProb[0]!.fairOdds === 1.35, "prob chip");
 const band = applySpecialChipFilters(rows, { oddsBand: "120_160" });
 assert(band.length === 1 && band[0]!.fairOdds === 1.35, "odds band chip");
 
-const mapped = specialChipsToEvalFilter({ oddsBand: "120_160", probMin: 55 });
+const mapped = specialChipsToEvalFilter({ oddsBand: "120_160", probMin: 60 });
 assert(mapped.minOdds === 1.2 && mapped.minOddsInclusive === true, "band maps inclusive min");
 assert(mapped.maxOdds === 1.6 && mapped.maxOddsInclusive === false, "band maps exclusive max");
-assert(mapped.minProbability === 55, "prob maps");
+assert(mapped.minProbability === 60, "prob maps");
 
 console.log("special-list.eval.selftest: ok");
