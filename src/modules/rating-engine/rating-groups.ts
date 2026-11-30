@@ -25,11 +25,19 @@ export const RATING_GROUPS: Record<
     "loss_rate",
 
     "goal_difference_per_game",
+
+    "league_standing_rank",
+    "league_standing_points",
+    "opponent_rank_diff",
+    "opponent_points_diff",
+    "title_race_pressure",
+    "relegation_battle",
   ],
 
   attack: [
     "goals_scored_per_game",
     "last_10_goals_scored_per_game",
+    "xg_overperformance",
   ],
 
   defense: [
@@ -74,6 +82,7 @@ export const RATING_GROUPS: Record<
   fitness: [
     "rest_days",
     "fixture_congestion_14_days",
+    "is_midweek",
   ],
 };
 

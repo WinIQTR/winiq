@@ -22,6 +22,12 @@ import {
   type ShotThreatFeatureKey,
 } from "@/modules/shot-threat-engine";
 
+import { isMidweekKickoff } from "@/modules/match-context-engine/schedule-flags";
+import {
+  loadMatchStandingContext,
+  type TeamStandingContext,
+} from "@/modules/match-context-engine/standing-context";
+
 import {
   normalizeFeatureValue,
 } from "./normalize-feature-value";
@@ -31,7 +37,7 @@ import {
  * calculation run kimliği.
  */
 export const ACTIVE_CALCULATION_RUN_ID =
-  "team-form-v2-venue-xg-shot-v0.5-live";
+  "team-form-v2-context-harvest-v0.6-live";
 
 /*
  * Tarihsel 2024 snapshot yapısı şimdilik
@@ -91,6 +97,22 @@ const FORM_FEATURE_KEYS = [
    */
   "fixture_congestion_14_days",
   "rest_days",
+  "is_midweek",
+
+  /*
+   * Lig tablosu / motivasyon (API-Football standings cache).
+   */
+  "league_standing_rank",
+  "league_standing_points",
+  "opponent_rank_diff",
+  "opponent_points_diff",
+  "title_race_pressure",
+  "relegation_battle",
+
+  /*
+   * xG aşımı (gol formu − beklenen gol).
+   */
+  "xg_overperformance",
 
   /*
    * Kadro verisi sonraki aşamada üretilecek.
@@ -290,6 +312,10 @@ async function buildTeamRawFeatureValues(
     seasonYear: number;
     beforeDate: Date;
     venue: MatchVenue;
+    kickoffAt: Date;
+    standing: TeamStandingContext;
+    opponentRankDiff: number | null;
+    opponentPointsDiff: number | null;
   },
 ): Promise<{
   values: TeamRawFeatureValues;
@@ -726,6 +752,66 @@ async function buildTeamRawFeatureValues(
             : 100,
       },
 
+      is_midweek: {
+        rawValue: isMidweekKickoff(options.kickoffAt) ? 1 : 0,
+        dataQualityScore: 100,
+      },
+
+      league_standing_rank: {
+        rawValue: options.standing.rank,
+        dataQualityScore: options.standing.dataQualityScore,
+      },
+
+      league_standing_points: {
+        rawValue: options.standing.points,
+        dataQualityScore: options.standing.dataQualityScore,
+      },
+
+      opponent_rank_diff: {
+        rawValue: options.opponentRankDiff,
+        dataQualityScore:
+          options.opponentRankDiff === null
+            ? 0
+            : options.standing.dataQualityScore,
+      },
+
+      opponent_points_diff: {
+        rawValue: options.opponentPointsDiff,
+        dataQualityScore:
+          options.opponentPointsDiff === null
+            ? 0
+            : options.standing.dataQualityScore,
+      },
+
+      title_race_pressure: {
+        rawValue: options.standing.titleRacePressure,
+        dataQualityScore: options.standing.dataQualityScore,
+      },
+
+      relegation_battle: {
+        rawValue: options.standing.relegationBattle,
+        dataQualityScore: options.standing.dataQualityScore,
+      },
+
+      xg_overperformance: {
+        rawValue:
+          overallForm10.goalsScoredPerGame !== null &&
+          xgValues.expected_goals_per_game.rawValue !== null
+            ? round(
+                overallForm10.goalsScoredPerGame -
+                  xgValues.expected_goals_per_game.rawValue,
+              )
+            : null,
+        dataQualityScore:
+          overallForm10.goalsScoredPerGame !== null &&
+          xgValues.expected_goals_per_game.rawValue !== null
+            ? Math.min(
+                overallHistoryQuality10,
+                xgValues.expected_goals_per_game.dataQualityScore,
+              )
+            : 0,
+      },
+
       starting_eleven_quality: {
         rawValue:
           null,
@@ -1137,6 +1223,12 @@ export async function generateMatchFeatures(
     );
   }
 
+  const standingContext = await loadMatchStandingContext({
+    seasonId: match.seasonId,
+    homeTeamId: match.homeTeamId,
+    awayTeamId: match.awayTeamId,
+  });
+
   const [
     homeRawData,
     awayRawData,
@@ -1154,6 +1246,11 @@ export async function generateMatchFeatures(
 
         venue:
           "HOME",
+
+        kickoffAt: match.kickoffAt,
+        standing: standingContext.home,
+        opponentRankDiff: standingContext.homeRankDiff,
+        opponentPointsDiff: standingContext.homePointsDiff,
       }),
 
       buildTeamRawFeatureValues({
@@ -1168,6 +1265,11 @@ export async function generateMatchFeatures(
 
         venue:
           "AWAY",
+
+        kickoffAt: match.kickoffAt,
+        standing: standingContext.away,
+        opponentRankDiff: standingContext.awayRankDiff,
+        opponentPointsDiff: standingContext.awayPointsDiff,
       }),
     ]);
 

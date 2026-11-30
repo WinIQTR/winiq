@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   applyCalibration,
+  applyTemperatureScaling,
+  applyThinDataShrink,
   type CalibrationProfile,
   type CalibrationResult,
 } from "@/modules/calibration-engine";
@@ -21,7 +23,7 @@ import { calculatePoissonConfidence } from "./poisson-confidence";
 import { applyRatingProbabilityAdjustment } from "./rating-probability-adjustment";
 import type { MatchPredictionResult } from "./types";
 
-const PRODUCTION_MODEL_VERSION = "v1.0-20-80";
+const PRODUCTION_MODEL_VERSION = "v1.1-20-80-dc-temp";
 
 function round(value: number, decimals = 2): number {
   const factor = 10 ** decimals;
@@ -154,11 +156,15 @@ export async function generateMatchPrediction(options: {
           "Kalibrasyon profili bulunamadı; ham model olasılıkları kullanıldı.",
         ],
       };
-  const calibratedPrediction = getTopPrediction(
-    calibration.calibratedProbabilities,
-  );
-  const ratingAdjustment = applyRatingProbabilityAdjustment({
+
+  const temperature = applyTemperatureScaling({
     probabilities: calibration.calibratedProbabilities,
+  });
+  const temperatureScaled = temperature.probabilities;
+
+  const calibratedPrediction = getTopPrediction(temperatureScaled);
+  const ratingAdjustment = applyRatingProbabilityAdjustment({
+    probabilities: temperatureScaled,
     rating,
   });
   const ratingAdjustedProbabilities = ratingAdjustment.adjustedProbabilities;
@@ -182,11 +188,16 @@ export async function generateMatchPrediction(options: {
     : null;
 
   // ML yoksa market/elo kapalıysa ağırlıklar yeniden dağıtılır (saf Poisson).
-  const finalProbabilities = blendProbabilities(
+  const blendedProbabilities = blendProbabilities(
     mlProbabilities,
     poissonProbabilities,
     { marketAvailable: false, eloAvailable: false },
   );
+  const thinShrink = applyThinDataShrink({
+    probabilities: blendedProbabilities,
+    leagueMatches: goalModel.dataQuality.leagueMatches,
+  });
+  const finalProbabilities = thinShrink.probabilities;
   const finalPrediction = getTopPrediction(finalProbabilities);
 
   // DRAW katmanÄ± yalnÄ±z audit sinyalidir; production sonucunu deÄŸiÅŸtirmez.
@@ -241,6 +252,19 @@ export async function generateMatchPrediction(options: {
   warnings.push(
     `Production confidence: ${poissonConfidence.score}/100, ${poissonConfidence.level}.`,
   );
+  if (temperature.applied) {
+    warnings.push(
+      `Probability temperature scaling T=${temperature.temperature} applied after calibration.`,
+    );
+  }
+  if (thinShrink.applied) {
+    warnings.push(
+      `Thin-league shrink ${Math.round(thinShrink.shrinkWeight * 100)}% toward uniform (leagueMatches=${goalModel.dataQuality.leagueMatches}).`,
+    );
+  }
+  warnings.push(
+    `Dixon-Coles rho=${goalModel.model.configuration.dixonColesRho} on Poisson score grid.`,
+  );
   warnings.push(
     "Kalibrasyon ve rating hattÄ± legacy/audit amacÄ±yla korunur; final olasÄ±lÄ±ÄŸÄ± deÄŸiÅŸtirmez.",
   );
@@ -275,12 +299,12 @@ export async function generateMatchPrediction(options: {
       status: "PRODUCTION",
     },
     rawProbabilities: rawResult.probabilities,
-    calibratedProbabilities: calibration.calibratedProbabilities,
+    calibratedProbabilities: temperatureScaled,
     ratingAdjustedProbabilities,
     poissonProbabilities,
     finalProbabilities,
     rawFairOdds: rawResult.fairOdds,
-    calibratedFairOdds: createFairOdds(calibration.calibratedProbabilities),
+    calibratedFairOdds: createFairOdds(temperatureScaled),
     ratingAdjustedFairOdds: createFairOdds(ratingAdjustedProbabilities),
     poissonFairOdds: createFairOdds(poissonProbabilities),
     finalFairOdds: createFairOdds(finalProbabilities),

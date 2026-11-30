@@ -78,3 +78,11 @@ export {
   type GoalLineMarketSet,
   type ScoreCell,
 } from "@/modules/match-context-engine/goal-line-markets";
+
+export { isMidweekKickoff } from "@/modules/match-context-engine/schedule-flags";
+
+export {
+  loadMatchStandingContext,
+  type MatchStandingContext,
+  type TeamStandingContext,
+} from "@/modules/match-context-engine/standing-context";

@@ -42,8 +42,12 @@ const DEFAULT_SMOOTHING_MATCHES =
 const DEFAULT_RECENCY_DECAY =
   1;
 
+/*
+ * Dixon–Coles low-score dependence (theopenmodel ρ≈−0.13, tikaml ρ≈−0.108).
+ * Negative rho lifts 0-0 / 1-1 relative to independent Poisson.
+ */
 const DEFAULT_DIXON_COLES_RHO =
-  0;
+  -0.12;
 
 /*
  * Takım bazında son 20 uygun venue maçı.

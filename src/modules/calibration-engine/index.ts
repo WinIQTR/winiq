@@ -10,6 +10,12 @@ export {
   buildCalibrationProfileFromPredictions,
 } from "./build-calibration-profile-from-predictions";
 
+export {
+  applyTemperatureScaling,
+  applyThinDataShrink,
+  DEFAULT_PROBABILITY_TEMPERATURE,
+} from "./temperature-scale";
+
 export type {
   CalibrationPredictionRow,
   BuildCalibrationFromPredictionsOptions,
