@@ -1,4 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useState } from "react";
+
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -40,44 +45,146 @@ const groups: NavGroup[] = [
   },
 ];
 
-export function AppSidebar() {
+function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+
   return (
-    <aside className="sidebar">
+    <nav className="nav admin-nav-groups">
+      {groups.map((group) => (
+        <div className="nav-group" key={group.title}>
+          <p className="nav-group-title">{group.title}</p>
+          {group.items.map((item) => {
+            const active =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={active ? "nav-item nav-item-active" : "nav-item"}
+                onClick={onNavigate}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function BrandBlock() {
+  return (
+    <div className="brand">
+      <div className="brand-mark" data-no-translate>
+        W
+      </div>
       <div>
-        <div className="brand">
-          <div className="brand-mark" data-no-translate>
-            W
-          </div>
-          <div>
-            <strong data-no-translate>WINIQ</strong>
-            <span>Admin centre</span>
-          </div>
+        <strong data-no-translate>WINIQ</strong>
+        <span>Admin centre</span>
+      </div>
+    </div>
+  );
+}
+
+export function AppSidebar() {
+  const [open, setOpen] = useState(false);
+  const drawerId = useId();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  return (
+    <>
+      {/* Desktop sticky sidebar */}
+      <aside className="sidebar sidebar-desktop" aria-label="Admin navigation">
+        <div>
+          <BrandBlock />
+          <NavGroups />
         </div>
 
-        <nav className="nav admin-nav-groups">
-          {groups.map((group) => (
-            <div className="nav-group" key={group.title}>
-              <p className="nav-group-title">{group.title}</p>
-              {group.items.map((item) => (
-                <Link key={item.href} href={item.href} className="nav-item">
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          ))}
-        </nav>
-      </div>
+        <div className="sidebar-footer">
+          <div
+            className="sidebar-utilities"
+            style={{
+              display: "flex",
+              gap: 8,
+              alignItems: "center",
+              marginBottom: 10,
+            }}
+          >
+            <ThemeToggle />
+            <LanguageSwitcher hideLabel />
+          </div>
+          <LogoutButton />
+        </div>
+      </aside>
 
-      <div className="sidebar-footer">
-        <div
-          className="sidebar-utilities"
-          style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}
-        >
+      {/* Mobile top bar + drawer */}
+      <header className="admin-mobile-bar">
+        <BrandBlock />
+        <div className="admin-mobile-bar-actions">
           <ThemeToggle />
           <LanguageSwitcher hideLabel />
+          <button
+            type="button"
+            className="admin-mobile-menu-btn"
+            aria-expanded={open}
+            aria-controls={drawerId}
+            aria-label="Open admin menu"
+            onClick={() => setOpen(true)}
+          >
+            <span aria-hidden>☰</span>
+          </button>
         </div>
-        <LogoutButton />
-      </div>
-    </aside>
+      </header>
+
+      {open ? (
+        <div className="admin-mobile-drawer-root">
+          <button
+            type="button"
+            className="admin-mobile-drawer-backdrop"
+            aria-label="Close admin menu"
+            onClick={() => setOpen(false)}
+          />
+          <aside
+            className="admin-mobile-drawer"
+            id={drawerId}
+            aria-label="Admin menu"
+          >
+            <div className="admin-mobile-drawer-head">
+              <BrandBlock />
+              <button
+                type="button"
+                className="admin-mobile-drawer-close"
+                onClick={() => setOpen(false)}
+              >
+                Close
+              </button>
+            </div>
+            <NavGroups onNavigate={() => setOpen(false)} />
+            <div className="admin-mobile-drawer-foot">
+              <LogoutButton />
+            </div>
+          </aside>
+        </div>
+      ) : null}
+    </>
   );
 }

@@ -14,7 +14,7 @@ export async function PageShell({
   await requireAdmin();
 
   return (
-    <main className="app-shell">
+    <main className="app-shell page-shell">
       <AppSidebar />
 
       <section className="main-content">

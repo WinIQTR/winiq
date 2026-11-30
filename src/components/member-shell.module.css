@@ -309,6 +309,16 @@
 @media (max-width: 860px) {
   .topbar {
     grid-template-columns: auto auto minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .brandBlock {
+    min-width: 0;
+  }
+
+  .brand {
+    font-size: 24px;
   }
 
   .centerNav {
@@ -321,6 +331,12 @@
 
   .menuBtn {
     display: grid;
+  }
+
+  .topActions {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 }
 

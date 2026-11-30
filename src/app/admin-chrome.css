@@ -21,6 +21,23 @@
   font-weight: 600 !important;
   letter-spacing: -0.02em !important;
   line-height: 1.2 !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: manual;
+  max-width: 100%;
+}
+
+@media (max-width: 860px) {
+  .page-shell .topbar h1,
+  .page-shell .dashboard-topbar h1,
+  .page-shell .admin-header h1 {
+    font-size: 1.35rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .page-shell .coupon-center-tabs {
+    padding: 0 0 8px !important;
+  }
 }
 
 .page-shell .topbar .subtitle,
