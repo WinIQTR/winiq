@@ -808,6 +808,18 @@
 :global(html:not([data-theme])) .metrics strong,
 :global(html[data-theme="light"]) .kpis strong,
 :global(html:not([data-theme])) .kpis strong,
+:global(html[data-theme="light"]) .kpiContent strong,
+:global(html:not([data-theme])) .kpiContent strong,
+:global(html[data-theme="light"]) .insightCard strong,
+:global(html:not([data-theme])) .insightCard strong,
+:global(html[data-theme="light"]) .performanceMeta strong,
+:global(html:not([data-theme])) .performanceMeta strong,
+:global(html[data-theme="light"]) .confidenceMeta strong,
+:global(html:not([data-theme])) .confidenceMeta strong,
+:global(html[data-theme="light"]) .performanceTotal strong,
+:global(html:not([data-theme])) .performanceTotal strong,
+:global(html[data-theme="light"]) .bucketRow strong,
+:global(html:not([data-theme])) .bucketRow strong,
 :global(html[data-theme="light"]) .panelHeader,
 :global(html:not([data-theme])) .panelHeader,
 :global(html[data-theme="light"]) .panelHeader h2,
@@ -818,6 +830,42 @@
 :global(html:not([data-theme])) .heading {
   color: #0b1f3a !important;
   font-weight: 700;
+}
+:global(html[data-theme="light"]) .kpiContent span,
+:global(html:not([data-theme])) .kpiContent span,
+:global(html[data-theme="light"]) .kpiContent small,
+:global(html:not([data-theme])) .kpiContent small,
+:global(html[data-theme="light"]) .insightCard small,
+:global(html:not([data-theme])) .insightCard small,
+:global(html[data-theme="light"]) .insightCard p,
+:global(html:not([data-theme])) .insightCard p,
+:global(html[data-theme="light"]) .compactPanelHeader small,
+:global(html:not([data-theme])) .compactPanelHeader small {
+  color: #334155 !important;
+}
+:global(html[data-theme="light"]) .accuracyRing::before,
+:global(html:not([data-theme])) .accuracyRing::before {
+  background: #ffffff !important;
+}
+:global(html[data-theme="light"]) .accuracyRing strong,
+:global(html:not([data-theme])) .accuracyRing strong {
+  color: #0b1f3a !important;
+}
+:global(html[data-theme="light"]) .accuracyRing span,
+:global(html:not([data-theme])) .accuracyRing span,
+:global(html[data-theme="light"]) .healthCopy > span,
+:global(html:not([data-theme])) .healthCopy > span,
+:global(html[data-theme="light"]) .healthCopy > small,
+:global(html:not([data-theme])) .healthCopy > small {
+  color: #475569 !important;
+}
+:global(html[data-theme="light"]) .marketResults .resultWon,
+:global(html:not([data-theme])) .marketResults .resultWon {
+  color: #047857 !important;
+}
+:global(html[data-theme="light"]) .marketResults .resultLost,
+:global(html:not([data-theme])) .marketResults .resultLost {
+  color: #b91c1c !important;
 }
 :global(html[data-theme="light"]) .metric span,
 :global(html:not([data-theme])) .metric span,
