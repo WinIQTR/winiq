@@ -591,98 +591,100 @@ async function calculateDashboardPredictions(): Promise<
       LIVE_LOOKAHEAD_DAYS,
     );
 
-  const matches =
-    await prisma.match.findMany({
-      where: {
-        status:
-          "SCHEDULED",
-
-        kickoffAt: {
-          gte:
-            now,
-
-          lt:
-            liveUntil,
-        },
-
-        season: {
-          year:
-            activeSeasonYear,
-
-          league: {
-            apiId: {
-              in:
-                leagueApiIds,
-            },
-          },
-        },
-      },
-
+  const matchSelect = {
+    id: true,
+    kickoffAt: true,
+    round: true,
+    homeTeamId: true,
+    awayTeamId: true,
+    seasonId: true,
+    homeTeam: {
       select: {
-        id:
-          true,
-
-        kickoffAt:
-          true,
-
-        round:
-          true,
-
-        homeTeamId:
-          true,
-
-        awayTeamId:
-          true,
-
-        seasonId:
-          true,
-
-        homeTeam: {
+        name: true,
+        logoUrl: true,
+      },
+    },
+    awayTeam: {
+      select: {
+        name: true,
+        logoUrl: true,
+      },
+    },
+    season: {
+      select: {
+        year: true,
+        league: {
           select: {
-            name:
-              true,
-
-            logoUrl:
-              true,
-          },
-        },
-
-        awayTeam: {
-          select: {
-            name:
-              true,
-
-            logoUrl:
-              true,
-          },
-        },
-
-        season: {
-          select: {
-            year:
-              true,
-
-            league: {
-              select: {
-                apiId:
-                  true,
-
-                name:
-                  true,
-              },
-            },
+            apiId: true,
+            name: true,
           },
         },
       },
+    },
+  } as const;
 
-      orderBy: {
-        kickoffAt:
-          "asc",
+  const seasonLeagueFilter = {
+    year: activeSeasonYear,
+    league: {
+      apiId: {
+        in: leagueApiIds,
       },
+    },
+  };
 
-      take:
-        MAXIMUM_MATCH_SCAN,
-    });
+  // Istanbul calendar day window must never be truncated by MAXIMUM_MATCH_SCAN.
+  // Otherwise domestic evening derbies can vanish from the published day list
+  // while earlier midweek cups fill the 300-slot lookahead.
+  const istanbulDayParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Istanbul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const istanbulDayKey = `${istanbulDayParts.find((p) => p.type === "year")?.value}-${istanbulDayParts.find((p) => p.type === "month")?.value}-${istanbulDayParts.find((p) => p.type === "day")?.value}`;
+  const istanbulDayStart = new Date(`${istanbulDayKey}T00:00:00+03:00`);
+  const istanbulDayEnd = new Date(istanbulDayStart.getTime() + 24 * 60 * 60 * 1000);
+
+  const [todayMatches, lookaheadMatches] = await Promise.all([
+    prisma.match.findMany({
+      where: {
+        status: "SCHEDULED",
+        kickoffAt: {
+          gte: istanbulDayStart,
+          lt: istanbulDayEnd,
+        },
+        season: seasonLeagueFilter,
+      },
+      select: matchSelect,
+      orderBy: { kickoffAt: "asc" },
+    }),
+    prisma.match.findMany({
+      where: {
+        status: "SCHEDULED",
+        kickoffAt: {
+          gte: now,
+          lt: liveUntil,
+        },
+        season: seasonLeagueFilter,
+      },
+      select: matchSelect,
+      orderBy: { kickoffAt: "asc" },
+      take: MAXIMUM_MATCH_SCAN,
+    }),
+  ]);
+
+  const matchById = new Map<number, (typeof lookaheadMatches)[number]>();
+  for (const match of todayMatches) {
+    if (match.kickoffAt.getTime() >= now.getTime()) {
+      matchById.set(match.id, match);
+    }
+  }
+  for (const match of lookaheadMatches) {
+    matchById.set(match.id, match);
+  }
+  const matches = [...matchById.values()].sort(
+    (left, right) => left.kickoffAt.getTime() - right.kickoffAt.getTime(),
+  );
 
   // A team cannot have two scheduled fixtures on the same calendar day.
   // Imported feeds occasionally contain a stale/duplicated fixture with a

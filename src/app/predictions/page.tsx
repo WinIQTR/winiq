@@ -7,6 +7,10 @@ import {
 } from "@/components/predictions-workspace";
 
 import {
+  ACTIVE_COMPETITION_API_IDS,
+} from "@/config/competitions";
+
+import {
   ACTIVE_SEASON_YEAR,
   isDateInSeason,
 } from "@/config/season";
@@ -38,6 +42,11 @@ export default async function PredictionsPage() {
         season: {
           year:
             ACTIVE_SEASON_YEAR,
+          league: {
+            apiId: {
+              in: [...ACTIVE_COMPETITION_API_IDS],
+            },
+          },
         },
 
         kickoffAt: {

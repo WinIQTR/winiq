@@ -96,12 +96,16 @@ function toIstanbulDateKey(
 
 function getPredictionDateKeys(
   predictions: DashboardPrediction[],
+  fixtures: AllMatchesFixture[] = [],
 ): string[] {
-  return [...new Set(
-    predictions.map((prediction) =>
+  return [...new Set([
+    ...predictions.map((prediction) =>
       toIstanbulDateKey(prediction.kickoffAt),
     ),
-  )].sort();
+    ...fixtures.map((fixture) =>
+      toIstanbulDateKey(fixture.kickoffAt),
+    ),
+  ])].sort();
 }
 
 function getClosestAvailableDateKey(
@@ -528,7 +532,7 @@ export function PredictionsWorkspace({
       new Date(),
     );
 
-  const predictionDateKeys = getPredictionDateKeys(predictions);
+  const predictionDateKeys = getPredictionDateKeys(predictions, fixtures);
 
   const defaultPredictionDateKey =
     getClosestAvailableDateKey(predictionDateKeys, todayDateKey) ?? todayDateKey;
@@ -539,7 +543,7 @@ export function PredictionsWorkspace({
   ] =
     useState<string>(() =>
       getClosestAvailableDateKey(
-        getPredictionDateKeys(predictions),
+        getPredictionDateKeys(predictions, fixtures),
         todayDateKey,
       ) ?? todayDateKey,
     );
@@ -632,6 +636,41 @@ export function PredictionsWorkspace({
    * =========================================================
    */
 
+  const selectedDateFixtures =
+    useMemo(
+      () => {
+        let result = [...fixtures];
+
+        if (selectedLeague !== "ALL") {
+          result = result.filter(
+            (fixture) => fixture.leagueApiId === selectedLeague,
+          );
+        }
+
+        result = result.filter((fixture) =>
+          matchesTeamSearch(
+            fixture.homeTeam,
+            fixture.awayTeam,
+            teamSearch,
+            locale,
+          ),
+        );
+
+        result = result.filter(
+          (fixture) =>
+            toIstanbulDateKey(fixture.kickoffAt) === selectedDateKey,
+        );
+
+        result.sort(
+          (first, second) =>
+            first.kickoffAt.getTime() - second.kickoffAt.getTime(),
+        );
+
+        return result;
+      },
+      [fixtures, selectedDateKey, selectedLeague, teamSearch, locale],
+    );
+
   const selectedDatePredictions =
     useMemo(
       () => {
@@ -693,6 +732,19 @@ export function PredictionsWorkspace({
         return result;
       },
       [predictions, selectedDateKey, selectedLeague, teamSearch, locale],
+    );
+
+  const unpublishedSelectedDateFixtures =
+    useMemo(
+      () => {
+        const publishedIds = new Set(
+          selectedDatePredictions.map((prediction) => prediction.matchId),
+        );
+        return selectedDateFixtures.filter(
+          (fixture) => !publishedIds.has(fixture.matchId),
+        );
+      },
+      [selectedDateFixtures, selectedDatePredictions],
     );
 
   const filteredPredictions =
@@ -961,9 +1013,15 @@ export function PredictionsWorkspace({
       ? finishedFixtures
       : filteredFixtures;
 
+  const showUnpublishedDayFixtures =
+    workspaceView === "RECOMMENDED" &&
+    quickFilter === "ALL" &&
+    !isQuickFilterRelaxed;
+
   const visibleMatchesCount =
     workspaceView === "RECOMMENDED"
-      ? visibleRecommendedPredictions.length
+      ? visibleRecommendedPredictions.length +
+        (showUnpublishedDayFixtures ? unpublishedSelectedDateFixtures.length : 0)
       : visibleArchiveFixtures.length;
 
   const visiblePublishedCount =
@@ -1382,7 +1440,8 @@ export function PredictionsWorkspace({
       )}
 
       {workspaceView === "RECOMMENDED" && (
-      visibleRecommendedPredictions.length === 0 ? (
+      visibleRecommendedPredictions.length === 0 &&
+      !(showUnpublishedDayFixtures && unpublishedSelectedDateFixtures.length > 0) ? (
         <section className="empty-state">
           <h2>
             {locale === "tr" ? "Maç bulunamadı" : "No matches found"}
@@ -1390,8 +1449,8 @@ export function PredictionsWorkspace({
 
           <p>
             {locale === "tr"
-              ? "Bu arama veya lig filtresine uyan yayımlanmış tahmin bulunamadı. Filtreleri temizleyerek mevcut önerileri görebilirsiniz."
-              : "No published prediction matches this search or league filter. Clear the filters to see available recommendations."}
+              ? "Bu arama veya lig filtresine uyan maç bulunamadı. Filtreleri temizleyerek mevcut önerileri görebilirsiniz."
+              : "No match matches this search or league filter. Clear the filters to see available recommendations."}
           </p>
         </section>
       ) : (
@@ -1406,12 +1465,79 @@ export function PredictionsWorkspace({
               </span>
             </div>
           ) : null}
-          <ExpandablePredictionList
-            predictions={
-              visibleRecommendedPredictions
-            }
-            showCandidateType
-          />
+          {visibleRecommendedPredictions.length > 0 ? (
+            <ExpandablePredictionList
+              predictions={
+                visibleRecommendedPredictions
+              }
+              showCandidateType
+            />
+          ) : null}
+          {showUnpublishedDayFixtures && unpublishedSelectedDateFixtures.length > 0 ? (
+            <div className={styles.fixtureArchive} style={{ marginTop: 12 }}>
+              <div className={styles.fixtureArchiveDivider}>
+                {locale === "tr"
+                  ? "Aynı gün · henüz yayımlanmamış fikstür"
+                  : "Same day · unpublished fixtures"}
+              </div>
+              {unpublishedSelectedDateFixtures.map((fixture) => {
+                const selectionAudit =
+                  selectionAuditByMatchId.get(fixture.matchId);
+                return (
+                  <article
+                    key={fixture.matchId}
+                    className={`${styles.fixtureCard} ${styles.fixtureCardAdvisory}`}
+                  >
+                    <div className={styles.fixtureMeta}>
+                      <span>{fixture.leagueName}</span>
+                      <strong>
+                        {formatKickoffTime(fixture.kickoffAt, locale)}
+                      </strong>
+                    </div>
+                    <div className={styles.fixtureTeams}>
+                      <div>
+                        {fixture.homeTeamLogo ? (
+                          <Image
+                            src={fixture.homeTeamLogo}
+                            alt={`${fixture.homeTeam} logo`}
+                            width={30}
+                            height={30}
+                          />
+                        ) : null}
+                        <strong>{fixture.homeTeam}</strong>
+                      </div>
+                      <span>vs</span>
+                      <div>
+                        {fixture.awayTeamLogo ? (
+                          <Image
+                            src={fixture.awayTeamLogo}
+                            alt={`${fixture.awayTeam} logo`}
+                            width={30}
+                            height={30}
+                          />
+                        ) : null}
+                        <strong>{fixture.awayTeam}</strong>
+                      </div>
+                    </div>
+                    <div className={styles.fixtureDecision}>
+                      <strong>
+                        {locale === "tr"
+                          ? "Fikstür listesinde · öneri bekleniyor"
+                          : "On fixture list · pick pending"}
+                      </strong>
+                      {selectionAudit?.decision === "FILTERED" ? (
+                        <span>
+                          {locale === "tr"
+                            ? "Seçim politikası tarafından filtrelendi"
+                            : "Filtered by selection policy"}
+                        </span>
+                      ) : null}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       ))}
 
