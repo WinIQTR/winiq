@@ -10,6 +10,8 @@ export type EuropeCupMembership = {
   name: string;
   shortName: string;
   matchesPlayed: number;
+  /** League-phase table rank when available (1-based). */
+  tableRank: number | null;
 };
 
 export type TeamEuropeCupProfile = {
@@ -85,6 +87,97 @@ export function europeCupTitle(
     return locale === "tr" ? "Avrupa Ligi" : "Europa League";
   }
   return locale === "tr" ? "Konferans Ligi" : "Conference League";
+}
+
+export function europeCupRankLabel(
+  code: EuropeCupCode,
+  tableRank: number | null | undefined,
+  locale: "tr" | "en" = "tr",
+): string {
+  const cup = europeCupLabel(code, locale);
+  if (tableRank == null || !Number.isFinite(tableRank) || tableRank < 1) {
+    return cup;
+  }
+  return `${cup} #${Math.round(tableRank)}`;
+}
+
+type RankMatchInput = {
+  status: string;
+  round?: string | null;
+  homeScore: number | null;
+  awayScore: number | null;
+  homeTeamId: number;
+  awayTeamId: number;
+  leagueApiId: number;
+};
+
+type StandingAcc = {
+  played: number;
+  points: number;
+  gf: number;
+  ga: number;
+};
+
+/**
+ * League-phase table ranks for UCL / UEL / UECL from finished results.
+ * Qualifying / play-off / knockout matches are ignored for ranking.
+ */
+export function computeEuropeCupTableRanks(
+  matches: readonly RankMatchInput[],
+  classifyRound: (round: string | null | undefined) => string,
+): Map<number, Partial<Record<EuropeCupCode, number>>> {
+  const byCup = new Map<EuropeCupCode, Map<number, StandingAcc>>();
+
+  for (const match of matches) {
+    if (match.status !== "FINISHED") continue;
+    if (match.homeScore == null || match.awayScore == null) continue;
+    const code = europeCupCodeForApiId(match.leagueApiId);
+    if (!code) continue;
+    if (classifyRound(match.round) !== "LEAGUE") continue;
+
+    let table = byCup.get(code);
+    if (!table) {
+      table = new Map();
+      byCup.set(code, table);
+    }
+    const touch = (teamId: number) => {
+      let row = table!.get(teamId);
+      if (!row) {
+        row = { played: 0, points: 0, gf: 0, ga: 0 };
+        table!.set(teamId, row);
+      }
+      return row;
+    };
+    const home = touch(match.homeTeamId);
+    const away = touch(match.awayTeamId);
+    home.played += 1;
+    away.played += 1;
+    home.gf += match.homeScore;
+    home.ga += match.awayScore;
+    away.gf += match.awayScore;
+    away.ga += match.homeScore;
+    if (match.homeScore > match.awayScore) home.points += 3;
+    else if (match.awayScore > match.homeScore) away.points += 3;
+    else {
+      home.points += 1;
+      away.points += 1;
+    }
+  }
+
+  const ranks = new Map<number, Partial<Record<EuropeCupCode, number>>>();
+  for (const [code, table] of byCup) {
+    const ordered = [...table.entries()].sort(([, a], [, b]) =>
+      b.points - a.points ||
+      b.gf - b.ga - (a.gf - a.ga) ||
+      b.gf - a.gf,
+    );
+    ordered.forEach(([teamId], index) => {
+      const current = ranks.get(teamId) ?? {};
+      current[code] = index + 1;
+      ranks.set(teamId, current);
+    });
+  }
+  return ranks;
 }
 
 /**

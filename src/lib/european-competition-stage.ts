@@ -3,7 +3,7 @@ export type EuropeanCompetitionStage = "LEAGUE" | "QUALIFYING" | "PLAYOFF" | "KN
 export function classifyEuropeanRound(round: string | null | undefined): EuropeanCompetitionStage {
   const value = (round ?? "").trim().toLocaleLowerCase("en-US");
   if (!value) return "UNKNOWN";
-  if (/(league stage|league phase|regular season)/.test(value)) return "LEAGUE";
+  if (/(league stage|league phase|regular season|lig a[sş]amas[iı])/i.test(value)) return "LEAGUE";
   if (/(qualifying|qualification|preliminary)/.test(value)) return "QUALIFYING";
   if (/(play-off|playoff|play off)/.test(value)) return "PLAYOFF";
   if (/(round of 16|round of 8|quarter|semi|final|knockout)/.test(value)) return "KNOCKOUT";

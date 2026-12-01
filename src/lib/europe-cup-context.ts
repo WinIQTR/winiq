@@ -4,7 +4,9 @@ import {
 } from "@/config/competitions";
 
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
+import { classifyEuropeanRound } from "@/lib/european-competition-stage";
 import {
+  computeEuropeCupTableRanks,
   europeCupCodeForApiId,
   pickNextDomesticAfterEurope,
   type EuropeCupContextBundle,
@@ -23,8 +25,10 @@ export type {
 } from "@/lib/europe-cup-shared";
 
 export {
+  computeEuropeCupTableRanks,
   europeCupCodeForApiId,
   europeCupLabel,
+  europeCupRankLabel,
   europeCupTitle,
   pickNextDomesticAfterEurope,
 } from "@/lib/europe-cup-shared";
@@ -33,6 +37,7 @@ type MatchRow = {
   id: number;
   kickoffAt: Date;
   status: string;
+  round?: string | null;
   homeScore: number | null;
   awayScore: number | null;
   homeTeamId: number;
@@ -110,6 +115,7 @@ export async function loadEuropeCupContext(
       id: true,
       kickoffAt: true,
       status: true,
+      round: true,
       homeScore: true,
       awayScore: true,
       homeTeamId: true,
@@ -124,6 +130,19 @@ export async function loadEuropeCupContext(
     },
     orderBy: { kickoffAt: "asc" },
   })) as MatchRow[];
+
+  const tableRanks = computeEuropeCupTableRanks(
+    europeanMatches.map((match) => ({
+      status: match.status,
+      round: match.round,
+      homeScore: match.homeScore,
+      awayScore: match.awayScore,
+      homeTeamId: match.homeTeamId,
+      awayTeamId: match.awayTeamId,
+      leagueApiId: match.season.league.apiId,
+    })),
+    classifyEuropeanRound,
+  );
 
   const byTeamId = new Map<number, TeamEuropeCupProfile>();
 
@@ -150,10 +169,12 @@ export async function loadEuropeCupContext(
           name: competition.name,
           shortName: competition.shortName,
           matchesPlayed: 0,
+          tableRank: tableRanks.get(team.id)?.[code] ?? null,
         };
         profile.cups.push(cup);
       }
       cup.matchesPlayed += 1;
+      cup.tableRank = tableRanks.get(team.id)?.[code] ?? cup.tableRank;
     }
   }
 

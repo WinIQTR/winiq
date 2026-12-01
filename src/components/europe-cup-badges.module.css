@@ -12,6 +12,7 @@
   align-items: center;
   justify-content: center;
   min-width: 1.7rem;
+  white-space: nowrap;
   border: 1px solid #94a3b8;
   border-radius: 4px;
   padding: 1px 5px;
