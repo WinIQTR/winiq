@@ -14,6 +14,11 @@ import {
   type SpecialOddsBandId,
   type SpecialProbMinChip,
 } from "@/lib/special-list-chips";
+import type {
+  SpecialListCandidate,
+  SpecialListDataSource,
+  SpecialListRange,
+} from "@/lib/special-list-shared";
 
 export {
   applySpecialChipFilters,
@@ -27,17 +32,12 @@ export {
 };
 export type { SpecialOddsBandId, SpecialProbMinChip };
 
-export type SpecialListRange = "day" | "week";
-export type SpecialListDataSource = "LIVE" | "SNAPSHOT";
-
-export type SpecialListCandidate = {
-  prediction: DashboardPrediction;
-  marketKey: string;
-  marketLabel: string;
-  selection: string;
-  probability: number;
-  fairOdds: number;
-};
+export {
+  confidenceLabel,
+  type SpecialListCandidate,
+  type SpecialListDataSource,
+  type SpecialListRange,
+} from "@/lib/special-list-shared";
 
 const LIVE_TIMEOUT_MS = 2_500;
 
@@ -93,22 +93,6 @@ export function confidenceTier(score: number): "Güçlü" | "Orta" | "Zayıf" {
   if (score >= 70) return "Güçlü";
   if (score >= 55) return "Orta";
   return "Zayıf";
-}
-
-/**
- * Special List row badge under “Model Tahmini %”.
- * Thresholds apply to the **selection probability** (0–100), not match-level
- * `prediction.confidenceScore` (poisson/data-quality 0–100). Using the match
- * score next to a 9–20% correct-score / HT-FT pick falsely showed “çok yüksek
- * güven”.
- */
-export function confidenceLabel(
-  selectionProbability: number,
-): "very-high" | "high" | "medium" | "low" {
-  if (selectionProbability >= 80) return "very-high";
-  if (selectionProbability >= 70) return "high";
-  if (selectionProbability >= 55) return "medium";
-  return "low";
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { SpecialListCandidate } from "@/lib/special-list";
+import type { SpecialListCandidate } from "@/lib/special-list-shared";
 
 export type SpecialListMatchGroup = {
   matchId: number;

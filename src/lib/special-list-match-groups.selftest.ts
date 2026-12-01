@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import { groupSpecialListByMatchOdds } from "@/lib/special-list-match-groups";
-import type { SpecialListCandidate } from "@/lib/special-list";
+import type { SpecialListCandidate } from "@/lib/special-list-shared";
 
 function cand(
   matchId: number,

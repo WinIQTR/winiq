@@ -4,12 +4,14 @@ import { SpecialListMatchAccordion } from "@/components/special-list-match-accor
 import {
   SPECIAL_ODDS_BANDS,
   SPECIAL_PROB_MIN_CHIPS,
-  type SpecialListCandidate,
-  type SpecialListDataSource,
   type SpecialOddsBandId,
   type SpecialProbMinChip,
-  type SpecialListRange,
 } from "@/lib/special-list";
+import type {
+  SpecialListCandidate,
+  SpecialListDataSource,
+  SpecialListRange,
+} from "@/lib/special-list-shared";
 
 import styles from "./special-list-view.module.css";
 

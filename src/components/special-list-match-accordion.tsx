@@ -5,20 +5,34 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { MatchFormTip } from "@/components/match-form-tip";
-import type { SpecialListLabels } from "@/components/special-list-view";
 import { groupSpecialListByMatchOdds } from "@/lib/special-list-match-groups";
 import {
   confidenceLabel,
   type SpecialListCandidate,
-} from "@/lib/special-list";
+} from "@/lib/special-list-shared";
 
 import styles from "./special-list-view.module.css";
+
+type AccordionLabels = {
+  empty: string;
+  betTypeCol: string;
+  selectionCol: string;
+  modelPrediction: string;
+  odds: string;
+  viewAnalysis: string;
+  confVeryHigh: string;
+  confHigh: string;
+  confMedium: string;
+  confLow: string;
+  showMorePicks: (n: number) => string;
+  hideMorePicks: string;
+};
 
 type Props = {
   rows: SpecialListCandidate[];
   tipsByKey: Record<string, string | null>;
   matchHref: (matchId: number) => string;
-  labels: SpecialListLabels;
+  labels: AccordionLabels;
   locale: "tr" | "en";
 };
 
@@ -69,7 +83,7 @@ function rowKey(item: SpecialListCandidate) {
 
 function confText(
   level: ReturnType<typeof confidenceLabel>,
-  labels: SpecialListLabels,
+  labels: AccordionLabels,
 ) {
   if (level === "very-high") return labels.confVeryHigh;
   if (level === "high") return labels.confHigh;
@@ -89,7 +103,7 @@ function PickRow({
   item: SpecialListCandidate;
   rank: number | null;
   tip: string | null;
-  labels: SpecialListLabels;
+  labels: AccordionLabels;
   locale: "tr" | "en";
   matchHref: (matchId: number) => string;
   nested?: boolean;
