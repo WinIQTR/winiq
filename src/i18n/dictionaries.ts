@@ -1309,6 +1309,7 @@ entries.push(
   { en: "Exit preview", tr: "Önizlemeden çık" },
   { en: "member preview", tr: "üye önizlemesi" },
   { en: "Special List filters", tr: "Özel Liste filtreleri" },
+  { en: "Hide other picks", tr: "Diğer seçimleri gizle" },
   { en: "AI Football Predictions", tr: "Yapay zekâ futbol tahminleri" },
   { en: "Past matches and stats", tr: "Geçmiş maçlar ve istatistikler" },
   { en: "Verified results", tr: "Doğrulanmış sonuçlar" },
@@ -1513,6 +1514,7 @@ export function translateUiText(source: string, locale: AppLocale): string {
       .replace(/^(\d+) matches$/i, "$1 maç")
       .replace(/^(\d+) selections found$/i, "$1 seçim bulundu")
       .replace(/^(\d+) selections$/i, "$1 seçim")
+      .replace(/^\+(\d+) more picks$/i, "+$1 diğer seçim")
       .replace(/^(\d+) picks$/i, "$1 tahmin")
       .replace(/^(\d+) settled decisions$/i, "$1 sonuçlanmış karar")
       .replace(/^(\d+) settled picks$/i, "$1 sonuçlanmış tahmin")
@@ -1536,6 +1538,7 @@ export function translateUiText(source: string, locale: AppLocale): string {
     translated = translated
       .replace(/^(\d+) maç yüklendi$/i, "$1 matches loaded")
       .replace(/^(\d+) maç$/i, "$1 matches")
+      .replace(/^\+(\d+) diğer seçim$/i, "+$1 more picks")
       .replace(/^(\d+) tahmin$/i, "$1 picks")
       .replace(/^(\d+) sonuçlanmış karar$/i, "$1 settled decisions")
       .replace(/^(\d+) sonuçlanmış tahmin$/i, "$1 settled picks")

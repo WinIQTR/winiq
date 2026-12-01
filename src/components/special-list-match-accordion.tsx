@@ -1,0 +1,218 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+
+import { MatchFormTip } from "@/components/match-form-tip";
+import type { SpecialListLabels } from "@/components/special-list-view";
+import { groupSpecialListByMatchOdds } from "@/lib/special-list-match-groups";
+import {
+  confidenceLabel,
+  type SpecialListCandidate,
+} from "@/lib/special-list";
+
+import styles from "./special-list-view.module.css";
+
+type Props = {
+  rows: SpecialListCandidate[];
+  tipsByKey: Record<string, string | null>;
+  matchHref: (matchId: number) => string;
+  labels: SpecialListLabels;
+  locale: "tr" | "en";
+};
+
+function formatKickoff(value: Date, locale: "tr" | "en") {
+  return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Istanbul",
+  }).format(value);
+}
+
+function TeamLogo({ src, name }: { src: string | null; name: string }) {
+  if (src) {
+    return <Image className={styles.logo} src={src} alt="" width={34} height={34} />;
+  }
+  return <span className={styles.logoFallback}>{name.slice(0, 2).toUpperCase()}</span>;
+}
+
+function IconBars() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M5 18V11M12 18V6M19 18v-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconChevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+      style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform 0.15s ease" }}
+    >
+      <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function rowKey(item: SpecialListCandidate) {
+  return `${item.prediction.matchId}|${item.marketKey}|${item.selection}`;
+}
+
+function confText(
+  level: ReturnType<typeof confidenceLabel>,
+  labels: SpecialListLabels,
+) {
+  if (level === "very-high") return labels.confVeryHigh;
+  if (level === "high") return labels.confHigh;
+  if (level === "medium") return labels.confMedium;
+  return labels.confLow;
+}
+
+function PickRow({
+  item,
+  rank,
+  tip,
+  labels,
+  locale,
+  matchHref,
+  nested = false,
+}: {
+  item: SpecialListCandidate;
+  rank: number | null;
+  tip: string | null;
+  labels: SpecialListLabels;
+  locale: "tr" | "en";
+  matchHref: (matchId: number) => string;
+  nested?: boolean;
+}) {
+  const level = confidenceLabel(item.probability);
+  const kick = formatKickoff(item.prediction.kickoffAt, locale);
+  return (
+    <article className={styles.row} data-nested={nested ? "true" : undefined}>
+      {rank != null ? <b className={styles.rank}>{rank}</b> : <span className={styles.rankSpacer} />}
+      <div className={styles.meta}>
+        <small>{item.prediction.leagueName}</small>
+        <time dateTime={item.prediction.kickoffAt.toISOString()}>{kick}</time>
+      </div>
+      <div className={styles.teams}>
+        <div className={styles.teamPair}>
+          <TeamLogo src={item.prediction.homeTeamLogo} name={item.prediction.homeTeam} />
+          <span className={styles.vs}>VS</span>
+          <TeamLogo src={item.prediction.awayTeamLogo} name={item.prediction.awayTeam} />
+        </div>
+        <div className={styles.teamNames}>
+          {item.prediction.homeTeam} · {item.prediction.awayTeam}
+        </div>
+      </div>
+      <div className={styles.pick}>
+        <span>{labels.betTypeCol}</span>
+        <b>{item.marketLabel}</b>
+        <span>{labels.selectionCol}</span>
+        <strong>{item.selection}</strong>
+      </div>
+      <div className={styles.model}>
+        <span>{labels.modelPrediction}</span>
+        <strong>%{item.probability.toFixed(1)}</strong>
+        <span className={styles.conf} data-level={level}>
+          <IconBars />
+          {confText(level, labels)}
+        </span>
+      </div>
+      <span className={`${styles.conf} ${styles.confMobile}`} data-level={level}>
+        <IconBars />
+        {confText(level, labels)}
+      </span>
+      <div className={styles.odds}>
+        <span>{labels.odds}</span>
+        <strong>{item.fairOdds.toFixed(2)}</strong>
+      </div>
+      <div className={styles.tipWrap}>
+        <MatchFormTip tip={tip} />
+      </div>
+      <Link className={styles.analyze} href={matchHref(item.prediction.matchId)}>
+        {labels.viewAnalysis}
+      </Link>
+    </article>
+  );
+}
+
+export function SpecialListMatchAccordion({
+  rows,
+  tipsByKey,
+  matchHref,
+  labels,
+  locale,
+}: Props) {
+  const groups = groupSpecialListByMatchOdds(rows);
+  const [openIds, setOpenIds] = useState<Record<number, boolean>>({});
+
+  if (!rows.length) {
+    return <p className={styles.empty}>{labels.empty}</p>;
+  }
+
+  return (
+    <div className={styles.list}>
+      {groups.map((group, index) => {
+        const open = Boolean(openIds[group.matchId]);
+        const featuredKey = rowKey(group.featured);
+        return (
+          <div className={styles.matchGroup} key={group.matchId}>
+            <PickRow
+              item={group.featured}
+              rank={index + 1}
+              tip={tipsByKey[featuredKey] ?? null}
+              labels={labels}
+              locale={locale}
+              matchHref={matchHref}
+            />
+            {group.rest.length ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.moreToggle}
+                  aria-expanded={open}
+                  onClick={() =>
+                    setOpenIds((prev) => ({
+                      ...prev,
+                      [group.matchId]: !prev[group.matchId],
+                    }))
+                  }
+                >
+                  <IconChevron open={open} />
+                  {open
+                    ? labels.hideMorePicks
+                    : labels.showMorePicks(group.rest.length)}
+                </button>
+                {open ? (
+                  <div className={styles.moreList}>
+                    {group.rest.map((item) => (
+                      <PickRow
+                        key={rowKey(item)}
+                        item={item}
+                        rank={null}
+                        tip={tipsByKey[rowKey(item)] ?? null}
+                        labels={labels}
+                        locale={locale}
+                        matchHref={matchHref}
+                        nested
+                      />
+                    ))}
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

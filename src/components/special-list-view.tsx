@@ -1,11 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 
-import { MatchFormTip } from "@/components/match-form-tip";
+import { SpecialListMatchAccordion } from "@/components/special-list-match-accordion";
 import {
   SPECIAL_ODDS_BANDS,
   SPECIAL_PROB_MIN_CHIPS,
-  confidenceLabel,
   type SpecialListCandidate,
   type SpecialListDataSource,
   type SpecialOddsBandId,
@@ -86,25 +84,9 @@ export type SpecialListLabels = {
   odds250300: string;
   odds300p: string;
   specialListFilters: string;
+  showMorePicks: (n: number) => string;
+  hideMorePicks: string;
 };
-
-function formatKickoff(value: Date, locale: "tr" | "en") {
-  return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Istanbul",
-  }).format(value);
-}
-
-function TeamLogo({ src, name }: { src: string | null; name: string }) {
-  if (src) {
-    return <Image className={styles.logo} src={src} alt="" width={34} height={34} />;
-  }
-  return <span className={styles.logoFallback}>{name.slice(0, 2).toUpperCase()}</span>;
-}
 
 function IconCheck() {
   return (
@@ -162,17 +144,6 @@ function IconBars() {
       <path d="M5 18V11M12 18V6M19 18v-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
-}
-
-function confText(level: ReturnType<typeof confidenceLabel>, labels: SpecialListLabels) {
-  if (level === "very-high") return labels.confVeryHigh;
-  if (level === "high") return labels.confHigh;
-  if (level === "medium") return labels.confMedium;
-  return labels.confLow;
-}
-
-function rowKey(item: SpecialListCandidate) {
-  return `${item.prediction.matchId}|${item.marketKey}|${item.selection}`;
 }
 
 function oddsBandLabel(id: SpecialOddsBandId, labels: SpecialListLabels) {
@@ -418,74 +389,13 @@ export function SpecialListView({
           </div>
         </header>
 
-        <div className={styles.list}>
-          {rows.length ? (
-            rows.map((item, index) => {
-              const key = rowKey(item);
-              // Badge sits under Model Tahmini % — must reflect that selection
-              // probability, not match-level poisson confidenceScore (which can
-              // be ≥80 even when a correct-score pick is only ~10%).
-              const level = confidenceLabel(item.probability);
-              const tip = tipsByKey[key] ?? null;
-              const kick = formatKickoff(item.prediction.kickoffAt, locale === "en" ? "en" : "tr");
-              return (
-                <article className={styles.row} key={key}>
-                  <b className={styles.rank}>{index + 1}</b>
-                  <div className={styles.meta}>
-                    <small>{item.prediction.leagueName}</small>
-                    <time dateTime={item.prediction.kickoffAt.toISOString()}>{kick}</time>
-                  </div>
-                  <div className={styles.teams}>
-                    <div className={styles.teamPair}>
-                      <TeamLogo
-                        src={item.prediction.homeTeamLogo}
-                        name={item.prediction.homeTeam}
-                      />
-                      <span className={styles.vs}>VS</span>
-                      <TeamLogo
-                        src={item.prediction.awayTeamLogo}
-                        name={item.prediction.awayTeam}
-                      />
-                    </div>
-                    <div className={styles.teamNames}>
-                      {item.prediction.homeTeam} · {item.prediction.awayTeam}
-                    </div>
-                  </div>
-                  <div className={styles.pick}>
-                    <span>{labels.betTypeCol}</span>
-                    <b>{item.marketLabel}</b>
-                    <span>{labels.selectionCol}</span>
-                    <strong>{item.selection}</strong>
-                  </div>
-                  <div className={styles.model}>
-                    <span>{labels.modelPrediction}</span>
-                    <strong>%{item.probability.toFixed(1)}</strong>
-                    <span className={styles.conf} data-level={level}>
-                      <IconBars />
-                      {confText(level, labels)}
-                    </span>
-                  </div>
-                  <span className={`${styles.conf} ${styles.confMobile}`} data-level={level}>
-                    <IconBars />
-                    {confText(level, labels)}
-                  </span>
-                  <div className={styles.odds}>
-                    <span>{labels.odds}</span>
-                    <strong>{item.fairOdds.toFixed(2)}</strong>
-                  </div>
-                  <div className={styles.tipWrap}>
-                    <MatchFormTip tip={tip} />
-                  </div>
-                  <Link className={styles.analyze} href={matchHref(item.prediction.matchId)}>
-                    {labels.viewAnalysis}
-                  </Link>
-                </article>
-              );
-            })
-          ) : (
-            <p className={styles.empty}>{labels.empty}</p>
-          )}
-        </div>
+        <SpecialListMatchAccordion
+          rows={rows}
+          tipsByKey={tipsByKey}
+          matchHref={matchHref}
+          labels={labels}
+          locale={locale === "en" ? "en" : "tr"}
+        />
       </section>
     </div>
   );
@@ -540,5 +450,7 @@ export function buildSpecialListLabels(_locale: "tr" | "en" = "en"): SpecialList
     odds250300: "2.50–3.00",
     odds300p: "3.00+",
     specialListFilters: "Special List filters",
+    showMorePicks: (n) => `+${n} more picks`,
+    hideMorePicks: "Hide other picks",
   };
 }

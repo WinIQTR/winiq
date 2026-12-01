@@ -345,6 +345,19 @@
   display: grid;
 }
 
+.matchGroup {
+  display: grid;
+  border-bottom: 1px solid #15293c;
+}
+
+.matchGroup:last-child {
+  border-bottom: 0;
+}
+
+.matchGroup .row {
+  border-bottom: 0;
+}
+
 .row {
   display: grid;
   grid-template-columns:
@@ -361,6 +374,42 @@
   padding: 16px 18px;
   border-bottom: 1px solid #15293c;
   background: linear-gradient(180deg, rgba(12, 24, 38, 0.55), rgba(9, 18, 30, 0.9));
+}
+
+.row[data-nested="true"] {
+  background: linear-gradient(180deg, rgba(10, 20, 32, 0.72), rgba(7, 14, 24, 0.95));
+  padding-left: 28px;
+}
+
+.rankSpacer {
+  width: 32px;
+  height: 32px;
+}
+
+.moreToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  margin: 0 18px 12px 58px;
+  padding: 7px 12px;
+  border: 1px solid #274560;
+  border-radius: 999px;
+  background: #122536;
+  color: #c5d8ea;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.moreToggle:hover {
+  border-color: rgba(46, 230, 194, 0.45);
+  color: #e8fff8;
+}
+
+.moreList {
+  display: grid;
+  border-top: 1px dashed #1c334a;
 }
 
 .row:last-child {
@@ -651,6 +700,10 @@
 
 /* â”€â”€ Mobile â”€â”€ */
 @media (max-width: 1100px) {
+  .moreToggle {
+    margin-left: 18px;
+  }
+
   .row {
     grid-template-columns: 36px 1fr 1fr;
     grid-template-areas:
@@ -1035,6 +1088,35 @@
   background: #fef2f2;
   border-color: rgba(239, 68, 68, 0.35);
   color: #b91c1c;
+}
+
+:global(html[data-theme="light"]) .matchGroup,
+:global(html:not([data-theme])) .matchGroup {
+  border-bottom-color: #e5e7eb;
+}
+
+:global(html[data-theme="light"]) .row[data-nested="true"],
+:global(html:not([data-theme])) .row[data-nested="true"] {
+  background: #f8fafc;
+}
+
+:global(html[data-theme="light"]) .moreToggle,
+:global(html:not([data-theme])) .moreToggle {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #0f766e;
+}
+
+:global(html[data-theme="light"]) .moreToggle:hover,
+:global(html:not([data-theme])) .moreToggle:hover {
+  border-color: #14b8a6;
+  color: #0f766e;
+  background: #ecfdf5;
+}
+
+:global(html[data-theme="light"]) .moreList,
+:global(html:not([data-theme])) .moreList {
+  border-top-color: #e2e8f0;
 }
 
 :global(html[data-theme="light"]) .odds strong,
