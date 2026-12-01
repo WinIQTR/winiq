@@ -13,6 +13,16 @@ type LeagueSpecialCouponBoardProps = {
   locale?: "tr" | "en";
 };
 
+const FLAG_BY_COUNTRY: Record<string, string> = {
+  England: "🇬🇧",
+  Spain: "🇪🇸",
+  Türkiye: "🇹🇷",
+  Turkey: "🇹🇷",
+  Italy: "🇮🇹",
+  France: "🇫🇷",
+  Germany: "🇩🇪",
+};
+
 function formatKickoff(value: string, locale: "tr" | "en") {
   return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
     day: "2-digit",
@@ -35,9 +45,16 @@ function formatWindow(start: string, end: string, locale: "tr" | "en") {
 }
 
 function leagueQuery(basePath: string, leagueApiId: number | null) {
-  if (leagueApiId == null) return basePath;
-  const join = basePath.includes("?") ? "&" : "?";
-  return `${basePath}${join}league=${leagueApiId}`;
+  const url = new URL(basePath, "https://winiq.local");
+  if (leagueApiId == null) url.searchParams.delete("league");
+  else url.searchParams.set("league", String(leagueApiId));
+  return `${url.pathname}${url.search}`;
+}
+
+function countryFlag(country: string | null, shortName: string) {
+  if (country && FLAG_BY_COUNTRY[country]) return FLAG_BY_COUNTRY[country];
+  if (shortName === "UCL" || shortName === "UEL" || shortName === "UECL") return "🇪🇺";
+  return "⚽";
 }
 
 export function LeagueSpecialCouponBoardView({
@@ -75,7 +92,8 @@ export function LeagueSpecialCouponBoardView({
     })),
     ...board.emptyLeagues
       .filter(
-        (row) => !board.coupons.some((coupon) => coupon.leagueApiId === row.leagueApiId),
+        (row) =>
+          !board.coupons.some((coupon) => coupon.leagueApiId === row.leagueApiId),
       )
       .map((row) => ({
         id: row.leagueApiId,
@@ -100,13 +118,21 @@ export function LeagueSpecialCouponBoardView({
             ? "Yalnız seçilen ligin bu haftaki maçlarından, modelin en çok güvendiği bahis türleri. Bir maçtan tek seçim; maksimum 4 maç."
             : "Only this week’s matches from the selected league — the model’s most trusted markets. One pick per match; max 4 legs."}
         </p>
-        <div className={styles.meta}>
-          <span>
+        <div className={styles.metaRow}>
+          <span className={styles.metaPill}>
+            <span aria-hidden="true">📅</span>
             {tr ? "Dönem" : "Window"}:{" "}
-            {formatWindow(board.windowStart, board.windowEnd, locale)}
+            <b>{formatWindow(board.windowStart, board.windowEnd, locale)}</b>
           </span>
-          <span>
-            {tr ? "Hazır kupon" : "Ready coupons"}: {board.coupons.length}
+          <span className={styles.metaPill}>
+            <span aria-hidden="true">⧉</span>
+            {tr ? "Hazır kupon" : "Ready coupons"}: <b>{board.coupons.length}</b>
+          </span>
+          <span className={styles.warnBanner} role="note">
+            <span aria-hidden="true">⚠</span>
+            {tr
+              ? "Model verilerine dayalı bilgilendirme; kesin sonuç garantisi değildir"
+              : "Model-based guidance only; not a guarantee of results"}
           </span>
         </div>
       </header>
@@ -140,6 +166,9 @@ export function LeagueSpecialCouponBoardView({
               <div className={styles.cardHead}>
                 <div className={styles.leagueTitle}>
                   <strong>
+                    <span aria-hidden="true">
+                      {countryFlag(coupon.country, coupon.leagueShortName)}
+                    </span>{" "}
                     {coupon.leagueName}
                     {coupon.country ? ` · ${coupon.country}` : ""}
                   </strong>
@@ -172,40 +201,41 @@ export function LeagueSpecialCouponBoardView({
                 </div>
               </div>
 
-              <div className={styles.legs}>
+              <div className={styles.table}>
+                <div className={`${styles.row} ${styles.head}`}>
+                  <span>#</span>
+                  <span>{tr ? "Maç ve tarih" : "Match & date"}</span>
+                  <span>{tr ? "Model seçimi (piyasa)" : "Model pick (market)"}</span>
+                  <span>{tr ? "Model olasılığı" : "Model probability"}</span>
+                  <span>{tr ? "Güven skoru" : "Trust score"}</span>
+                  <span>{tr ? "Oran" : "Odds"}</span>
+                  <span>{tr ? "Analiz" : "Analysis"}</span>
+                </div>
                 {coupon.legs.map((leg, index) => (
-                  <div className={styles.leg} key={`${leg.matchId}-${leg.market}`}>
+                  <div
+                    className={styles.row}
+                    key={`${leg.matchId}-${leg.market}-${leg.selection}`}
+                  >
                     <span className={styles.rank}>{index + 1}</span>
                     <div className={styles.match}>
                       <strong>
                         {leg.homeTeam} vs {leg.awayTeam}
                       </strong>
                       <span>{formatKickoff(leg.kickoffAt, locale)}</span>
-                      <Link href={matchHref(leg.matchId)}>
-                        {tr ? "Maç analizi →" : "Match analysis →"}
-                      </Link>
                     </div>
-                    <div className={styles.pick}>
-                      <span className={styles.pickBadge}>
-                        {leg.market} · {leg.selectionLabel}
-                      </span>
-                      <div className={styles.pickMeta}>
-                        <span>
-                          {tr ? "Model" : "Model"}{" "}
-                          <b>%{leg.probability.toFixed(1)}</b>
-                        </span>
-                        <span>
-                          {tr ? "Güven skoru" : "Trust"}{" "}
-                          <b>{leg.trustScore.toFixed(1)}</b>
-                        </span>
-                        <span>
-                          {tr ? "Oran" : "Odds"}{" "}
-                          <b>
-                            {leg.fairOdds == null ? "—" : leg.fairOdds.toFixed(2)}
-                          </b>
-                        </span>
-                      </div>
-                    </div>
+                    <span className={styles.pickBadge}>
+                      <span aria-hidden="true">⚽</span>
+                      {leg.market} · {leg.selectionLabel}
+                    </span>
+                    <b className={styles.prob}>%{leg.probability.toFixed(1)}</b>
+                    <b className={styles.trust}>{leg.trustScore.toFixed(1)}</b>
+                    <b className={styles.odds}>
+                      {leg.fairOdds == null ? "—" : leg.fairOdds.toFixed(2)}
+                    </b>
+                    <Link className={styles.analysis} href={matchHref(leg.matchId)}>
+                      <span aria-hidden="true">👁</span>
+                      {tr ? "Maç analizini gör" : "View match analysis"}
+                    </Link>
                   </div>
                 ))}
               </div>
