@@ -160,11 +160,108 @@
   color: #64748b;
 }
 
+.weekly {
+  display: grid;
+  gap: 10px;
+}
+
+.weekly header h3 {
+  margin: 0;
+  color: #0b1f3a;
+}
+
+.weekly header p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.weekList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.weekRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.9fr);
+  gap: 12px;
+  align-items: center;
+  border: 1px solid #dbe7f5;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #fff;
+}
+
+.weekLabel strong {
+  display: block;
+  color: #0b1f3a;
+  font-size: 0.92rem;
+}
+
+.weekLabel span {
+  color: #64748b;
+  font-size: 0.74rem;
+}
+
+.weekRates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.weekRates div {
+  display: grid;
+  gap: 2px;
+  border: 1px solid #e8f0fa;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #fbfdff;
+}
+
+.weekRates small {
+  color: #64748b;
+  font-size: 0.68rem;
+}
+
+.weekRates b {
+  color: #0b1f3a;
+  font-size: 1.05rem;
+}
+
+.weekRates em {
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.trendUp {
+  color: #059669;
+}
+
+.trendDown {
+  color: #dc2626;
+}
+
+.trendFlat {
+  color: #64748b;
+}
+
+.trendNew {
+  color: #2563eb;
+}
+
 @media (max-width: 900px) {
   .compare,
   .grid,
   .bandGrid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .weekRow {
+    grid-template-columns: 1fr;
   }
 }
 

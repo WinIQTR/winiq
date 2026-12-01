@@ -3,6 +3,17 @@ import {
   type TargetCompetition,
 } from "@/config/competitions";
 import { ACTIVE_SEASON_YEAR, isDateInSeason } from "@/config/season";
+import {
+  COUPON_MIN_LEG_ODDS,
+  historicalTrustBoost,
+  isRefereeSensitiveMarket,
+  passesCorrelationGate,
+  passesExpectedGoalsGate,
+  passesHistoricalGate,
+  passesMinLegOdds,
+  passesSquadGate,
+  roundTrust,
+} from "@/lib/coupon-trust-filters";
 import type { DashboardPrediction } from "@/lib/prediction-dashboard-shared";
 
 function readableSelection(
@@ -35,10 +46,13 @@ function readableSelection(
   return side;
 }
 
+/** H — high-trust league special is a 2-leg product. */
 export const LEAGUE_SPECIAL_MIN_LEGS = 2;
-export const LEAGUE_SPECIAL_MAX_LEGS = 4;
+export const LEAGUE_SPECIAL_MAX_LEGS = 2;
 export const LEAGUE_SPECIAL_WINDOW_DAYS = 7;
-export const LEAGUE_SPECIAL_MIN_PROBABILITY = 55;
+export const LEAGUE_SPECIAL_MIN_PROBABILITY = 62;
+export const LEAGUE_SPECIAL_MIN_TRUST = 68;
+export const LEAGUE_SPECIAL_MIN_LEG_ODDS = COUPON_MIN_LEG_ODDS;
 
 const ISTANBUL_TIME_ZONE = "Europe/Istanbul";
 
@@ -131,16 +145,23 @@ export function scoreLeagueSpecialTrust(input: {
   reliabilityScore: number;
   confidenceScore: number;
   pickScore?: number;
+  historicalHitRate?: number | null;
+  historicalSamples?: number;
 }): number {
   const pickBoost =
     typeof input.pickScore === "number" && Number.isFinite(input.pickScore)
       ? Math.min(100, Math.max(0, input.pickScore)) * 0.1
       : 0;
-  return round(
-    input.reliabilityScore * 0.45 +
-      input.probability * 0.35 +
-      input.confidenceScore * 0.2 +
-      pickBoost,
+  const historyBoost = historicalTrustBoost({
+    hitRate: input.historicalHitRate ?? null,
+    samples: input.historicalSamples ?? 0,
+  });
+  return roundTrust(
+    input.reliabilityScore * 0.4 +
+      input.probability * 0.32 +
+      input.confidenceScore * 0.18 +
+      pickBoost +
+      historyBoost,
     2,
   );
 }
@@ -148,13 +169,49 @@ export function scoreLeagueSpecialTrust(input: {
 function bestLegForPrediction(
   prediction: DashboardPrediction,
 ): LeagueSpecialCouponLeg | null {
-  const picks = [...(prediction.topPicks ?? [])].filter(
-    (pick) =>
-      typeof pick.probability === "number" &&
-      pick.probability >= LEAGUE_SPECIAL_MIN_PROBABILITY &&
-      pick.market &&
-      pick.selection,
-  );
+  if (
+    !passesSquadGate({
+      warnings: prediction.warnings,
+      homeFitness: prediction.homeFitness,
+      awayFitness: prediction.awayFitness,
+    })
+  ) {
+    return null;
+  }
+
+  const picks = [...(prediction.topPicks ?? [])].filter((pick) => {
+    if (
+      typeof pick.probability !== "number" ||
+      pick.probability < LEAGUE_SPECIAL_MIN_PROBABILITY ||
+      !pick.market ||
+      !pick.selection
+    ) {
+      return false;
+    }
+    if (!passesMinLegOdds(pick.fairOdds)) return false;
+    if (
+      !passesHistoricalGate({
+        hitRate: pick.historicalHitRate,
+        samples: pick.historicalSamples ?? 0,
+        strict: true,
+      })
+    ) {
+      return false;
+    }
+    if (
+      !passesExpectedGoalsGate({
+        marketKey: pick.key,
+        selection: pick.selection,
+        expectedHomeGoals: prediction.expectedHomeGoals,
+        expectedAwayGoals: prediction.expectedAwayGoals,
+      })
+    ) {
+      return false;
+    }
+    // F — skip referee-sensitive markets until dedicated ref support is wired.
+    if (isRefereeSensitiveMarket(pick.key, pick.market)) return false;
+    return true;
+  });
 
   if (picks.length === 0) return null;
 
@@ -165,6 +222,8 @@ function bestLegForPrediction(
         reliabilityScore: pick.reliabilityScore,
         confidenceScore: prediction.confidenceScore,
         pickScore: pick.pickScore,
+        historicalHitRate: pick.historicalHitRate,
+        historicalSamples: pick.historicalSamples,
       });
       return { pick, trustScore };
     })
@@ -176,7 +235,7 @@ function bestLegForPrediction(
     );
 
   const best = ranked[0];
-  if (!best) return null;
+  if (!best || best.trustScore < LEAGUE_SPECIAL_MIN_TRUST) return null;
 
   return {
     matchId: prediction.matchId,
@@ -202,6 +261,38 @@ function bestLegForPrediction(
     confidenceScore: round(prediction.confidenceScore, 1),
     trustScore: best.trustScore,
   };
+}
+
+function selectTrustedLegs(
+  legs: readonly LeagueSpecialCouponLeg[],
+  maxLegs: number,
+): LeagueSpecialCouponLeg[] {
+  const ranked = [...legs].sort(
+    (a, b) =>
+      b.trustScore - a.trustScore ||
+      b.probability - a.probability ||
+      a.kickoffAt.getTime() - b.kickoffAt.getTime(),
+  );
+  const selected: LeagueSpecialCouponLeg[] = [];
+  for (const leg of ranked) {
+    const trial = [...selected, leg];
+    if (
+      !passesCorrelationGate(
+        trial.map((row) => ({
+          marketKey: row.marketKey,
+          market: row.market,
+          selection: row.selection,
+          leagueApiId: row.leagueApiId,
+          leagueName: row.leagueName,
+        })),
+      )
+    ) {
+      continue;
+    }
+    selected.push(leg);
+    if (selected.length >= maxLegs) break;
+  }
+  return selected;
 }
 
 function summarizeLegs(legs: LeagueSpecialCouponLeg[]): {
@@ -300,14 +391,10 @@ export function buildLeagueSpecialCouponBoard(
       : ACTIVE_COMPETITIONS;
 
   for (const league of leagues) {
-    const legs = [...(byLeague.get(league.apiId) ?? [])].sort(
-      (a, b) =>
-        b.trustScore - a.trustScore ||
-        b.probability - a.probability ||
-        a.kickoffAt.getTime() - b.kickoffAt.getTime(),
+    const selected = selectTrustedLegs(
+      byLeague.get(league.apiId) ?? [],
+      maxLegs,
     );
-
-    const selected = legs.slice(0, maxLegs);
     if (selected.length < minLegs) {
       emptyLeagues.push({
         leagueApiId: league.apiId,
@@ -315,7 +402,7 @@ export function buildLeagueSpecialCouponBoard(
         leagueShortName: league.shortName,
         reason:
           selected.length === 0
-            ? "Bu hafta bu ligde yeterince güvenilir seçim yok."
+            ? "Bu hafta bu ligde yeterince güvenilir seçim yok (min oran 1.24, trust ve geçmiş isabet kapıları)."
             : `En az ${minLegs} maç gerekir; şu an ${selected.length} aday var.`,
       });
       continue;

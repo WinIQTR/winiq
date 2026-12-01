@@ -110,13 +110,13 @@ export function LeagueSpecialCouponBoardView({
         </p>
         <h2>
           {tr
-            ? "Her lig için en güvenilir 3–4’lü kupon"
-            : "Most trusted 3–4 leg coupon per league"}
+            ? "Her lig için en güvenilir 2’li kupon"
+            : "Most trusted 2-leg coupon per league"}
         </h2>
         <p className={styles.lead}>
           {tr
-            ? "Yalnız seçilen ligin bu haftaki maçlarından, modelin en çok güvendiği bahis türleri. Bir maçtan tek seçim; maksimum 4 maç."
-            : "Only this week’s matches from the selected league — the model’s most trusted markets. One pick per match; max 4 legs."}
+            ? "Yalnız seçilen ligin bu haftaki maçlarından, trust skoruna göre en yüksek %’li seçimler. Rastgele değil; min oran 1.24; bir maçtan tek seçim."
+            : "Only this week’s matches from the selected league — highest trust %, not random. Min odds 1.24; one pick per match."}
         </p>
         <div className={styles.metaRow}>
           <span className={styles.metaPill}>
@@ -207,7 +207,7 @@ export function LeagueSpecialCouponBoardView({
                   <span>{tr ? "Maç ve tarih" : "Match & date"}</span>
                   <span>{tr ? "Model seçimi (piyasa)" : "Model pick (market)"}</span>
                   <span>{tr ? "Model olasılığı" : "Model probability"}</span>
-                  <span>{tr ? "Güven skoru" : "Trust score"}</span>
+                  <span>{tr ? "Güven %" : "Trust %"}</span>
                   <span>{tr ? "Oran" : "Odds"}</span>
                   <span>{tr ? "Analiz" : "Analysis"}</span>
                 </div>

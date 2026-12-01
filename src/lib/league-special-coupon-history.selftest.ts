@@ -115,13 +115,16 @@ async function run() {
         homeTeam: "Inter",
         awayTeam: "Milan",
         kickoffAt: day(1),
-        confidenceScore: 80,
+        confidenceScore: 82,
+        expectedHomeGoals: 1.7,
+        expectedAwayGoals: 0.9,
         topPicks: [
           pick({
             market: "Match Result",
             selection: "HOME",
             key: "match_result_home",
-            probability: 68,
+            probability: 70,
+            reliabilityScore: 88,
           }),
         ],
       }),
@@ -132,30 +135,16 @@ async function run() {
         homeTeam: "Roma",
         awayTeam: "Lazio",
         kickoffAt: day(2),
-        confidenceScore: 78,
-        topPicks: [
-          pick({
-            market: "Match Result",
-            selection: "HOME",
-            key: "match_result_home",
-            probability: 65,
-          }),
-        ],
-      }),
-      prediction({
-        matchId: 3,
-        leagueApiId: 135,
-        leagueName: "Serie A",
-        homeTeam: "Napoli",
-        awayTeam: "Juventus",
-        kickoffAt: day(3),
-        confidenceScore: 76,
+        confidenceScore: 80,
+        expectedHomeGoals: 1.5,
+        expectedAwayGoals: 1.4,
         topPicks: [
           pick({
             market: "Total Goals 2.5",
             selection: "OVER",
             key: "total_goals_over_2.5",
-            probability: 63,
+            probability: 66,
+            reliabilityScore: 84,
           }),
         ],
       }),
@@ -164,6 +153,7 @@ async function run() {
     const board = buildLeagueSpecialCouponBoard(rows, { now });
     assert.equal(board.coupons.length, 1);
     const coupon = board.coupons[0]!;
+    assert.equal(coupon.legs.length, 2);
     assert.ok(leagueSpecialCouponSignature(coupon).includes("135"));
 
     const published = await publishLeagueSpecialCoupons(board, now);
@@ -176,8 +166,7 @@ async function run() {
 
     const scores = buildScoreLookupFromPredictions([
       { matchId: 1, finalHomeScore: 2, finalAwayScore: 0 },
-      { matchId: 2, finalHomeScore: 1, finalAwayScore: 0 },
-      { matchId: 3, finalHomeScore: 2, finalAwayScore: 2 },
+      { matchId: 2, finalHomeScore: 2, finalAwayScore: 2 },
     ]);
     const settled = await settleLeagueSpecialCoupons(scores, now);
     assert.ok(settled.pendingEvaluated >= 1);

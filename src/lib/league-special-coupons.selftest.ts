@@ -116,6 +116,8 @@ function run() {
       awayTeam: "Milan",
       kickoffAt: day(1),
       confidenceScore: 80,
+      expectedHomeGoals: 0.9,
+      expectedAwayGoals: 0.8,
       topPicks: [
         pick({
           market: "Total Goals 2.5",
@@ -133,10 +135,13 @@ function run() {
       awayTeam: "Roma",
       kickoffAt: day(2),
       confidenceScore: 78,
+      expectedHomeGoals: 1.1,
+      expectedAwayGoals: 0.7,
       topPicks: [
         pick({
           market: "Both Teams To Score",
           selection: "NO",
+          key: "btts_no",
           probability: 71,
           reliabilityScore: 84,
         }),
@@ -150,6 +155,8 @@ function run() {
       awayTeam: "Lazio",
       kickoffAt: day(3),
       confidenceScore: 76,
+      expectedHomeGoals: 1.6,
+      expectedAwayGoals: 0.9,
       topPicks: [
         pick({
           market: "Match Result",
@@ -167,10 +174,13 @@ function run() {
       awayTeam: "Fiorentina",
       kickoffAt: day(4),
       confidenceScore: 75,
+      expectedHomeGoals: 1.5,
+      expectedAwayGoals: 1.0,
       topPicks: [
         pick({
           market: "Double Chance",
           selection: "1X",
+          key: "double_chance_1x",
           probability: 77,
           reliabilityScore: 86,
         }),
@@ -184,12 +194,14 @@ function run() {
       awayTeam: "Bologna",
       kickoffAt: day(5),
       confidenceScore: 70,
+      expectedHomeGoals: 1.2,
+      expectedAwayGoals: 1.1,
       topPicks: [
         pick({
           market: "Match Result",
           selection: "DRAW",
-          probability: 58,
-          reliabilityScore: 70,
+          probability: 63,
+          reliabilityScore: 78,
         }),
       ],
     }),
@@ -200,12 +212,15 @@ function run() {
       homeTeam: "Arsenal",
       awayTeam: "Chelsea",
       kickoffAt: day(1),
+      confidenceScore: 80,
+      expectedHomeGoals: 1.8,
+      expectedAwayGoals: 0.9,
       topPicks: [
         pick({
           market: "Match Result",
           selection: "HOME",
-          probability: 66,
-          reliabilityScore: 80,
+          probability: 70,
+          reliabilityScore: 86,
         }),
       ],
     }),
@@ -216,12 +231,15 @@ function run() {
       homeTeam: "Liverpool",
       awayTeam: "Everton",
       kickoffAt: day(2),
+      confidenceScore: 78,
+      expectedHomeGoals: 1.9,
+      expectedAwayGoals: 1.0,
       topPicks: [
         pick({
           market: "Total Goals 2.5",
           selection: "OVER",
-          probability: 64,
-          reliabilityScore: 78,
+          probability: 68,
+          reliabilityScore: 84,
         }),
       ],
     }),
@@ -231,11 +249,18 @@ function run() {
   const serieA = board.coupons.find((coupon) => coupon.leagueApiId === 135);
   assert.ok(serieA, "Serie A coupon expected");
   assert.equal(serieA.legs.length, LEAGUE_SPECIAL_MAX_LEGS);
+  assert.ok(serieA.legs.length <= 2, "high-trust special is max 2 legs");
   assert.equal(serieA.legs[0]?.matchId, 1);
   assert.ok(serieA.legs.every((leg) => leg.leagueApiId === 135));
   assert.ok(
     serieA.legs.every((leg) => typeof leg.marketKey === "string" && leg.marketKey.length > 0),
     "each leg must carry settleable marketKey",
+  );
+  assert.ok(
+    serieA.legs.every(
+      (leg) => leg.fairOdds == null || leg.fairOdds >= 1.24,
+    ),
+    "legs respect min odds 1.24",
   );
 
   const onlyItaly = buildLeagueSpecialCouponBoard(rows, {

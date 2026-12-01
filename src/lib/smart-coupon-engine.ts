@@ -1,3 +1,11 @@
+import {
+  COUPON_MIN_LEG_ODDS,
+  historicalTrustBoost,
+  passesCorrelationGate,
+  passesHistoricalGate,
+  passesMarketEdgeGate,
+  passesMinLegOdds,
+} from "@/lib/coupon-trust-filters";
 import type { ValueBetDashboardRow } from "@/lib/value-bet-dashboard-snapshot";
 import {
   DEFAULT_DECISION_ENGINE_CONFIG,
@@ -81,6 +89,10 @@ type BandPolicy = {
   minimumExpectedValue: number;
   minimumEdge: number;
   maximumLegs: number;
+  /** A — SURPRISE must not be a 2-leg “trusted” product. */
+  minimumLegs: number;
+  requireHistorical: boolean;
+  requireNonNegativeEdge: boolean;
 };
 
 const BAND_POLICIES: readonly BandPolicy[] = [
@@ -89,30 +101,39 @@ const BAND_POLICIES: readonly BandPolicy[] = [
     title: "Yüksek Güven · 2–5 Oran",
     minimumOdds: 2,
     maximumOdds: 5,
-    minimumProbability: 60,
+    minimumProbability: 65,
     minimumExpectedValue: 3,
     minimumEdge: 2,
     maximumLegs: 3,
+    minimumLegs: 2,
+    requireHistorical: true,
+    requireNonNegativeEdge: true,
   },
   {
     band: "BALANCED",
     title: "Dengeli · 5–10 Oran",
     minimumOdds: 5,
     maximumOdds: 10,
-    minimumProbability: 55,
+    minimumProbability: 62,
     minimumExpectedValue: 3,
     minimumEdge: 2,
     maximumLegs: 4,
+    minimumLegs: 2,
+    requireHistorical: true,
+    requireNonNegativeEdge: true,
   },
   {
     band: "SURPRISE",
     title: "Sürpriz · 10–30 Oran",
     minimumOdds: 10,
     maximumOdds: 30,
-    minimumProbability: 45,
+    minimumProbability: 50,
     minimumExpectedValue: 3,
     minimumEdge: 2,
     maximumLegs: 5,
+    minimumLegs: 3,
+    requireHistorical: false,
+    requireNonNegativeEdge: true,
   },
   {
     band: "WEAK",
@@ -123,10 +144,13 @@ const BAND_POLICIES: readonly BandPolicy[] = [
     minimumExpectedValue: Number.NEGATIVE_INFINITY,
     minimumEdge: Number.NEGATIVE_INFINITY,
     maximumLegs: 4,
+    minimumLegs: 2,
+    requireHistorical: false,
+    requireNonNegativeEdge: false,
   },
 ];
 
-const MINIMUM_BOOKMAKER_ODDS = 1.1;
+const MINIMUM_BOOKMAKER_ODDS = COUPON_MIN_LEG_ODDS;
 const MINIMUM_BOOKMAKER_COUNT = 3;
 const MAXIMUM_CANDIDATES_PER_POLICY = 18;
 const MAXIMUM_COUPONS_PER_FILTER = 3;
@@ -186,7 +210,11 @@ function rowQuality(
     row.valueScore * 0.25 +
     Math.min(Math.max(row.expectedValue, 0), 30) * 0.16 +
     Math.min(Math.max(row.marketEdge, 0), 20) * 0.10 +
-    historicalComponent * 0.15
+    historicalComponent * 0.15 +
+    historicalTrustBoost({
+      hitRate: history?.hitRate ?? null,
+      samples: history?.samples ?? 0,
+    })
   );
 }
 
@@ -369,33 +397,89 @@ function createForPolicy(
   now: Date,
   forcedWeakRows: ReadonlySet<string>,
 ): SmartCoupon[] {
-  const candidates = strongestPerMatch(rows.filter((row) =>
-    row.modelProbability >= policy.minimumProbability &&
-    row.expectedValue >= policy.minimumExpectedValue &&
-    row.marketEdge >= policy.minimumEdge &&
-    (policy.band !== "WEAK" ||
-      forcedWeakRows.has(rowKey(row)) ||
-      row.modelProbability < 55 ||
-      row.expectedValue < 3 ||
-      row.marketEdge < 2),
-  ), histories).slice(0, MAXIMUM_CANDIDATES_PER_POLICY);
+  const candidates = strongestPerMatch(rows.filter((row) => {
+    if (!passesMinLegOdds(row.bestOdds)) return false;
+    if (row.modelProbability < policy.minimumProbability) return false;
+    if (row.expectedValue < policy.minimumExpectedValue) return false;
+    if (row.marketEdge < policy.minimumEdge) return false;
+    if (
+      !passesMarketEdgeGate(row.marketEdge, policy.requireNonNegativeEdge)
+    ) {
+      return false;
+    }
+    const history = histories.get(historyKey(row));
+    if (
+      !passesHistoricalGate({
+        hitRate: history?.hitRate ?? null,
+        samples: history?.samples ?? 0,
+        strict: policy.requireHistorical,
+      })
+    ) {
+      return false;
+    }
+    if (
+      policy.band === "WEAK" &&
+      !(
+        forcedWeakRows.has(rowKey(row)) ||
+        row.modelProbability < 55 ||
+        row.expectedValue < 3 ||
+        row.marketEdge < 2
+      )
+    ) {
+      return false;
+    }
+    return true;
+  }), histories).slice(0, MAXIMUM_CANDIDATES_PER_POLICY);
 
   const matching: ValueBetDashboardRow[][] = [];
-  for (let size = 2; size <= Math.min(policy.maximumLegs, candidates.length); size += 1) {
+  const minLegs = Math.max(2, policy.minimumLegs);
+  for (
+    let size = minLegs;
+    size <= Math.min(policy.maximumLegs, candidates.length);
+    size += 1
+  ) {
     for (const selection of combinations(candidates, size)) {
+      if (
+        !passesCorrelationGate(
+          selection.map((row) => ({
+            marketKey: row.marketKey,
+            market: row.market,
+            selection: row.selection,
+            leagueApiId: row.leagueApiId,
+            leagueName: row.leagueName,
+          })),
+        )
+      ) {
+        continue;
+      }
+      if (!selection.every((row) => passesMinLegOdds(row.bestOdds))) continue;
       const totalOdds = selection.reduce((total, row) => total * row.bestOdds, 1);
-      if (totalOdds >= policy.minimumOdds && totalOdds <= policy.maximumOdds) matching.push(selection);
+      if (totalOdds >= policy.minimumOdds && totalOdds <= policy.maximumOdds) {
+        matching.push(selection);
+      }
     }
     if (matching.length >= MAXIMUM_COUPONS_PER_FILTER * 6) break;
   }
 
+  // Deterministic trust ranking — never random.
   matching.sort((first, second) => {
     if (first.length !== second.length) return first.length - second.length;
-    const firstProbability = first.reduce((total, row) => total * row.modelProbability / 100, 1);
-    const secondProbability = second.reduce((total, row) => total * row.modelProbability / 100, 1);
-    return secondProbability - firstProbability ||
-      average(second.map((row) => rowQuality(row, histories))) -
-      average(first.map((row) => rowQuality(row, histories)));
+    const firstTrust = average(first.map((row) => rowQuality(row, histories)));
+    const secondTrust = average(second.map((row) => rowQuality(row, histories)));
+    const firstProbability = first.reduce(
+      (total, row) => total * (row.modelProbability / 100),
+      1,
+    );
+    const secondProbability = second.reduce(
+      (total, row) => total * (row.modelProbability / 100),
+      1,
+    );
+    return (
+      secondTrust - firstTrust ||
+      secondProbability - firstProbability ||
+      first.reduce((total, row) => total * row.bestOdds, 1) -
+        second.reduce((total, row) => total * row.bestOdds, 1)
+    );
   });
 
   const selected: ValueBetDashboardRow[][] = [];

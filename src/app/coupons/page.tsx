@@ -105,8 +105,8 @@ export default async function SmartCouponsPage({
             <p className="eyebrow">KUPON MERKEZİ</p>
             <h1>Lig special coupon önerileri</h1>
             <p className="subtitle">
-              Her lig için bu haftanın en güvenilir 3–4 maç bahisi — yalnız o ligin
-              maçlarından. İtalya seçersen yalnızca Serie A.
+              Her lig için bu haftanın en güvenilir 2’li kuponu — trust % ile
+              sıralı, min oran 1.24. İtalya seçersen yalnızca Serie A.
             </p>
           </div>
         </header>

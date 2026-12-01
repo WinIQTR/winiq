@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { PageShell } from "@/components/page-shell";
 import { loadCouponSuccessBaselines } from "@/lib/coupon-success-baselines";
+import { loadWeeklyCouponSuccess } from "@/lib/coupon-success-weekly";
 
 import styles from "./coupon-success-page.module.css";
 
@@ -23,6 +24,20 @@ function formatLocked(value: string): string {
   }).format(new Date(value));
 }
 
+function trendMark(trend: "up" | "down" | "flat" | "new"): string {
+  if (trend === "up") return "✓↑";
+  if (trend === "down") return "↓";
+  if (trend === "flat") return "→";
+  return "•";
+}
+
+function trendClass(trend: "up" | "down" | "flat" | "new"): string {
+  if (trend === "up") return styles.trendUp;
+  if (trend === "down") return styles.trendDown;
+  if (trend === "flat") return styles.trendFlat;
+  return styles.trendNew;
+}
+
 const BAND_LABEL: Record<string, string> = {
   SAFE: "Yüksek güven",
   BALANCED: "Dengeli",
@@ -31,7 +46,10 @@ const BAND_LABEL: Record<string, string> = {
 };
 
 export default async function AdminCouponSuccessPage() {
-  const file = await loadCouponSuccessBaselines();
+  const [file, weekly] = await Promise.all([
+    loadCouponSuccessBaselines(),
+    loadWeeklyCouponSuccess().catch(() => []),
+  ]);
   const baseline = file?.snapshots.find(
     (row) => row.id === "baseline-pre-improvements",
   );
@@ -46,8 +64,8 @@ export default async function AdminCouponSuccessPage() {
           <p className="eyebrow">ADMIN · KARŞILAŞTIRMA</p>
           <h1>Kupon başarı yüzdesi</h1>
           <p className="subtitle">
-            İyileştirme öncesi baseline sabit tarihli kilitlendi. Sonraki ölçüm
-            aynı sayfada ikinci satır olarak eklenecek.
+            Baseline kilitli tarih + haftalık tutma oranı raporu. ✓↑ artış, ↓
+            düşüş.
           </p>
         </div>
         <Link className={styles.back} href="/coupons?view=performance">
@@ -93,12 +111,12 @@ export default async function AdminCouponSuccessPage() {
               <strong>{pct(after?.headlineWinRatePct ?? null)}</strong>
               <span>
                 {after?.headlineScopeTr ??
-                  "Onaylanan öneriler uygulandıktan sonra eklenecek"}
+                  "A–H uygulandı; yeni dönem ölçümü sonraki haftalık satırlarda"}
               </span>
               <small>
                 {after
                   ? `${after.sources.smartCoupons.twoLeg.won} kazandı · ${after.sources.smartCoupons.twoLeg.lost} kaybetti`
-                  : "Bekleyen slot · aynı kilit tarihine karşı karşılaştırma"}
+                  : "Haftalık listede bir sonraki kapanan hafta ile karşılaştır"}
               </small>
             </article>
           </section>
@@ -165,6 +183,57 @@ export default async function AdminCouponSuccessPage() {
                 </article>
               ))}
             </div>
+          </section>
+
+          <section className={styles.weekly}>
+            <header>
+              <h3>Haftalık başarı raporu</h3>
+              <p>
+                Her satır bir ISO hafta. 2 maçlı tutma % bir önceki haftaya göre
+                ✓↑ arttı / ↓ düştü.
+              </p>
+            </header>
+            {weekly.length === 0 ? (
+              <div className={styles.empty}>
+                <strong>Haftalık kayıt yok</strong>
+                <p>Yayımlanmış akıllı kupon geçmişi gelince burada listelenir.</p>
+              </div>
+            ) : (
+              <ol className={styles.weekList}>
+                {weekly.map((row) => (
+                  <li key={row.weekKey} className={styles.weekRow}>
+                    <div className={styles.weekLabel}>
+                      <strong>{row.labelTr}</strong>
+                      <span>
+                        {row.won}W / {row.lost}L · n={row.total}
+                      </span>
+                    </div>
+                    <div className={styles.weekRates}>
+                      <div>
+                        <small>Tümü</small>
+                        <b>{pct(row.winRatePct)}</b>
+                        <em className={trendClass(row.trend)}>
+                          {trendMark(row.trend)}
+                          {row.deltaPct == null
+                            ? ""
+                            : ` ${row.deltaPct > 0 ? "+" : ""}${row.deltaPct}`}
+                        </em>
+                      </div>
+                      <div>
+                        <small>2 maç</small>
+                        <b>{pct(row.twoLegWinRatePct)}</b>
+                        <em className={trendClass(row.twoLegTrend)}>
+                          {trendMark(row.twoLegTrend)}
+                          {row.twoLegDeltaPct == null
+                            ? ""
+                            : ` ${row.twoLegDeltaPct > 0 ? "+" : ""}${row.twoLegDeltaPct}`}
+                        </em>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
         </main>
       )}
