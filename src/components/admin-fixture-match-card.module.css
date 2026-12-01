@@ -1,0 +1,524 @@
+.card {
+  --ink: #0b1f3a;
+  --muted: #64748b;
+  --line: #dbe7f5;
+  --soft: #f3f8ff;
+  --accent: #2563eb;
+  --warn: #d97706;
+  --warn-soft: #fff7ed;
+  --ok: #059669;
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(15, 35, 70, 0.05);
+}
+
+.cardPublished {
+  border-color: #a7f3d0;
+}
+
+.cardAdvisory {
+  border-color: #fcd34d;
+}
+
+.cardError {
+  border-color: #fecaca;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px 8px;
+}
+
+.league {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kickoff {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.kickoffIcon {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.statusRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.statusLive {
+  background: #ef4444;
+}
+
+.statusFinished {
+  background: #475569;
+}
+
+.disclaimer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.95fr);
+  gap: 14px 18px;
+  align-items: center;
+  padding: 4px 16px 14px;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.team {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  min-width: 0;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.teamName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.vs {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.decision {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.decisionHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.star {
+  color: #f59e0b;
+}
+
+.warnPill {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.okPill {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #d1fae5;
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.errorPill {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pendingPill {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pickBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--warn-soft);
+  border: 1px solid #fed7aa;
+}
+
+.cardPublished .pickBox {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.pickLabel {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 750;
+}
+
+.pickProb {
+  color: var(--warn);
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cardPublished .pickProb {
+  color: var(--ok);
+}
+
+.metaLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.settlement {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.settlementWon {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.settlementLost {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.settlementVoid {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.settlementPending {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.markets {
+  border-top: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.markets > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 16px;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.markets > summary::-webkit-details-marker {
+  display: none;
+}
+
+.marketsSummaryLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.marketsCount {
+  display: inline-grid;
+  min-width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.marketsChevron {
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+
+.markets[open] .marketsChevron {
+  transform: rotate(180deg);
+}
+
+.marketsBody {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.panelWarn,
+.panelOk {
+  display: grid;
+  gap: 4px;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.panelWarn {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+}
+
+.panelOk {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+}
+
+.panelWarn strong,
+.panelOk strong {
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.panelWarn span,
+.panelOk span {
+  color: #475569;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.optionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.optionCard {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.optionCard small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.optionCard strong {
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.optionNums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #475569;
+  font-size: 0.75rem;
+}
+
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.checks li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  color: #334155;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.checkPass {
+  color: #047857;
+}
+
+.checkFail {
+  color: #b91c1c;
+}
+
+.nestedDetails {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.nestedDetails > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 12px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.nestedDetails > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nestedBody {
+  display: grid;
+  gap: 10px;
+  padding: 0 12px 12px;
+}
+
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .decision {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .teams {
+    gap: 8px;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .teamName {
+    font-size: 0.86rem;
+  }
+
+  .vs {
+    width: 34px;
+    height: 34px;
+    font-size: 0.65rem;
+  }
+}
+
+:global(html[data-theme="dark"]) .card {
+  border-color: rgb(47 73 111 / 70%);
+  background: linear-gradient(145deg, #0c1b30, #0b192b);
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .cardPublished {
+  border-color: rgb(52 211 153 / 34%);
+}
+
+:global(html[data-theme="dark"]) .cardAdvisory {
+  border-color: rgb(245 158 11 / 40%);
+}
+
+:global(html[data-theme="dark"]) .kickoff,
+:global(html[data-theme="dark"]) .teamName,
+:global(html[data-theme="dark"]) .decisionHead,
+:global(html[data-theme="dark"]) .pickLabel,
+:global(html[data-theme="dark"]) .markets > summary,
+:global(html[data-theme="dark"]) .optionCard strong,
+:global(html[data-theme="dark"]) .nestedDetails > summary {
+  color: #e5edf9;
+}
+
+:global(html[data-theme="dark"]) .markets {
+  background: rgb(12 28 48 / 80%);
+  border-top-color: rgb(47 73 111 / 70%);
+}
+
+:global(html[data-theme="dark"]) .pickBox,
+:global(html[data-theme="dark"]) .optionCard,
+:global(html[data-theme="dark"]) .nestedDetails {
+  background: rgb(10 22 40 / 90%);
+  border-color: rgb(47 73 111 / 60%);
+}
+
+:global(html[data-theme="dark"]) .vs {
+  background: rgb(47 73 111 / 55%);
+  color: #cbd5e1;
+}

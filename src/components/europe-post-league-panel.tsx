@@ -23,10 +23,23 @@ function formatDay(value: Date | string, locale: string) {
   }).format(date);
 }
 
-function resultLabel(result: PostEuropeLeagueRow["result"], locale: "tr" | "en") {
-  if (result === "W") return locale === "tr" ? "G" : "W";
-  if (result === "D") return locale === "tr" ? "B" : "D";
-  return locale === "tr" ? "M" : "L";
+function resultCopy(result: PostEuropeLeagueRow["result"], locale: "tr" | "en") {
+  if (result === "W") {
+    return {
+      label: locale === "tr" ? "Galibiyet" : "Win",
+      mark: "✓",
+    };
+  }
+  if (result === "D") {
+    return {
+      label: locale === "tr" ? "Beraberlik" : "Draw",
+      mark: "=",
+    };
+  }
+  return {
+    label: locale === "tr" ? "Mağlubiyet" : "Loss",
+    mark: "×",
+  };
 }
 
 export function EuropePostLeaguePanel({
@@ -50,6 +63,7 @@ export function EuropePostLeaguePanel({
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>
+            <span aria-hidden="true">🏆</span>
             {locale === "tr" ? "AVRUPA KUPASI BAĞLAMI" : "EUROPE CUP CONTEXT"}
           </p>
           <h2>
@@ -59,31 +73,36 @@ export function EuropePostLeaguePanel({
           </h2>
           <p className={styles.subtitle}>
             {locale === "tr"
-              ? `${bundle.seasonYear} sezonu · Avrupa maçından hemen sonraki iç lig maçı (G/B/M). Rozetler: ŞL=Şampiyonlar, AL=Avrupa, KL=Konferans.`
-              : `${bundle.seasonYear} season · domestic league match right after a European fixture (W/D/L). Badges: UCL / UEL / UECL.`}
+              ? `${bundle.seasonYear} sezonu · Avrupa kupası maçından hemen sonraki iç lig maçı özeti. ŞL=Şampiyonlar, AL=Avrupa, KL=Konferans.`
+              : `${bundle.seasonYear} season · domestic league match right after a European cup fixture. UCL / UEL / UECL.`}
           </p>
         </div>
-        <div className={styles.stats}>
-          <div>
-            <span>{locale === "tr" ? "Avrupa’da takım" : "Teams in Europe"}</span>
-            <strong>{summary.teamsInEurope}</strong>
-          </div>
-          <div>
-            <span>{locale === "tr" ? "Örnek" : "Samples"}</span>
-            <strong>{summary.postEuropeSamples}</strong>
-          </div>
-          <div>
-            <span>{locale === "tr" ? "G / B / M" : "W / D / L"}</span>
-            <strong>
-              {summary.wins}/{summary.draws}/{summary.losses}
-            </strong>
-          </div>
-          <div>
-            <span>{locale === "tr" ? "Galibiyet %" : "Win %"}</span>
-            <strong>{hitRate === null ? "–" : `%${hitRate}`}</strong>
-          </div>
-        </div>
       </header>
+
+      <div className={styles.stats}>
+        <div className={styles.statCard}>
+          <span className={styles.statIcon} aria-hidden="true">👥</span>
+          <span>{locale === "tr" ? "Avrupa’da takım" : "Teams in Europe"}</span>
+          <strong>{summary.teamsInEurope}</strong>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statIcon} aria-hidden="true">📋</span>
+          <span>{locale === "tr" ? "Örnek maç sayısı" : "Sample matches"}</span>
+          <strong>{summary.postEuropeSamples}</strong>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statIcon} aria-hidden="true">⚖</span>
+          <span>{locale === "tr" ? "G / B / M" : "W / D / L"}</span>
+          <strong>
+            {summary.wins} / {summary.draws} / {summary.losses}
+          </strong>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statIcon} aria-hidden="true">📈</span>
+          <span>{locale === "tr" ? "Galibiyet oranı" : "Win rate"}</span>
+          <strong>{hitRate === null ? "–" : `%${hitRate}`}</strong>
+        </div>
+      </div>
 
       {rows.length === 0 ? (
         <p className={styles.empty}>
@@ -95,35 +114,46 @@ export function EuropePostLeaguePanel({
         <div className={styles.table}>
           <div className={`${styles.row} ${styles.head}`}>
             <span>{locale === "tr" ? "Takım" : "Team"}</span>
-            <span>{locale === "tr" ? "Kupa" : "Cup"}</span>
-            <span>{locale === "tr" ? "Avrupa" : "Europe"}</span>
-            <span>{locale === "tr" ? "Sonraki lig" : "Next league"}</span>
+            <span>{locale === "tr" ? "Avrupa kupası maçı" : "European cup match"}</span>
+            <span>{locale === "tr" ? "Sonraki lig maçı" : "Next league match"}</span>
             <span>{locale === "tr" ? "Dinlenme" : "Rest"}</span>
-            <span>{locale === "tr" ? "Sonuç" : "Result"}</span>
+            <span>{locale === "tr" ? "Lig sonucu" : "League result"}</span>
           </div>
-          {rows.map((row) => (
-            <div className={styles.row} key={`${row.europeMatchId}-${row.teamId}`}>
-              <strong>{row.teamName}</strong>
-              <span className={styles.cup} data-cup={row.cupCode}>
-                {europeCupLabel(row.cupCode, localeCode)}
-              </span>
-              <span>
-                vs {row.europeOpponent}
-                <small>
-                  {formatDay(row.europeKickoffAt, localeCode)} · {row.europeScoreLabel}
-                </small>
-              </span>
-              <span>
-                vs {row.leagueOpponent}
-                <small>
-                  {row.leagueName} · {formatDay(row.leagueKickoffAt, localeCode)} ·{" "}
-                  {row.leagueScoreLabel}
-                </small>
-              </span>
-              <span>{row.restDays}g</span>
-              <b data-result={row.result}>{resultLabel(row.result, localeCode)}</b>
-            </div>
-          ))}
+          {rows.map((row) => {
+            const result = resultCopy(row.result, localeCode);
+            return (
+              <div
+                className={styles.row}
+                data-result={row.result}
+                key={`${row.europeMatchId}-${row.teamId}`}
+              >
+                <strong className={styles.teamName}>{row.teamName}</strong>
+                <div className={styles.matchBlock}>
+                  <div className={styles.matchTop}>
+                    <span className={styles.cup} data-cup={row.cupCode}>
+                      {europeCupLabel(row.cupCode, localeCode)}
+                    </span>
+                    <span className={styles.opponent}>vs {row.europeOpponent}</span>
+                  </div>
+                  <span className={styles.meta}>
+                    {formatDay(row.europeKickoffAt, localeCode)} · {row.europeScoreLabel}
+                  </span>
+                </div>
+                <div className={styles.matchBlock}>
+                  <span className={styles.opponent}>vs {row.leagueOpponent}</span>
+                  <span className={styles.meta}>
+                    {row.leagueName} · {formatDay(row.leagueKickoffAt, localeCode)} ·{" "}
+                    {row.leagueScoreLabel}
+                  </span>
+                </div>
+                <span className={styles.rest}>{row.restDays}g</span>
+                <span className={styles.resultPill} data-result={row.result}>
+                  <span aria-hidden="true">{result.mark}</span>
+                  {result.label}
+                </span>
+              </div>
+            );
+          })}
         </div>
       )}
     </section>

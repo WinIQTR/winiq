@@ -146,6 +146,43 @@
   line-height: 1.5;
 }
 
+.colorLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin: 0;
+  border: 1px solid #d7e4f4;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #0b1f3a;
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.colorLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legendPublished,
+.legendAdvisory {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.legendPublished {
+  background: #34d399;
+}
+
+.legendAdvisory {
+  background: #fbbf24;
+}
+
 .weekWindow,
 .resultsSummary {
   display: flex;
@@ -2840,12 +2877,27 @@
   color: #1d4ed8 !important;
 }
 :global(html[data-theme="light"]) .viewButtonActive,
-:global(html:not([data-theme])) .viewButtonActive,
+:global(html:not([data-theme])) .viewButtonActive {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28) !important;
+}
+:global(html[data-theme="light"]) .viewButtonActive strong,
+:global(html:not([data-theme])) .viewButtonActive strong,
+:global(html[data-theme="light"]) .viewButtonActive span,
+:global(html:not([data-theme])) .viewButtonActive span {
+  color: #ffffff !important;
+}
+:global(html[data-theme="light"]) .viewButtonActive span,
+:global(html:not([data-theme])) .viewButtonActive span {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
 :global(html[data-theme="light"]) .weekWindowActive,
 :global(html:not([data-theme])) .weekWindowActive {
-  background: #dceaf8 !important;
-  border-color: #b8d0ea !important;
-  color: #0b1f3a !important;
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
   box-shadow: none !important;
 }
 :global(html[data-theme="light"]) .viewButton:hover,
@@ -2855,8 +2907,6 @@
 }
 :global(html[data-theme="light"]) .viewButton strong,
 :global(html:not([data-theme])) .viewButton strong,
-:global(html[data-theme="light"]) .viewButtonActive strong,
-:global(html:not([data-theme])) .viewButtonActive strong,
 :global(html[data-theme="light"]) .weekWindow > div:first-child > strong,
 :global(html:not([data-theme])) .weekWindow > div:first-child > strong,
 :global(html[data-theme="light"]) .resultsSummary > div > strong,
@@ -2904,7 +2954,16 @@
 }
 :global(html[data-theme="light"]) .fixtureArchiveDivider,
 :global(html:not([data-theme])) .fixtureArchiveDivider {
-  background: #c5d9ef !important;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  background: #e8f1fb !important;
+  border: 1px solid #d7e4f4 !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  color: #0b1f3a !important;
+  font-size: 0.95rem !important;
+  font-weight: 750 !important;
 }
 
 /* Fixture / finished-card contrast + compact second hero */
