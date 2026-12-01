@@ -101,6 +101,7 @@ export default async function MemberCouponsPage({
         </Link>
       ) : null}
       <Link href="/member/professional/special">Special List →</Link>
+      <Link href="/member/professional/special-coupon">Special Coupon →</Link>
     </nav>
   );
 

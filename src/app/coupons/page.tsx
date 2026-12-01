@@ -2,13 +2,19 @@ import Link from "next/link";
 
 import { CouponPerformanceWorkspace } from "@/components/coupon-performance-workspace";
 import { GuaranteedCouponWorkspace } from "@/components/guaranteed-coupon-workspace";
+import { LeagueSpecialCouponBoardView } from "@/components/league-special-coupon-board";
 import { PageShell } from "@/components/page-shell";
 import { SmartCouponWorkspace } from "@/components/smart-coupon-workspace";
 import { requireAdmin } from "@/lib/auth-session";
+import {
+  buildLeagueSpecialCouponBoard,
+  serializeLeagueSpecialCouponBoard,
+} from "@/lib/league-special-coupons";
 import { loadDashboardPredictionSnapshot } from "@/lib/prediction-dashboard-snapshot";
 import { buildSmartCouponCenter } from "@/lib/smart-coupon-engine";
 import { loadSmartCouponPerformance } from "@/lib/smart-coupon-performance-data";
 import { serializeCouponCenter } from "@/lib/smart-coupon-view";
+import { loadSpecialListPredictions } from "@/lib/special-list";
 import { loadValueBetDashboardSnapshot } from "@/lib/value-bet-dashboard-snapshot";
 import {
   buildBankrollBacktestReport,
@@ -20,21 +26,37 @@ import perfStyles from "../coupon-performance/coupon-performance-page.module.css
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-type View = "center" | "performance" | "guaranteed";
+type View = "center" | "performance" | "guaranteed" | "league-special";
 
 function viewOf(value: string | string[] | undefined): View {
   const raw = Array.isArray(value) ? value[0] : value;
-  if (raw === "performance" || raw === "guaranteed") return raw;
+  if (
+    raw === "performance" ||
+    raw === "guaranteed" ||
+    raw === "league-special"
+  ) {
+    return raw;
+  }
   return "center";
 }
 
 export default async function SmartCouponsPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ view?: string | string[] }>;
+  searchParams?: Promise<{
+    view?: string | string[];
+    league?: string | string[];
+  }>;
 }) {
   await requireAdmin();
-  const view = viewOf((await searchParams)?.view);
+  const params = await searchParams;
+  const view = viewOf(params?.view);
+  const rawLeague = params?.league;
+  const leagueValue = Array.isArray(rawLeague) ? rawLeague[0] : rawLeague;
+  const selectedLeagueApiId =
+    leagueValue && Number.isFinite(Number(leagueValue))
+      ? Number(leagueValue)
+      : null;
 
   const data = await loadValueBetDashboardSnapshot();
   const center = buildSmartCouponCenter(data.upcoming, {
@@ -47,6 +69,12 @@ export default async function SmartCouponsPage({
       <Link className={view === "center" ? "active" : ""} href="/coupons">
         Günlük kuponlar
       </Link>
+      <Link
+        className={view === "league-special" ? "active" : ""}
+        href="/coupons?view=league-special"
+      >
+        Lig special coupon
+      </Link>
       <Link className={view === "performance" ? "active" : ""} href="/coupons?view=performance">
         Performans
       </Link>
@@ -56,6 +84,38 @@ export default async function SmartCouponsPage({
       <Link href="/special">Özel liste →</Link>
     </nav>
   );
+
+  if (view === "league-special") {
+    const { predictions } = await loadSpecialListPredictions();
+    const board = serializeLeagueSpecialCouponBoard(
+      buildLeagueSpecialCouponBoard(predictions),
+    );
+    return (
+      <PageShell>
+        <header className="topbar dashboard-topbar">
+          <div>
+            <p className="eyebrow">KUPON MERKEZİ</p>
+            <h1>Lig special coupon önerileri</h1>
+            <p className="subtitle">
+              Her lig için bu haftanın en güvenilir 3–4 maç bahisi — yalnız o ligin
+              maçlarından. İtalya seçersen yalnızca Serie A.
+            </p>
+          </div>
+        </header>
+        {tabs}
+        <main className={styles.page}>
+          <LeagueSpecialCouponBoardView
+            board={board}
+            surface="admin"
+            selectedLeagueApiId={selectedLeagueApiId}
+            basePath="/coupons?view=league-special"
+            matchHref={(matchId) => `/predictions#match-${matchId}`}
+            locale="tr"
+          />
+        </main>
+      </PageShell>
+    );
+  }
 
   if (view === "performance") {
     const performance = await loadSmartCouponPerformance();

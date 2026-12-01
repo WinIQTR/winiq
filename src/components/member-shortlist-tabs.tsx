@@ -5,7 +5,7 @@ import styles from "./member-shortlist-tabs.module.css";
 export function MemberShortlistTabs({
   active,
 }: {
-  active: "special" | "value";
+  active: "special" | "special-coupon" | "value";
 }) {
   return (
     <nav className={styles.tabs} aria-label="Shortlists">
@@ -15,6 +15,13 @@ export function MemberShortlistTabs({
         href="/member/professional/special"
       >
         Special List
+      </Link>
+      <Link
+        className={styles.tab}
+        data-active={active === "special-coupon" ? "true" : undefined}
+        href="/member/professional/special-coupon"
+      >
+        Special Coupon
       </Link>
       <Link
         className={styles.tab}
