@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BetMarketCatalogPanel } from "@/components/bet-market-catalog-panel";
+import { MatchDataPanel } from "@/components/match-data-panel";
 import {
   MemberMatchDetailTabs,
   MemberMatchFavoriteButton,
@@ -17,6 +18,7 @@ import { buildBetMarketCatalog } from "@/lib/bet-market-catalog";
 import { requireMember } from "@/lib/auth-session";
 import { buildMatchContextSummary } from "@/lib/match-context-summary";
 import { buildMatchCompareSignals } from "@/lib/match-compare-signals";
+import { loadMatchDataPanel } from "@/lib/match-data-panel";
 import {
   loadLeagueStandingsForMatch,
   loadMatchEvents,
@@ -220,7 +222,7 @@ export default async function MemberMatchDetailPage({
     select: { seasonId: true, kickoffAt: true },
   });
 
-  const [matchContext, liveBoardMap, events, standings, h2h, squadSignals, compareSignals] =
+  const [matchContext, liveBoardMap, events, standings, h2h, squadSignals, compareSignals, matchDataPanel] =
     await Promise.all([
     buildMatchContextSummary(matchId).catch(() => null),
     loadMatchLiveBoards([matchId]),
@@ -266,6 +268,7 @@ export default async function MemberMatchDetailPage({
           t: tr,
         }).catch(() => null)
       : Promise.resolve(null),
+    loadMatchDataPanel(matchId, { locale: "tr" }).catch(() => null),
   ]);
   const liveBoard = liveBoardMap[matchId] ?? null;
   const finalHomeScore =
@@ -300,6 +303,7 @@ export default async function MemberMatchDetailPage({
 
   const detailTabs = [
     { id: "summary", label: tr("Summary") },
+    { id: "data", label: tr("Match data") },
     { id: "prediction", label: tr("Prediction") },
     { id: "stats", label: tr("Statistics") },
     { id: "h2h", label: tr("H2H") },
@@ -666,6 +670,25 @@ export default async function MemberMatchDetailPage({
                 ) : null}
               </aside>
             ) : null}
+          </div>
+
+          <div data-tab="data" className={styles.tabStack}>
+            {matchDataPanel ? (
+              <MatchDataPanel
+                panel={matchDataPanel}
+                prediction={hasPublishedPrediction ? prediction : null}
+                matchContext={matchContext}
+                compareSignals={compareSignals}
+                homeRecent={prediction.homeRecentResults ?? []}
+                awayRecent={prediction.awayRecentResults ?? []}
+                showProbabilities={showOdds}
+                isFinished={isFinished}
+                tr={tr}
+                locale="tr"
+              />
+            ) : (
+              <p className={styles.emptyPad}>{tr("Data not available")}</p>
+            )}
           </div>
 
           <div data-tab="prediction" className={styles.tabStack}>

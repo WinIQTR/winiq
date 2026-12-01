@@ -1,0 +1,273 @@
+.root {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.head h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.15rem;
+}
+
+.head p {
+  margin: 4px 0 0;
+  color: #475569;
+  font-size: 0.86rem;
+  max-width: 52rem;
+}
+
+.stamp {
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.card header h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 0.95rem;
+}
+
+.card header p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.cardBody {
+  display: grid;
+  gap: 8px;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.twoCol strong,
+.cardBody strong {
+  display: block;
+  color: #0f172a;
+  font-size: 0.88rem;
+}
+
+.meta {
+  margin: 4px 0 0;
+  color: #334155;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.formDots {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.formDot {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.formDot[data-result="W"] {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.formDot[data-result="D"] {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.formDot[data-result="L"] {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.list {
+  margin: 6px 0 0;
+  padding-left: 1.1rem;
+  color: #334155;
+  font-size: 0.8rem;
+}
+
+.probs {
+  display: grid;
+  gap: 8px;
+}
+
+.probRow {
+  display: grid;
+  grid-template-columns: 72px 1fr 64px;
+  gap: 8px;
+  align-items: center;
+}
+
+.probLabel {
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.probTrack {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.probFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #64748b;
+}
+
+.probFill[data-tone="home"] {
+  background: #0d9488;
+}
+
+.probFill[data-tone="draw"] {
+  background: #64748b;
+}
+
+.probFill[data-tone="away"] {
+  background: #0369a1;
+}
+
+.probValue {
+  color: #0f172a;
+  font-size: 0.82rem;
+  text-align: right;
+}
+
+.quality {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.finishedNote {
+  margin: 4px 0 0;
+  color: #b45309;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.sources {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.sources h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.sources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.sources li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  color: #475569;
+  font-size: 0.78rem;
+}
+
+.sources time {
+  color: #64748b;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .grid,
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .probRow {
+    grid-template-columns: 64px 1fr 56px;
+  }
+}
+
+:global(html[data-theme="dark"]) .root {
+  border-color: #1e3348;
+  background: #0b1724;
+}
+
+:global(html[data-theme="dark"]) .card {
+  border-color: #1e3348;
+  background: #102033;
+}
+
+:global(html[data-theme="dark"]) .head h2,
+:global(html[data-theme="dark"]) .card header h3,
+:global(html[data-theme="dark"]) .twoCol strong,
+:global(html[data-theme="dark"]) .probValue,
+:global(html[data-theme="dark"]) .quality,
+:global(html[data-theme="dark"]) .sources h3 {
+  color: #e2e8f0;
+}
+
+:global(html[data-theme="dark"]) .head p,
+:global(html[data-theme="dark"]) .card header p,
+:global(html[data-theme="dark"]) .meta,
+:global(html[data-theme="dark"]) .muted,
+:global(html[data-theme="dark"]) .sources li,
+:global(html[data-theme="dark"]) .sources time {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .probTrack {
+  background: #1e3348;
+}
