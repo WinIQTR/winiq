@@ -29,6 +29,7 @@ const groups: NavGroup[] = [
     title: "Ops",
     items: [
       { href: "/operations", label: "Operations" },
+      { href: "/admin/coupon-success", label: "Coupon success %" },
       { href: "/admin/data-centre", label: "Data centre" },
     ],
   },

@@ -1,0 +1,177 @@
+.page {
+  display: grid;
+  gap: 16px;
+  padding: 0 0 28px;
+}
+
+.back {
+  align-self: start;
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lockCard {
+  display: grid;
+  gap: 10px;
+  border: 1px solid #dbe7f5;
+  border-radius: 18px;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #f8fbff, #fff);
+}
+
+.lockCard p {
+  margin: 0;
+  color: #2563eb;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.lockCard h2 {
+  margin: 4px 0 0;
+  color: #0b1f3a;
+  font-size: 1.6rem;
+}
+
+.lockCard span,
+.lockCard > p:last-child {
+  color: #64748b;
+  font-size: 0.88rem;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.snapshot {
+  display: grid;
+  gap: 6px;
+  border: 1px solid #dbe7f5;
+  border-radius: 18px;
+  padding: 18px;
+  background: #fff;
+}
+
+.snapshot p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.snapshot strong {
+  color: #059669;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1;
+}
+
+.snapshot span,
+.snapshot small {
+  color: #475569;
+  font-size: 0.84rem;
+}
+
+.pendingSlot {
+  border-style: dashed;
+  background: #f8fafc;
+}
+
+.pendingSlot strong {
+  color: #94a3b8;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.grid article,
+.bandGrid article {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #dbe7f5;
+  border-radius: 14px;
+  padding: 14px;
+  background: #fff;
+}
+
+.grid span,
+.bandGrid span {
+  color: #64748b;
+  font-size: 0.74rem;
+}
+
+.grid strong,
+.bandGrid strong {
+  color: #0b1f3a;
+  font-size: 1.35rem;
+}
+
+.grid small,
+.bandGrid small {
+  color: #64748b;
+  font-size: 0.74rem;
+}
+
+.bands {
+  display: grid;
+  gap: 10px;
+}
+
+.bands header h3 {
+  margin: 0;
+  color: #0b1f3a;
+}
+
+.bands header p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.bandGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.empty {
+  border: 1px dashed #c7d7ea;
+  border-radius: 16px;
+  padding: 24px;
+  background: #f8fbff;
+  text-align: center;
+}
+
+.empty strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #0b1f3a;
+}
+
+.empty p {
+  margin: 0;
+  color: #64748b;
+}
+
+@media (max-width: 900px) {
+  .compare,
+  .grid,
+  .bandGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .compare,
+  .grid,
+  .bandGrid {
+    grid-template-columns: 1fr;
+  }
+}

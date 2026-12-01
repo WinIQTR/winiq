@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "lockedDateKey": "2026-12-01",
+  "lockedLabelTr": "1 Aralık 2026",
+  "lockedAt": "2026-12-01T15:51:00+03:00",
+  "timezone": "Europe/Istanbul",
+  "noteTr": "Bu satır iyileştirme öncesi baseline’dır. Tarih sabit kalır; sonraki ölçüm ayrı satır olarak eklenir.",
+  "snapshots": [
+    {
+      "id": "baseline-pre-improvements",
+      "labelTr": "İyileştirme öncesi (baseline)",
+      "capturedAt": "2026-12-01T15:51:00+03:00",
+      "lockedDateKey": "2026-12-01",
+      "sources": {
+        "smartCoupons": {
+          "overall": {
+            "total": 248,
+            "pending": 62,
+            "settled": 186,
+            "won": 41,
+            "lost": 145,
+            "voided": 0,
+            "winRatePct": 22
+          },
+          "twoLeg": {
+            "total": 140,
+            "pending": 31,
+            "settled": 109,
+            "won": 36,
+            "lost": 73,
+            "voided": 0,
+            "winRatePct": 33
+          },
+          "safeOverall": {
+            "total": 50,
+            "pending": 14,
+            "settled": 36,
+            "won": 10,
+            "lost": 26,
+            "voided": 0,
+            "winRatePct": 27.8
+          },
+          "safeTwoLeg": {
+            "total": 50,
+            "pending": 14,
+            "settled": 36,
+            "won": 10,
+            "lost": 26,
+            "voided": 0,
+            "winRatePct": 27.8
+          },
+          "byBand": [
+            {
+              "band": "SAFE",
+              "winRatePct": 27.8,
+              "won": 10,
+              "lost": 26,
+              "settled": 36,
+              "total": 50
+            },
+            {
+              "band": "BALANCED",
+              "winRatePct": 9.1,
+              "won": 3,
+              "lost": 30,
+              "settled": 33,
+              "total": 47
+            },
+            {
+              "band": "WEAK",
+              "winRatePct": 35.6,
+              "won": 26,
+              "lost": 47,
+              "settled": 73,
+              "total": 90
+            },
+            {
+              "band": "SURPRISE",
+              "winRatePct": 4.5,
+              "won": 2,
+              "lost": 42,
+              "settled": 44,
+              "total": 61
+            }
+          ]
+        },
+        "leagueSpecial": {
+          "overall": {
+            "total": 0,
+            "pending": 0,
+            "settled": 0,
+            "won": 0,
+            "lost": 0,
+            "voided": 0,
+            "winRatePct": null
+          }
+        }
+      },
+      "headlineWinRatePct": 33,
+      "headlineScopeTr": "Akıllı kupon · 2 maç"
+    }
+  ]
+}
