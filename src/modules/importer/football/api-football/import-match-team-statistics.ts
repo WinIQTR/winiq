@@ -564,6 +564,20 @@ export async function importMatchTeamStatistics(
                       "Red Cards",
                     ),
                   ),
+
+                // API-Football may return this on covered leagues/plans.
+                // Types seen in the wild: "expected_goals" / "Expected Goals".
+                expectedGoals:
+                  parseNumber(
+                    getStatistic(
+                      statistics,
+                      "expected_goals",
+                    ) ??
+                      getStatistic(
+                        statistics,
+                        "Expected Goals",
+                      ),
+                  ),
               };
             },
           );
@@ -603,12 +617,9 @@ export async function importMatchTeamStatistics(
         );
 
       /*
-       * API-Football fixtures/statistics
-       * xG döndürmediği için expectedGoals
-       * burada null bırakılıyor.
-       *
-       * Daha sonra gerçek xG kaynağı
-       * bağlandığında güncellenecek.
+       * expected_goals is optional in API-Football fixtures/statistics.
+       * When absent we keep null — do not invent xGOT / npxG / xPTS
+       * (those metrics are not in this endpoint).
        */
       for (
         const teamData
@@ -670,6 +681,10 @@ export async function importMatchTeamStatistics(
             redCards:
               teamData.redCards,
 
+            ...(teamData.expectedGoals != null
+              ? { expectedGoals: teamData.expectedGoals }
+              : {}),
+
             source,
 
             sourceUpdatedAt:
@@ -684,7 +699,7 @@ export async function importMatchTeamStatistics(
               databaseTeamId,
 
             expectedGoals:
-              null,
+              teamData.expectedGoals,
 
             expectedGoalsAgainst:
               null,

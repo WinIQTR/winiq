@@ -8,6 +8,12 @@ export type SpecialListMatchGroup = {
   rest: SpecialListCandidate[];
 };
 
+function kickoffMs(value: Date | string): number {
+  const date = value instanceof Date ? value : new Date(value);
+  const ms = date.getTime();
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 /**
  * Group Special List rows by match. Featured pick = highest fair odds
  * (most popular/attractive odds). Groups ordered by featured odds desc.
@@ -43,8 +49,8 @@ export function groupSpecialListByMatchOdds(
   groups.sort(
     (a, b) =>
       b.featured.fairOdds - a.featured.fairOdds ||
-      a.featured.prediction.kickoffAt.getTime() -
-        b.featured.prediction.kickoffAt.getTime(),
+      kickoffMs(a.featured.prediction.kickoffAt) -
+        kickoffMs(b.featured.prediction.kickoffAt),
   );
   return groups;
 }

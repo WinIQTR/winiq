@@ -36,7 +36,12 @@ type Props = {
   locale: "tr" | "en";
 };
 
-function formatKickoff(value: Date, locale: "tr" | "en") {
+/** RSC → client serialization turns Date into ISO string. */
+function asDate(value: Date | string): Date {
+  return value instanceof Date ? value : new Date(value);
+}
+
+function formatKickoff(value: Date | string, locale: "tr" | "en") {
   return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
     day: "2-digit",
     month: "short",
@@ -44,7 +49,17 @@ function formatKickoff(value: Date, locale: "tr" | "en") {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Europe/Istanbul",
-  }).format(value);
+  }).format(asDate(value));
+}
+
+function hydrateCandidate(item: SpecialListCandidate): SpecialListCandidate {
+  return {
+    ...item,
+    prediction: {
+      ...item.prediction,
+      kickoffAt: asDate(item.prediction.kickoffAt as Date | string),
+    },
+  };
 }
 
 function TeamLogo({ src, name }: { src: string | null; name: string }) {
@@ -109,13 +124,14 @@ function PickRow({
   nested?: boolean;
 }) {
   const level = confidenceLabel(item.probability);
-  const kick = formatKickoff(item.prediction.kickoffAt, locale);
+  const kickoff = asDate(item.prediction.kickoffAt as Date | string);
+  const kick = formatKickoff(kickoff, locale);
   return (
     <article className={styles.row} data-nested={nested ? "true" : undefined}>
       {rank != null ? <b className={styles.rank}>{rank}</b> : <span className={styles.rankSpacer} />}
       <div className={styles.meta}>
         <small>{item.prediction.leagueName}</small>
-        <time dateTime={item.prediction.kickoffAt.toISOString()}>{kick}</time>
+        <time dateTime={kickoff.toISOString()}>{kick}</time>
       </div>
       <div className={styles.teams}>
         <div className={styles.teamPair}>
@@ -166,10 +182,11 @@ export function SpecialListMatchAccordion({
   labels,
   locale,
 }: Props) {
-  const groups = groupSpecialListByMatchOdds(rows);
+  const hydratedRows = rows.map(hydrateCandidate);
+  const groups = groupSpecialListByMatchOdds(hydratedRows);
   const [openIds, setOpenIds] = useState<Record<number, boolean>>({});
 
-  if (!rows.length) {
+  if (!hydratedRows.length) {
     return <p className={styles.empty}>{labels.empty}</p>;
   }
 
