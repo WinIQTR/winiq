@@ -12,11 +12,24 @@ function pick(
     market: string;
     selection: string;
     probability: number;
+    key?: string;
   },
 ): DashboardPrediction["topPicks"][number] {
   return {
     rank: 1,
-    key: `${overrides.market}:${overrides.selection}`,
+    key:
+      overrides.key ??
+      (overrides.selection === "HOME"
+        ? "match_result_home"
+        : overrides.selection === "DRAW"
+          ? "match_result_draw"
+          : overrides.selection === "AWAY"
+            ? "match_result_away"
+            : overrides.selection === "OVER"
+              ? "total_goals_over_2.5"
+              : overrides.selection === "UNDER"
+                ? "total_goals_under_2.5"
+                : `${overrides.market}:${overrides.selection}`),
     category: "CORE",
     market: overrides.market,
     selection: overrides.selection,
@@ -220,6 +233,10 @@ function run() {
   assert.equal(serieA.legs.length, LEAGUE_SPECIAL_MAX_LEGS);
   assert.equal(serieA.legs[0]?.matchId, 1);
   assert.ok(serieA.legs.every((leg) => leg.leagueApiId === 135));
+  assert.ok(
+    serieA.legs.every((leg) => typeof leg.marketKey === "string" && leg.marketKey.length > 0),
+    "each leg must carry settleable marketKey",
+  );
 
   const onlyItaly = buildLeagueSpecialCouponBoard(rows, {
     now,

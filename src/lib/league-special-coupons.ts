@@ -51,6 +51,7 @@ export type LeagueSpecialCouponLeg = {
   awayTeam: string;
   homeTeamLogo: string | null;
   awayTeamLogo: string | null;
+  marketKey: string;
   market: string;
   selection: string;
   selectionLabel: string;
@@ -186,6 +187,7 @@ function bestLegForPrediction(
     awayTeam: prediction.awayTeam,
     homeTeamLogo: prediction.homeTeamLogo,
     awayTeamLogo: prediction.awayTeamLogo,
+    marketKey: best.pick.key,
     market: best.pick.market,
     selection: best.pick.selection,
     selectionLabel: readableSelection(

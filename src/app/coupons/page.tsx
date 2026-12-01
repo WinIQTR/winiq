@@ -3,9 +3,14 @@ import Link from "next/link";
 import { CouponPerformanceWorkspace } from "@/components/coupon-performance-workspace";
 import { GuaranteedCouponWorkspace } from "@/components/guaranteed-coupon-workspace";
 import { LeagueSpecialCouponBoardView } from "@/components/league-special-coupon-board";
+import { LeagueSpecialCouponHistoryView } from "@/components/league-special-coupon-history";
 import { PageShell } from "@/components/page-shell";
 import { SmartCouponWorkspace } from "@/components/smart-coupon-workspace";
 import { requireAdmin } from "@/lib/auth-session";
+import {
+  buildScoreLookupFromPredictions,
+  syncLeagueSpecialCouponHistory,
+} from "@/lib/league-special-coupon-history";
 import {
   buildLeagueSpecialCouponBoard,
   serializeLeagueSpecialCouponBoard,
@@ -87,8 +92,11 @@ export default async function SmartCouponsPage({
 
   if (view === "league-special") {
     const { predictions } = await loadSpecialListPredictions();
-    const board = serializeLeagueSpecialCouponBoard(
-      buildLeagueSpecialCouponBoard(predictions),
+    const liveBoard = buildLeagueSpecialCouponBoard(predictions);
+    const board = serializeLeagueSpecialCouponBoard(liveBoard);
+    const synced = await syncLeagueSpecialCouponHistory(
+      liveBoard,
+      buildScoreLookupFromPredictions(predictions),
     );
     return (
       <PageShell>
@@ -110,6 +118,12 @@ export default async function SmartCouponsPage({
             selectedLeagueApiId={selectedLeagueApiId}
             basePath="/coupons?view=league-special"
             matchHref={(matchId) => `/predictions#match-${matchId}`}
+            locale="tr"
+          />
+          <LeagueSpecialCouponHistoryView
+            coupons={synced.history.coupons}
+            summary={synced.history.summary}
+            selectedLeagueApiId={selectedLeagueApiId}
             locale="tr"
           />
         </main>

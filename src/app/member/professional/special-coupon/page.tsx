@@ -2,8 +2,13 @@ import { MemberPortalHeader } from "@/components/member-smart-dashboard";
 import member from "@/components/member-smart-dashboard.module.css";
 import { MemberShortlistTabs } from "@/components/member-shortlist-tabs";
 import { LeagueSpecialCouponBoardView } from "@/components/league-special-coupon-board";
+import { LeagueSpecialCouponHistoryView } from "@/components/league-special-coupon-history";
 import { readAppLocale } from "@/lib/app-locale-server";
 import { requireMember } from "@/lib/auth-session";
+import {
+  buildScoreLookupFromPredictions,
+  syncLeagueSpecialCouponHistory,
+} from "@/lib/league-special-coupon-history";
 import {
   buildLeagueSpecialCouponBoard,
   serializeLeagueSpecialCouponBoard,
@@ -28,8 +33,11 @@ export default async function MemberSpecialCouponPage({
       : null;
 
   const { predictions } = await loadSpecialListPredictions();
-  const board = serializeLeagueSpecialCouponBoard(
-    buildLeagueSpecialCouponBoard(predictions),
+  const liveBoard = buildLeagueSpecialCouponBoard(predictions);
+  const board = serializeLeagueSpecialCouponBoard(liveBoard);
+  const synced = await syncLeagueSpecialCouponHistory(
+    liveBoard,
+    buildScoreLookupFromPredictions(predictions),
   );
 
   return (
@@ -43,6 +51,12 @@ export default async function MemberSpecialCouponPage({
           selectedLeagueApiId={selectedLeagueApiId}
           basePath="/member/professional/special-coupon"
           matchHref={(matchId) => `/member/matches/${matchId}`}
+          locale={locale === "tr" ? "tr" : "en"}
+        />
+        <LeagueSpecialCouponHistoryView
+          coupons={synced.history.coupons}
+          summary={synced.history.summary}
+          selectedLeagueApiId={selectedLeagueApiId}
           locale={locale === "tr" ? "tr" : "en"}
         />
       </div>
