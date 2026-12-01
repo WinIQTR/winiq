@@ -9,18 +9,19 @@ import type {
 import { settleMarketSelection } from "@/lib/market-settlement";
 import { resolveCouponSettlement, type CouponSettlement } from "@/lib/smart-coupon-performance";
 
+const HISTORY_FILE_NAME = "league-special-coupon-history.json";
+
 export function leagueSpecialCouponHistoryPath(): string {
-  return (
-    process.env.LEAGUE_SPECIAL_COUPON_HISTORY_PATH?.trim() ||
-    join(process.cwd(), "data", "league-special-coupon-history.json")
-  );
+  const override = process.env.LEAGUE_SPECIAL_COUPON_HISTORY_PATH?.trim();
+  if (override) return override;
+  // Keep cwd + data/ statically scoped so NFT/Turbopack does not walk the repo root.
+  return join(/* turbopackIgnore: true */ process.cwd(), "data", HISTORY_FILE_NAME);
 }
 
-/** @deprecated Prefer leagueSpecialCouponHistoryPath() so tests can override. */
 export const LEAGUE_SPECIAL_COUPON_HISTORY_PATH = join(
-  process.cwd(),
+  /* turbopackIgnore: true */ process.cwd(),
   "data",
-  "league-special-coupon-history.json",
+  HISTORY_FILE_NAME,
 );
 
 const SCHEMA_VERSION = 1;
