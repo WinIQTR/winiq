@@ -23,6 +23,7 @@ import {
 import {
   buildBetMarketCatalog,
 } from "@/lib/bet-market-catalog";
+import type { TeamEuropeCupProfile } from "@/lib/europe-cup-context";
 
 import styles from "./expandable-prediction-list.module.css";
 
@@ -39,11 +40,15 @@ type ExpandablePredictionListProps = {
 
   showCandidateType?:
     boolean;
+
+  europeByTeamId?:
+    Record<number, TeamEuropeCupProfile>;
 };
 
 export function ExpandablePredictionList({
   predictions,
   showCandidateType = false,
+  europeByTeamId = {},
 }: ExpandablePredictionListProps) {
   const { t, locale } = useLanguage();
 
@@ -159,6 +164,16 @@ export function ExpandablePredictionList({
                   }
                   awayTeamLogo={
                     prediction.awayTeamLogo
+                  }
+                  homeEuropeCups={
+                    prediction.homeTeamId
+                      ? europeByTeamId[prediction.homeTeamId]
+                      : null
+                  }
+                  awayEuropeCups={
+                    prediction.awayTeamId
+                      ? europeByTeamId[prediction.awayTeamId]
+                      : null
                   }
                   homeRecentResults={
                     prediction.homeRecentResults

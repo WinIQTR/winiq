@@ -1,0 +1,169 @@
+.panel {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 16px;
+  border: 1px solid #c5d9ef;
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: #f8fbff;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #1d4ed8;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.header h2 {
+  margin: 0;
+  color: #0b1f3a;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  max-width: 52rem;
+  margin: 6px 0 0;
+  color: #334155;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(72px, 1fr));
+  gap: 8px;
+}
+
+.stats > div {
+  display: grid;
+  gap: 2px;
+  border: 1px solid #dbe7f5;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #ffffff;
+}
+
+.stats span {
+  color: #64748b;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.stats strong {
+  color: #0b1f3a;
+  font-size: 0.95rem;
+}
+
+.empty {
+  margin: 0;
+  color: #475569;
+  font-size: 0.85rem;
+}
+
+.table {
+  display: grid;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.1fr) 52px minmax(140px, 1.2fr) minmax(160px, 1.4fr) 64px 44px;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+}
+
+.head {
+  border-color: transparent;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.row span,
+.row strong {
+  min-width: 0;
+}
+
+.row span small {
+  display: block;
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 0.68rem;
+}
+
+.cup {
+  display: inline-flex;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.cup[data-cup="UCL"] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.cup[data-cup="UEL"] {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.cup[data-cup="UECL"] {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.row b[data-result="W"] {
+  color: #047857;
+}
+
+.row b[data-result="D"] {
+  color: #b45309;
+}
+
+.row b[data-result="L"] {
+  color: #b91c1c;
+}
+
+@media (max-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .row,
+  .head {
+    grid-template-columns: minmax(110px, 1fr) 48px minmax(120px, 1fr);
+  }
+
+  .row > span:nth-child(4),
+  .row > span:nth-child(5),
+  .head > span:nth-child(4),
+  .head > span:nth-child(5) {
+    display: none;
+  }
+}

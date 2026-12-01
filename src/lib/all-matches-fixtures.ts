@@ -10,6 +10,8 @@ export type AllMatchesFixture = {
   leagueName: string;
   homeTeam: string;
   awayTeam: string;
+  homeTeamId?: number;
+  awayTeamId?: number;
   homeTeamLogo: string | null;
   awayTeamLogo: string | null;
   homeForm?: ("W" | "D" | "L")[];

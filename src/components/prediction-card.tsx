@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 
+import { EuropeCupBadges } from "@/components/europe-cup-badges";
 import { FormResultBadge } from "@/components/form-result-badge";
 import { useLanguage } from "@/components/language-provider";
+import type { TeamEuropeCupProfile } from "@/lib/europe-cup-context";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
 import type {
   PredictionSettlementStatus,
@@ -20,6 +22,9 @@ type PredictionCardProps = {
 
   homeTeamLogo?: string | null;
   awayTeamLogo?: string | null;
+
+  homeEuropeCups?: TeamEuropeCupProfile | null;
+  awayEuropeCups?: TeamEuropeCupProfile | null;
 
   homeRecentResults?: ("W" | "D" | "L")[];
   awayRecentResults?: ("W" | "D" | "L")[];
@@ -316,6 +321,9 @@ export function PredictionCard({
   homeTeamLogo,
   awayTeamLogo,
 
+  homeEuropeCups,
+  awayEuropeCups,
+
   homeRecentResults,
   awayRecentResults,
 
@@ -361,6 +369,8 @@ export function PredictionCard({
       undefined &&
     finalAwayScore !== null;
 
+  const localeCode = locale === "tr" ? "tr" : "en";
+
   return (
     <article className="prediction-card-pro prediction-card-smart">
       <header className="smart-match-meta">
@@ -373,12 +383,24 @@ export function PredictionCard({
         <div className="smart-team-matchup">
           <div className="prediction-team">
             <TeamLogo logo={homeTeamLogo} team={homeTeam} />
-            <div><strong>{homeTeam}</strong><FormIcons results={homeRecentResults} locale={locale} /></div>
+            <div>
+              <strong>
+                {homeTeam}
+                <EuropeCupBadges profile={homeEuropeCups} locale={localeCode} />
+              </strong>
+              <FormIcons results={homeRecentResults} locale={locale} />
+            </div>
           </div>
           <span className="versus">VS</span>
           <div className="prediction-team">
             <TeamLogo logo={awayTeamLogo} team={awayTeam} />
-            <div><strong>{awayTeam}</strong><FormIcons results={awayRecentResults} locale={locale} /></div>
+            <div>
+              <strong>
+                {awayTeam}
+                <EuropeCupBadges profile={awayEuropeCups} locale={localeCode} />
+              </strong>
+              <FormIcons results={awayRecentResults} locale={locale} />
+            </div>
           </div>
         </div>
 

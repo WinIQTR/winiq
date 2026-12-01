@@ -36,6 +36,10 @@ import {
 import {
   buildBetMarketCatalog,
 } from "@/lib/bet-market-catalog";
+import type { EuropeCupContextBundle } from "@/lib/europe-cup-context";
+import { EuropeCupBadges } from "@/components/europe-cup-badges";
+import { EuropePostLeaguePanel } from "@/components/europe-post-league-panel";
+
 type PredictionsWorkspaceProps = {
   predictions:
     DashboardPrediction[];
@@ -45,6 +49,9 @@ type PredictionsWorkspaceProps = {
 
   selectionAudits:
     PredictionSelectionAuditRecord[];
+
+  europeCupContext?:
+    EuropeCupContextBundle | null;
 
   workspaceMode?:
     | "PREDICTIONS"
@@ -499,9 +506,12 @@ export function PredictionsWorkspace({
   predictions,
   fixtures,
   selectionAudits,
+  europeCupContext = null,
   workspaceMode = "PREDICTIONS",
 }: PredictionsWorkspaceProps) {
   const { locale } = useLanguage();
+  const europeByTeamId = europeCupContext?.byTeamId ?? {};
+  const localeCode = locale === "tr" ? "tr" : "en";
 
   const [
     workspaceView,
@@ -1490,6 +1500,10 @@ export function PredictionsWorkspace({
       </div>
       )}
 
+      {workspaceMode === "PREDICTIONS" && europeCupContext ? (
+        <EuropePostLeaguePanel bundle={europeCupContext} />
+      ) : null}
+
       {workspaceView === "RECOMMENDED" && (
       (showCompleteDayList
         ? selectedDayCompleteRows.length === 0
@@ -1526,6 +1540,7 @@ export function PredictionsWorkspace({
                       key={row.matchId}
                       predictions={[row.prediction]}
                       showCandidateType
+                      europeByTeamId={europeByTeamId}
                     />
                   );
                 }
@@ -1533,6 +1548,14 @@ export function PredictionsWorkspace({
                 const selectionAudit =
                   selectionAuditByMatchId.get(row.fixture.matchId);
                 const fixture = row.fixture;
+                const homeCups =
+                  fixture.homeTeamId != null
+                    ? europeByTeamId[fixture.homeTeamId]
+                    : null;
+                const awayCups =
+                  fixture.awayTeamId != null
+                    ? europeByTeamId[fixture.awayTeamId]
+                    : null;
                 return (
                   <article
                     key={row.matchId}
@@ -1554,7 +1577,10 @@ export function PredictionsWorkspace({
                             height={30}
                           />
                         ) : null}
-                        <strong>{fixture.homeTeam}</strong>
+                        <strong>
+                          {fixture.homeTeam}
+                          <EuropeCupBadges profile={homeCups} locale={localeCode} />
+                        </strong>
                       </div>
                       <span>vs</span>
                       <div>
@@ -1566,7 +1592,10 @@ export function PredictionsWorkspace({
                             height={30}
                           />
                         ) : null}
-                        <strong>{fixture.awayTeam}</strong>
+                        <strong>
+                          {fixture.awayTeam}
+                          <EuropeCupBadges profile={awayCups} locale={localeCode} />
+                        </strong>
                       </div>
                     </div>
                     <div className={styles.fixtureDecision}>
@@ -1599,6 +1628,7 @@ export function PredictionsWorkspace({
             <ExpandablePredictionList
               predictions={visibleRecommendedPredictions}
               showCandidateType
+              europeByTeamId={europeByTeamId}
             />
           )}
         </div>

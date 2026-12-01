@@ -16,6 +16,10 @@ import {
 } from "@/config/season";
 
 import {
+  loadEuropeCupContext,
+} from "@/lib/europe-cup-context";
+
+import {
   loadDashboardPredictionSnapshot,
 } from "@/lib/prediction-dashboard-snapshot";
 
@@ -142,11 +146,13 @@ export default async function PredictionsPage() {
         5_000,
     });
 
-  const teamFormMap =
-    await buildTeamFormMap(
-      ACTIVE_SEASON_YEAR,
-      pageLoadedAt,
-    );
+  const [teamFormMap, europeCupContext, snapshotPredictions, selectionAudits] =
+    await Promise.all([
+      buildTeamFormMap(ACTIVE_SEASON_YEAR, pageLoadedAt),
+      loadEuropeCupContext(ACTIVE_SEASON_YEAR),
+      loadDashboardPredictionSnapshot(5_000),
+      loadPredictionSelectionAuditSnapshot(20_000),
+    ]);
 
   const fixtures =
     seasonFixtures.map(
@@ -172,6 +178,12 @@ export default async function PredictionsPage() {
         awayTeam:
           match.awayTeam.name,
 
+        homeTeamId:
+          match.homeTeam.id,
+
+        awayTeamId:
+          match.awayTeam.id,
+
         homeTeamLogo:
           match.homeTeam.logoUrl,
 
@@ -192,36 +204,36 @@ export default async function PredictionsPage() {
       }),
     );
 
-  const snapshotPredictions =
-    await loadDashboardPredictionSnapshot(
-      5_000,
-    );
-
-  const selectionAudits =
-    await loadPredictionSelectionAuditSnapshot(
-      20_000,
-    );
-
   const currentFixtureById = new Map(
     fixtures.map((fixture) => [fixture.matchId, fixture]),
   );
 
-  const predictions = snapshotPredictions.filter((prediction) => {
-    const fixture = currentFixtureById.get(prediction.matchId);
+  const predictions = snapshotPredictions
+    .filter((prediction) => {
+      const fixture = currentFixtureById.get(prediction.matchId);
 
-    if (!fixture) return false;
+      if (!fixture) return false;
 
-    // Day list is fixture-authoritative for the 9 covered leagues. Keep the
-    // published pick attached even after kickoff so the same Istanbul day
-    // stays complete (SCHEDULED / LIVE / FINISHED).
-    return (
-      isDateInSeason(prediction.kickoffAt, ACTIVE_SEASON_YEAR) &&
-      Math.abs(prediction.kickoffAt.getTime() - fixture.kickoffAt.getTime()) < 60_000 &&
-      prediction.homeTeam === fixture.homeTeam &&
-      prediction.awayTeam === fixture.awayTeam &&
-      prediction.leagueApiId === fixture.leagueApiId
-    );
-  });
+      // Day list is fixture-authoritative for the 9 covered leagues. Keep the
+      // published pick attached even after kickoff so the same Istanbul day
+      // stays complete (SCHEDULED / LIVE / FINISHED).
+      return (
+        isDateInSeason(prediction.kickoffAt, ACTIVE_SEASON_YEAR) &&
+        Math.abs(prediction.kickoffAt.getTime() - fixture.kickoffAt.getTime()) < 60_000 &&
+        prediction.homeTeam === fixture.homeTeam &&
+        prediction.awayTeam === fixture.awayTeam &&
+        prediction.leagueApiId === fixture.leagueApiId
+      );
+    })
+    .map((prediction) => {
+      const fixture = currentFixtureById.get(prediction.matchId);
+      if (!fixture) return prediction;
+      return {
+        ...prediction,
+        homeTeamId: prediction.homeTeamId ?? fixture.homeTeamId,
+        awayTeamId: prediction.awayTeamId ?? fixture.awayTeamId,
+      };
+    });
 
   const chronologicalPredictions =
     [...predictions].sort(
@@ -290,6 +302,7 @@ export default async function PredictionsPage() {
             }
             fixtures={fixtures}
             selectionAudits={selectionAudits}
+            europeCupContext={europeCupContext}
           />
         </section>
       )}

@@ -1,0 +1,76 @@
+.row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7rem;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+
+.badge[data-cup="UCL"] {
+  border-color: #b45309;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge[data-cup="UEL"] {
+  border-color: #c2410c;
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.badge[data-cup="UECL"] {
+  border-color: #0369a1;
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.hint {
+  color: #475569;
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+:global(html[data-theme="dark"]) .badge {
+  border-color: #64748b;
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+:global(html[data-theme="dark"]) .badge[data-cup="UCL"] {
+  border-color: #f59e0b;
+  background: #422006;
+  color: #fcd34d;
+}
+
+:global(html[data-theme="dark"]) .badge[data-cup="UEL"] {
+  border-color: #fb923c;
+  background: #431407;
+  color: #fdba74;
+}
+
+:global(html[data-theme="dark"]) .badge[data-cup="UECL"] {
+  border-color: #38bdf8;
+  background: #0c4a6e;
+  color: #7dd3fc;
+}
+
+:global(html[data-theme="dark"]) .hint {
+  color: #94a3b8;
+}
