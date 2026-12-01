@@ -245,9 +245,11 @@ function run() {
     }),
   ];
 
-  const board = buildLeagueSpecialCouponBoard(rows, { now });
+  const board = buildLeagueSpecialCouponBoard(rows, { now, horizon: "WEEKLY" });
+  assert.equal(board.horizon, "WEEKLY");
   const serieA = board.coupons.find((coupon) => coupon.leagueApiId === 135);
   assert.ok(serieA, "Serie A coupon expected");
+  assert.equal(serieA.horizon, "WEEKLY");
   assert.equal(serieA.legs.length, LEAGUE_SPECIAL_MAX_LEGS);
   assert.ok(serieA.legs.length <= 2, "high-trust special is max 2 legs");
   assert.equal(serieA.legs[0]?.matchId, 1);
@@ -266,9 +268,14 @@ function run() {
   const onlyItaly = buildLeagueSpecialCouponBoard(rows, {
     now,
     leagueApiId: 135,
+    horizon: "WEEKLY",
   });
   assert.equal(onlyItaly.coupons.length, 1);
   assert.equal(onlyItaly.coupons[0]?.leagueApiId, 135);
+
+  const daily = buildLeagueSpecialCouponBoard(rows, { now, horizon: "DAILY" });
+  assert.equal(daily.horizon, "DAILY");
+  assert.ok(daily.coupons.every((coupon) => coupon.horizon === "DAILY"));
 
   console.log("league-special-coupons.selftest: ok");
 }

@@ -175,8 +175,8 @@ export function SmartCouponWorkspace({
       <section className={styles.filters}>
         <div>
           <span>SÜRE</span>
-          <button className={window === "DAILY" ? styles.active : ""} onClick={() => setWindow("DAILY")} type="button">Bugün</button>
-          <button className={window === "WEEKLY" ? styles.active : ""} onClick={() => setWindow("WEEKLY")} type="button">1 Hafta</button>
+          <button className={window === "DAILY" ? styles.active : ""} onClick={() => setWindow("DAILY")} type="button">Günlük</button>
+          <button className={window === "WEEKLY" ? styles.active : ""} onClick={() => setWindow("WEEKLY")} type="button">Haftalık</button>
         </div>
         <div>
           <span>KUPON TÜRÜ</span>
@@ -204,7 +204,7 @@ export function SmartCouponWorkspace({
           {visible.map((coupon, index) => (
             <article className={`${styles.coupon} ${styles[`coupon${coupon.band}`]}`} key={coupon.id}>
               <header>
-                <div><span>{coupon.window === "DAILY" ? "BUGÜN / EN YAKIN GÜN" : "7 GÜN"} · KUPON {index + 1}</span><h2>{coupon.title}</h2>{coupon.isFallback ? <b className={styles.fallbackBadge}>ALTERNATİF ÖNERİ · ORANI KONTROL ET</b> : coupon.band === "WEAK" ? <b className={styles.weakBadge}>RESMÎ ÖNERİ DEĞİL</b> : null}</div>
+                <div><span>{coupon.window === "DAILY" ? "GÜNLÜK" : "HAFTALIK"} · KUPON {index + 1}</span><h2>{coupon.title}</h2>{coupon.isFallback ? <b className={styles.fallbackBadge}>ALTERNATİF ÖNERİ · ORANI KONTROL ET</b> : coupon.band === "WEAK" ? <b className={styles.weakBadge}>RESMÎ ÖNERİ DEĞİL</b> : null}</div>
                 <div className={styles.totalOdds}><span>Toplam oran</span><strong>{coupon.totalOdds.toFixed(2)}</strong></div>
               </header>
 

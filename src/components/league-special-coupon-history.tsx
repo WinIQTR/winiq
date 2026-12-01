@@ -166,7 +166,18 @@ export function LeagueSpecialCouponHistoryView({
                   <span>{coupon.leagueShortName}</span>
                 </div>
                 <div className={styles.title}>
-                  <strong>{coupon.leagueName}</strong>
+                  <strong>
+                    <em className={styles.horizonTag}>
+                      {(coupon.horizon ?? "WEEKLY") === "DAILY"
+                        ? tr
+                          ? "Günlük"
+                          : "Daily"
+                        : tr
+                          ? "Haftalık"
+                          : "Weekly"}
+                    </em>{" "}
+                    {coupon.leagueName}
+                  </strong>
                   <span>
                     {coupon.legs.length} {tr ? "maç" : "legs"} ·{" "}
                     {coupon.combinedFairOdds == null

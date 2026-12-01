@@ -4,12 +4,12 @@ import {
   buildScoreLookupFromPredictions,
   syncLeagueSpecialCouponHistory,
 } from "@/lib/league-special-coupon-history";
-import { buildLeagueSpecialCouponBoard } from "@/lib/league-special-coupons";
+import { buildLeagueSpecialCouponDualBoard } from "@/lib/league-special-coupons";
 import { loadSpecialListPredictions } from "@/lib/special-list";
 
 async function main() {
   const { predictions } = await loadSpecialListPredictions();
-  const board = buildLeagueSpecialCouponBoard(predictions);
+  const board = buildLeagueSpecialCouponDualBoard(predictions);
   const result = await syncLeagueSpecialCouponHistory(
     board,
     buildScoreLookupFromPredictions(predictions),

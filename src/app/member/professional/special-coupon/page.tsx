@@ -10,8 +10,8 @@ import {
   syncLeagueSpecialCouponHistory,
 } from "@/lib/league-special-coupon-history";
 import {
-  buildLeagueSpecialCouponBoard,
-  serializeLeagueSpecialCouponBoard,
+  buildLeagueSpecialCouponDualBoard,
+  serializeLeagueSpecialCouponDualBoard,
 } from "@/lib/league-special-coupons";
 import { loadSpecialListPredictions } from "@/lib/special-list";
 
@@ -33,8 +33,8 @@ export default async function MemberSpecialCouponPage({
       : null;
 
   const { predictions } = await loadSpecialListPredictions();
-  const liveBoard = buildLeagueSpecialCouponBoard(predictions);
-  const board = serializeLeagueSpecialCouponBoard(liveBoard);
+  const liveBoard = buildLeagueSpecialCouponDualBoard(predictions);
+  const board = serializeLeagueSpecialCouponDualBoard(liveBoard);
   const synced = await syncLeagueSpecialCouponHistory(
     liveBoard,
     buildScoreLookupFromPredictions(predictions),

@@ -54,6 +54,8 @@ export const LEAGUE_SPECIAL_MIN_PROBABILITY = 62;
 export const LEAGUE_SPECIAL_MIN_TRUST = 68;
 export const LEAGUE_SPECIAL_MIN_LEG_ODDS = COUPON_MIN_LEG_ODDS;
 
+export type LeagueSpecialHorizon = "DAILY" | "WEEKLY";
+
 const ISTANBUL_TIME_ZONE = "Europe/Istanbul";
 
 export type LeagueSpecialCouponLeg = {
@@ -77,6 +79,7 @@ export type LeagueSpecialCouponLeg = {
 };
 
 export type LeagueSpecialCoupon = {
+  horizon: LeagueSpecialHorizon;
   leagueApiId: number;
   leagueName: string;
   leagueShortName: string;
@@ -91,6 +94,7 @@ export type LeagueSpecialCoupon = {
 
 export type LeagueSpecialCouponBoard = {
   generatedAt: Date;
+  horizon: LeagueSpecialHorizon;
   windowStart: Date;
   windowEnd: Date;
   coupons: LeagueSpecialCoupon[];
@@ -100,6 +104,12 @@ export type LeagueSpecialCouponBoard = {
     leagueShortName: string;
     reason: string;
   }>;
+};
+
+export type LeagueSpecialCouponDualBoard = {
+  generatedAt: Date;
+  daily: LeagueSpecialCouponBoard;
+  weekly: LeagueSpecialCouponBoard;
 };
 
 function round(value: number, decimals = 1): number {
@@ -117,10 +127,20 @@ function istanbulStartOfDay(value: Date): Date {
   return new Date(`${key}T00:00:00+03:00`);
 }
 
+function istanbulDateKey(value: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: ISTANBUL_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(value);
+}
+
 function isUpcomingPending(
   prediction: DashboardPrediction,
   now: Date,
   windowEnd: Date,
+  horizon: LeagueSpecialHorizon,
 ): boolean {
   if (!isDateInSeason(prediction.kickoffAt, ACTIVE_SEASON_YEAR)) return false;
   if (
@@ -129,7 +149,13 @@ function isUpcomingPending(
   ) {
     return false;
   }
-  return prediction.kickoffAt >= now && prediction.kickoffAt < windowEnd;
+  if (prediction.kickoffAt < now || prediction.kickoffAt >= windowEnd) {
+    return false;
+  }
+  if (horizon === "DAILY") {
+    return istanbulDateKey(prediction.kickoffAt) === istanbulDateKey(now);
+  }
+  return true;
 }
 
 function competitionFor(leagueApiId: number): TargetCompetition | null {
@@ -348,19 +374,26 @@ export function buildLeagueSpecialCouponBoard(
     maxLegs?: number;
     minLegs?: number;
     leagueApiId?: number | null;
+    horizon?: LeagueSpecialHorizon;
   },
 ): LeagueSpecialCouponBoard {
   const now = options?.now ?? new Date();
-  const windowDays = options?.windowDays ?? LEAGUE_SPECIAL_WINDOW_DAYS;
+  const horizon = options?.horizon ?? "WEEKLY";
+  const windowDays =
+    options?.windowDays ??
+    (horizon === "DAILY" ? 1 : LEAGUE_SPECIAL_WINDOW_DAYS);
   const maxLegs = options?.maxLegs ?? LEAGUE_SPECIAL_MAX_LEGS;
   const minLegs = options?.minLegs ?? LEAGUE_SPECIAL_MIN_LEGS;
   const windowStart = istanbulStartOfDay(now);
-  const windowEnd = new Date(
-    windowStart.getTime() + windowDays * 24 * 60 * 60 * 1000,
-  );
+  const windowEnd =
+    horizon === "DAILY"
+      ? new Date(windowStart.getTime() + 24 * 60 * 60 * 1000)
+      : new Date(
+          windowStart.getTime() + windowDays * 24 * 60 * 60 * 1000,
+        );
 
   const upcoming = predictions.filter((prediction) =>
-    isUpcomingPending(prediction, now, windowEnd),
+    isUpcomingPending(prediction, now, windowEnd, horizon),
   );
 
   const byLeague = new Map<number, LeagueSpecialCouponLeg[]>();
@@ -402,7 +435,9 @@ export function buildLeagueSpecialCouponBoard(
         leagueShortName: league.shortName,
         reason:
           selected.length === 0
-            ? "Bu hafta bu ligde yeterince güvenilir seçim yok (min oran 1.24, trust ve geçmiş isabet kapıları)."
+            ? horizon === "DAILY"
+              ? "Bugün bu ligde yeterince güvenilir seçim yok (min oran 1.24, trust ve geçmiş isabet kapıları)."
+              : "Bu hafta bu ligde yeterince güvenilir seçim yok (min oran 1.24, trust ve geçmiş isabet kapıları)."
             : `En az ${minLegs} maç gerekir; şu an ${selected.length} aday var.`,
       });
       continue;
@@ -410,6 +445,7 @@ export function buildLeagueSpecialCouponBoard(
 
     const summary = summarizeLegs(selected);
     coupons.push({
+      horizon,
       leagueApiId: league.apiId,
       leagueName: league.name,
       leagueShortName: league.shortName,
@@ -429,10 +465,36 @@ export function buildLeagueSpecialCouponBoard(
 
   return {
     generatedAt: now,
+    horizon,
     windowStart,
     windowEnd,
     coupons,
     emptyLeagues,
+  };
+}
+
+export function buildLeagueSpecialCouponDualBoard(
+  predictions: readonly DashboardPrediction[],
+  options?: {
+    now?: Date;
+    maxLegs?: number;
+    minLegs?: number;
+    leagueApiId?: number | null;
+  },
+): LeagueSpecialCouponDualBoard {
+  const now = options?.now ?? new Date();
+  return {
+    generatedAt: now,
+    daily: buildLeagueSpecialCouponBoard(predictions, {
+      ...options,
+      now,
+      horizon: "DAILY",
+    }),
+    weekly: buildLeagueSpecialCouponBoard(predictions, {
+      ...options,
+      now,
+      horizon: "WEEKLY",
+    }),
   };
 }
 
@@ -441,6 +503,7 @@ export function serializeLeagueSpecialCouponBoard(
 ) {
   return {
     generatedAt: board.generatedAt.toISOString(),
+    horizon: board.horizon,
     windowStart: board.windowStart.toISOString(),
     windowEnd: board.windowEnd.toISOString(),
     coupons: board.coupons.map((coupon) => ({
@@ -453,6 +516,20 @@ export function serializeLeagueSpecialCouponBoard(
     emptyLeagues: board.emptyLeagues,
   };
 }
+
+export function serializeLeagueSpecialCouponDualBoard(
+  board: LeagueSpecialCouponDualBoard,
+) {
+  return {
+    generatedAt: board.generatedAt.toISOString(),
+    daily: serializeLeagueSpecialCouponBoard(board.daily),
+    weekly: serializeLeagueSpecialCouponBoard(board.weekly),
+  };
+}
+
+export type SerializedLeagueSpecialCouponDualBoard = ReturnType<
+  typeof serializeLeagueSpecialCouponDualBoard
+>;
 
 export type SerializedLeagueSpecialCouponBoard = ReturnType<
   typeof serializeLeagueSpecialCouponBoard

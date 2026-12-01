@@ -1,11 +1,15 @@
 import Link from "next/link";
 
-import type { SerializedLeagueSpecialCouponBoard } from "@/lib/league-special-coupons";
+import type {
+  LeagueSpecialHorizon,
+  SerializedLeagueSpecialCouponBoard,
+  SerializedLeagueSpecialCouponDualBoard,
+} from "@/lib/league-special-coupons";
 
 import styles from "./league-special-coupon-board.module.css";
 
 type LeagueSpecialCouponBoardProps = {
-  board: SerializedLeagueSpecialCouponBoard;
+  board: SerializedLeagueSpecialCouponDualBoard | SerializedLeagueSpecialCouponBoard;
   surface: "member" | "admin";
   selectedLeagueApiId: number | null;
   basePath: string;
@@ -44,10 +48,16 @@ function formatWindow(start: string, end: string, locale: "tr" | "en") {
   return `${fmt.format(new Date(start))} – ${fmt.format(new Date(end))}`;
 }
 
-function leagueQuery(basePath: string, leagueApiId: number | null) {
+function leagueQuery(
+  basePath: string,
+  leagueApiId: number | null,
+  horizon?: LeagueSpecialHorizon | "ALL",
+) {
   const url = new URL(basePath, "https://winiq.local");
   if (leagueApiId == null) url.searchParams.delete("league");
   else url.searchParams.set("league", String(leagueApiId));
+  if (!horizon || horizon === "ALL") url.searchParams.delete("horizon");
+  else url.searchParams.set("horizon", horizon);
   return `${url.pathname}${url.search}`;
 }
 
@@ -57,15 +67,37 @@ function countryFlag(country: string | null, shortName: string) {
   return "⚽";
 }
 
-export function LeagueSpecialCouponBoardView({
+function horizonLabel(horizon: LeagueSpecialHorizon, tr: boolean) {
+  return horizon === "DAILY"
+    ? tr
+      ? "Günlük"
+      : "Daily"
+    : tr
+      ? "Haftalık"
+      : "Weekly";
+}
+
+function isDualBoard(
+  board: SerializedLeagueSpecialCouponDualBoard | SerializedLeagueSpecialCouponBoard,
+): board is SerializedLeagueSpecialCouponDualBoard {
+  return "daily" in board && "weekly" in board;
+}
+
+function CouponSection({
   board,
-  surface,
   selectedLeagueApiId,
   basePath,
   matchHref,
-  locale = "tr",
-}: LeagueSpecialCouponBoardProps) {
-  const tr = locale === "tr";
+  locale,
+  tr,
+}: {
+  board: SerializedLeagueSpecialCouponBoard;
+  selectedLeagueApiId: number | null;
+  basePath: string;
+  matchHref: (matchId: number) => string;
+  locale: "tr" | "en";
+  tr: boolean;
+}) {
   const visible =
     selectedLeagueApiId == null
       ? board.coupons
@@ -79,99 +111,69 @@ export function LeagueSpecialCouponBoardView({
           (row) => row.leagueApiId === selectedLeagueApiId,
         );
 
-  const leagueChips = [
-    {
-      id: null as number | null,
-      label: tr ? "Tüm ligler" : "All leagues",
-      count: board.coupons.length,
-    },
-    ...board.coupons.map((coupon) => ({
-      id: coupon.leagueApiId,
-      label: coupon.leagueShortName,
-      count: coupon.legs.length,
-    })),
-    ...board.emptyLeagues
-      .filter(
-        (row) =>
-          !board.coupons.some((coupon) => coupon.leagueApiId === row.leagueApiId),
-      )
-      .map((row) => ({
-        id: row.leagueApiId,
-        label: row.leagueShortName,
-        count: 0,
-      })),
-  ];
-
   return (
-    <section className={styles.board}>
-      <header className={styles.hero}>
-        <p className={styles.eyebrow}>
-          {surface === "member" ? "SPECIAL COUPON" : "LİG KUPON ÖNERİLERİ"}
-        </p>
-        <h2>
-          {tr
-            ? "Her lig için en güvenilir 2’li kupon"
-            : "Most trusted 2-leg coupon per league"}
-        </h2>
-        <p className={styles.lead}>
-          {tr
-            ? "Yalnız seçilen ligin bu haftaki maçlarından, trust skoruna göre en yüksek %’li seçimler. Rastgele değil; min oran 1.24; bir maçtan tek seçim."
-            : "Only this week’s matches from the selected league — highest trust %, not random. Min odds 1.24; one pick per match."}
-        </p>
-        <div className={styles.metaRow}>
-          <span className={styles.metaPill}>
-            <span aria-hidden="true">📅</span>
+    <section className={styles.horizonBlock} data-horizon={board.horizon}>
+      <header className={styles.horizonHead}>
+        <span
+          className={
+            board.horizon === "DAILY" ? styles.badgeDaily : styles.badgeWeekly
+          }
+        >
+          {horizonLabel(board.horizon, tr)}
+        </span>
+        <div>
+          <strong>
+            {board.horizon === "DAILY"
+              ? tr
+                ? "Bugünün maçlarından 2’li kupon"
+                : "2-leg coupon from today’s matches"
+              : tr
+                ? "Bu haftanın maçlarından 2’li kupon"
+                : "2-leg coupon from this week’s matches"}
+          </strong>
+          <span>
             {tr ? "Dönem" : "Window"}:{" "}
-            <b>{formatWindow(board.windowStart, board.windowEnd, locale)}</b>
-          </span>
-          <span className={styles.metaPill}>
-            <span aria-hidden="true">⧉</span>
-            {tr ? "Hazır kupon" : "Ready coupons"}: <b>{board.coupons.length}</b>
-          </span>
-          <span className={styles.warnBanner} role="note">
-            <span aria-hidden="true">⚠</span>
-            {tr
-              ? "Model verilerine dayalı bilgilendirme; kesin sonuç garantisi değildir"
-              : "Model-based guidance only; not a guarantee of results"}
+            {formatWindow(board.windowStart, board.windowEnd, locale)} ·{" "}
+            {board.coupons.length} {tr ? "kupon" : "coupons"}
           </span>
         </div>
       </header>
 
-      <nav className={styles.filters} aria-label={tr ? "Lig filtresi" : "League filter"}>
-        {leagueChips.map((chip) => {
-          const active = selectedLeagueApiId === chip.id;
-          return (
-            <Link
-              key={chip.id ?? "all"}
-              className={active ? styles.chipActive : styles.chip}
-              href={leagueQuery(basePath, chip.id)}
-            >
-              {chip.label}
-              <span>{chip.count}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
       {visible.length === 0 ? (
         <div className={styles.empty}>
           {tr
-            ? "Seçilen lig için bu hafta yeterince güvenilir kupon adayı yok."
-            : "No trusted coupon candidates for this league this week."}
+            ? board.horizon === "DAILY"
+              ? "Bugün seçilen lig için yeterince güvenilir kupon adayı yok."
+              : "Bu hafta seçilen lig için yeterince güvenilir kupon adayı yok."
+            : "No trusted coupon candidates for this horizon."}
         </div>
       ) : (
         <div className={styles.grid}>
           {visible.map((coupon) => (
-            <article className={styles.card} key={coupon.leagueApiId}>
+            <article
+              className={styles.card}
+              key={`${coupon.horizon}-${coupon.leagueApiId}`}
+            >
               <div className={styles.cardHead}>
                 <div className={styles.leagueTitle}>
-                  <strong>
-                    <span aria-hidden="true">
-                      {countryFlag(coupon.country, coupon.leagueShortName)}
-                    </span>{" "}
-                    {coupon.leagueName}
-                    {coupon.country ? ` · ${coupon.country}` : ""}
-                  </strong>
+                  <div className={styles.titleRow}>
+                    <span
+                      className={
+                        coupon.horizon === "DAILY"
+                          ? styles.badgeDaily
+                          : styles.badgeWeekly
+                      }
+                    >
+                      {horizonLabel(coupon.horizon, tr)}
+                    </span>
+                    <strong>
+                      <span aria-hidden="true">
+                        {countryFlag(coupon.country, coupon.leagueShortName)}
+                      </span>{" "}
+                      {coupon.leagueName}
+                      {coupon.country ? ` · ${coupon.country}` : ""}
+                    </strong>
+                  </div>
                   <span>
                     {coupon.legs.length} {tr ? "maç" : "matches"} ·{" "}
                     {coupon.leagueShortName}
@@ -179,7 +181,7 @@ export function LeagueSpecialCouponBoardView({
                 </div>
                 <div className={styles.stats}>
                   <div className={styles.stat}>
-                    <small>{tr ? "Ort. güven" : "Avg trust"}</small>
+                    <small>{tr ? "Ort. güven %" : "Avg trust %"}</small>
                     <b>{coupon.averageTrustScore.toFixed(1)}</b>
                   </div>
                   <div className={styles.stat}>
@@ -214,7 +216,7 @@ export function LeagueSpecialCouponBoardView({
                 {coupon.legs.map((leg, index) => (
                   <div
                     className={styles.row}
-                    key={`${leg.matchId}-${leg.market}-${leg.selection}`}
+                    key={`${coupon.horizon}-${leg.matchId}-${leg.market}-${leg.selection}`}
                   >
                     <span className={styles.rank}>{index + 1}</span>
                     <div className={styles.match}>
@@ -247,7 +249,7 @@ export function LeagueSpecialCouponBoardView({
       {emptyVisible.length > 0 ? (
         <div className={styles.emptyList}>
           {emptyVisible.map((row) => (
-            <div className={styles.emptyRow} key={row.leagueApiId}>
+            <div className={styles.emptyRow} key={`${board.horizon}-${row.leagueApiId}`}>
               <strong>
                 {row.leagueName} ({row.leagueShortName})
               </strong>
@@ -256,6 +258,113 @@ export function LeagueSpecialCouponBoardView({
           ))}
         </div>
       ) : null}
+    </section>
+  );
+}
+
+export function LeagueSpecialCouponBoardView({
+  board,
+  surface,
+  selectedLeagueApiId,
+  basePath,
+  matchHref,
+  locale = "tr",
+}: LeagueSpecialCouponBoardProps) {
+  const tr = locale === "tr";
+  const dual = isDualBoard(board)
+    ? board
+    : {
+        generatedAt: board.generatedAt,
+        daily: board.horizon === "DAILY" ? board : { ...board, coupons: [], emptyLeagues: board.emptyLeagues, horizon: "DAILY" as const },
+        weekly: board.horizon === "WEEKLY" ? board : { ...board, coupons: [], emptyLeagues: [], horizon: "WEEKLY" as const },
+      };
+
+  const allCoupons = [...dual.daily.coupons, ...dual.weekly.coupons];
+  const leagueChips = [
+    {
+      id: null as number | null,
+      label: tr ? "Tüm ligler" : "All leagues",
+      count: allCoupons.length,
+    },
+    ...[...new Map(
+      allCoupons.map((coupon) => [
+        coupon.leagueApiId,
+        {
+          id: coupon.leagueApiId,
+          label: coupon.leagueShortName,
+          count: allCoupons.filter((row) => row.leagueApiId === coupon.leagueApiId)
+            .length,
+        },
+      ]),
+    ).values()],
+  ];
+
+  return (
+    <section className={styles.board}>
+      <header className={styles.hero}>
+        <p className={styles.eyebrow}>
+          {surface === "member" ? "SPECIAL COUPON" : "LİG KUPON ÖNERİLERİ"}
+        </p>
+        <h2>
+          {tr
+            ? "Günlük ve haftalık en güvenilir 2’li kuponlar"
+            : "Daily and weekly most trusted 2-leg coupons"}
+        </h2>
+        <p className={styles.lead}>
+          {tr
+            ? "Her kuponun yanında Günlük veya Haftalık etiketi vardır. Seçimler trust % ile sıralanır; rastgele değildir; min oran 1.24."
+            : "Each coupon is labeled Daily or Weekly. Picks are trust-ranked, not random; min odds 1.24."}
+        </p>
+        <div className={styles.metaRow}>
+          <span className={styles.metaPill}>
+            <span className={styles.badgeDaily}>{tr ? "Günlük" : "Daily"}</span>
+            <b>{dual.daily.coupons.length}</b>
+          </span>
+          <span className={styles.metaPill}>
+            <span className={styles.badgeWeekly}>{tr ? "Haftalık" : "Weekly"}</span>
+            <b>{dual.weekly.coupons.length}</b>
+          </span>
+          <span className={styles.warnBanner} role="note">
+            <span aria-hidden="true">⚠</span>
+            {tr
+              ? "Model verilerine dayalı bilgilendirme; kesin sonuç garantisi değildir"
+              : "Model-based guidance only; not a guarantee of results"}
+          </span>
+        </div>
+      </header>
+
+      <nav className={styles.filters} aria-label={tr ? "Lig filtresi" : "League filter"}>
+        {leagueChips.map((chip) => {
+          const active = selectedLeagueApiId === chip.id;
+          return (
+            <Link
+              key={chip.id ?? "all"}
+              className={active ? styles.chipActive : styles.chip}
+              href={leagueQuery(basePath, chip.id)}
+            >
+              {chip.label}
+              <span>{chip.count}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <CouponSection
+        board={dual.daily}
+        selectedLeagueApiId={selectedLeagueApiId}
+        basePath={basePath}
+        matchHref={matchHref}
+        locale={locale}
+        tr={tr}
+      />
+      <CouponSection
+        board={dual.weekly}
+        selectedLeagueApiId={selectedLeagueApiId}
+        basePath={basePath}
+        matchHref={matchHref}
+        locale={locale}
+        tr={tr}
+      />
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import type {
   LeagueSpecialCoupon,
   LeagueSpecialCouponBoard,
+  LeagueSpecialCouponDualBoard,
   LeagueSpecialCouponLeg,
 } from "@/lib/league-special-coupons";
 import { settleMarketSelection } from "@/lib/market-settlement";
@@ -49,6 +50,7 @@ export type LeagueSpecialHistoryLeg = {
 export type LeagueSpecialHistoryCoupon = {
   id: string;
   publicationKey: string;
+  horizon?: "DAILY" | "WEEKLY";
   leagueApiId: number;
   leagueName: string;
   leagueShortName: string;
@@ -98,9 +100,12 @@ function istanbulDateKey(value: Date): string {
 }
 
 export function leagueSpecialCouponSignature(
-  coupon: Pick<LeagueSpecialCoupon, "leagueApiId" | "legs">,
+  coupon: Pick<LeagueSpecialCoupon, "leagueApiId" | "legs"> & {
+    horizon?: LeagueSpecialCoupon["horizon"];
+  },
 ): string {
   return [
+    coupon.horizon ?? "WEEKLY",
     coupon.leagueApiId,
     ...coupon.legs
       .map((leg) => `${leg.matchId}:${leg.marketKey}:${leg.selection}`)
@@ -250,6 +255,7 @@ export async function publishLeagueSpecialCoupons(
   const existingSignatures = new Set(
     file.coupons.map((coupon) =>
       [
+        coupon.horizon ?? "WEEKLY",
         coupon.leagueApiId,
         ...coupon.legs
           .map((leg) => `${leg.matchId}:${leg.marketKey}:${leg.selection}`)
@@ -269,15 +275,16 @@ export async function publishLeagueSpecialCoupons(
       continue;
     }
 
-    const publicationKey = `${dayKey}:LEAGUE_SPECIAL:${coupon.leagueApiId}:${signature.slice(0, 48)}`;
+    const publicationKey = `${dayKey}:LEAGUE_SPECIAL:${coupon.horizon}:${coupon.leagueApiId}:${signature.slice(0, 48)}`;
     if (file.coupons.some((row) => row.publicationKey === publicationKey)) {
       duplicatesSkipped += 1;
       continue;
     }
 
     const record: LeagueSpecialHistoryCoupon = {
-      id: `lsc-${dayKey}-${coupon.leagueApiId}-${published + 1}`,
+      id: `lsc-${dayKey}-${coupon.horizon}-${coupon.leagueApiId}-${published + 1}`,
       publicationKey,
+      horizon: coupon.horizon,
       leagueApiId: coupon.leagueApiId,
       leagueName: coupon.leagueName,
       leagueShortName: coupon.leagueShortName,
@@ -402,7 +409,7 @@ export async function enrichScoreLookupFromMatches(
 }
 
 export async function syncLeagueSpecialCouponHistory(
-  board: LeagueSpecialCouponBoard,
+  board: LeagueSpecialCouponBoard | LeagueSpecialCouponDualBoard,
   scores: MatchScoreLookup,
   now = new Date(),
 ): Promise<{
@@ -422,9 +429,15 @@ export async function syncLeagueSpecialCouponHistory(
   let voided = 0;
 
   try {
-    const publish = await publishLeagueSpecialCoupons(board, now);
-    published = publish.published;
-    duplicatesSkipped = publish.duplicatesSkipped;
+    const boards: LeagueSpecialCouponBoard[] =
+      "daily" in board && "weekly" in board
+        ? [board.daily, board.weekly]
+        : [board];
+    for (const next of boards) {
+      const publish = await publishLeagueSpecialCoupons(next, now);
+      published += publish.published;
+      duplicatesSkipped += publish.duplicatesSkipped;
+    }
 
     const pending = await readHistoryFile();
     const pendingMatchIds = pending.coupons

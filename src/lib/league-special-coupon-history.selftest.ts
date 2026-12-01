@@ -150,8 +150,12 @@ async function run() {
       }),
     ];
 
-    const board = buildLeagueSpecialCouponBoard(rows, { now });
+    const board = buildLeagueSpecialCouponBoard(rows, {
+      now,
+      horizon: "WEEKLY",
+    });
     assert.equal(board.coupons.length, 1);
+    assert.equal(board.coupons[0]?.horizon, "WEEKLY");
     const coupon = board.coupons[0]!;
     assert.equal(coupon.legs.length, 2);
     assert.ok(leagueSpecialCouponSignature(coupon).includes("135"));

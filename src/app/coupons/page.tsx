@@ -12,8 +12,8 @@ import {
   syncLeagueSpecialCouponHistory,
 } from "@/lib/league-special-coupon-history";
 import {
-  buildLeagueSpecialCouponBoard,
-  serializeLeagueSpecialCouponBoard,
+  buildLeagueSpecialCouponDualBoard,
+  serializeLeagueSpecialCouponDualBoard,
 } from "@/lib/league-special-coupons";
 import { loadDashboardPredictionSnapshot } from "@/lib/prediction-dashboard-snapshot";
 import { buildSmartCouponCenter } from "@/lib/smart-coupon-engine";
@@ -92,8 +92,8 @@ export default async function SmartCouponsPage({
 
   if (view === "league-special") {
     const { predictions } = await loadSpecialListPredictions();
-    const liveBoard = buildLeagueSpecialCouponBoard(predictions);
-    const board = serializeLeagueSpecialCouponBoard(liveBoard);
+    const liveBoard = buildLeagueSpecialCouponDualBoard(predictions);
+    const board = serializeLeagueSpecialCouponDualBoard(liveBoard);
     const synced = await syncLeagueSpecialCouponHistory(
       liveBoard,
       buildScoreLookupFromPredictions(predictions),
@@ -105,8 +105,8 @@ export default async function SmartCouponsPage({
             <p className="eyebrow">KUPON MERKEZİ</p>
             <h1>Lig special coupon önerileri</h1>
             <p className="subtitle">
-              Her lig için bu haftanın en güvenilir 2’li kuponu — trust % ile
-              sıralı, min oran 1.24. İtalya seçersen yalnızca Serie A.
+              Günlük ve haftalık 2’li kuponlar ayrı — her kartın yanında etiket
+              var. Trust % sıralı, min oran 1.24.
             </p>
           </div>
         </header>
