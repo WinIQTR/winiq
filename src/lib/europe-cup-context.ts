@@ -4,56 +4,30 @@ import {
 } from "@/config/competitions";
 
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
+import {
+  europeCupCodeForApiId,
+  pickNextDomesticAfterEurope,
+  type EuropeCupContextBundle,
+  type PostEuropeLeagueRow,
+  type TeamEuropeCupProfile,
+} from "@/lib/europe-cup-shared";
 import { prisma } from "@/lib/prisma";
 
-export type EuropeCupCode = "UCL" | "UEL" | "UECL";
+export type {
+  EuropeCupCode,
+  EuropeCupMembership,
+  TeamEuropeCupProfile,
+  PostEuropeLeagueResult,
+  PostEuropeLeagueRow,
+  EuropeCupContextBundle,
+} from "@/lib/europe-cup-shared";
 
-export type EuropeCupMembership = {
-  code: EuropeCupCode;
-  apiId: number;
-  name: string;
-  shortName: string;
-  matchesPlayed: number;
-};
-
-export type TeamEuropeCupProfile = {
-  teamId: number;
-  teamName: string;
-  cups: EuropeCupMembership[];
-};
-
-export type PostEuropeLeagueResult = "W" | "D" | "L";
-
-export type PostEuropeLeagueRow = {
-  teamId: number;
-  teamName: string;
-  cupCode: EuropeCupCode;
-  cupName: string;
-  europeMatchId: number;
-  europeKickoffAt: Date;
-  europeOpponent: string;
-  europeScoreLabel: string;
-  leagueMatchId: number;
-  leagueName: string;
-  leagueKickoffAt: Date;
-  leagueOpponent: string;
-  leagueScoreLabel: string;
-  result: PostEuropeLeagueResult;
-  restDays: number;
-};
-
-export type EuropeCupContextBundle = {
-  seasonYear: number;
-  byTeamId: Record<number, TeamEuropeCupProfile>;
-  postEuropeRows: PostEuropeLeagueRow[];
-  summary: {
-    teamsInEurope: number;
-    postEuropeSamples: number;
-    wins: number;
-    draws: number;
-    losses: number;
-  };
-};
+export {
+  europeCupCodeForApiId,
+  europeCupLabel,
+  europeCupTitle,
+  pickNextDomesticAfterEurope,
+} from "@/lib/europe-cup-shared";
 
 type MatchRow = {
   id: number;
@@ -69,47 +43,9 @@ type MatchRow = {
     league: {
       apiId: number;
       name: string;
-      shortName?: string | null;
     };
   };
 };
-
-export function europeCupCodeForApiId(apiId: number): EuropeCupCode | null {
-  const competition = getEuropeanCompetitions().find((item) => item.apiId === apiId);
-  if (!competition) return null;
-  if (competition.shortName === "UCL" || apiId === 2) return "UCL";
-  if (competition.shortName === "UEL" || apiId === 3) return "UEL";
-  if (competition.shortName === "UECL" || apiId === 848) return "UECL";
-  // Future European cups added to ACTIVE still get a stable short label.
-  return (competition.shortName as EuropeCupCode) || null;
-}
-
-export function europeCupLabel(
-  code: EuropeCupCode,
-  locale: "tr" | "en" = "tr",
-): string {
-  if (locale === "en") {
-    if (code === "UCL") return "UCL";
-    if (code === "UEL") return "UEL";
-    return "UECL";
-  }
-  if (code === "UCL") return "ŞL";
-  if (code === "UEL") return "AL";
-  return "KL";
-}
-
-export function europeCupTitle(
-  code: EuropeCupCode,
-  locale: "tr" | "en" = "tr",
-): string {
-  if (code === "UCL") {
-    return locale === "tr" ? "Şampiyonlar Ligi" : "Champions League";
-  }
-  if (code === "UEL") {
-    return locale === "tr" ? "Avrupa Ligi" : "Europa League";
-  }
-  return locale === "tr" ? "Konferans Ligi" : "Conference League";
-}
 
 function scoreLabel(
   homeScore: number | null,
@@ -124,7 +60,7 @@ function resultForTeam(
   homeTeamId: number,
   homeScore: number,
   awayScore: number,
-): PostEuropeLeagueResult {
+): PostEuropeLeagueRow["result"] {
   const isHome = teamId === homeTeamId;
   const scored = isHome ? homeScore : awayScore;
   const conceded = isHome ? awayScore : homeScore;
@@ -136,36 +72,6 @@ function resultForTeam(
 function restDaysBetween(from: Date, to: Date): number {
   const ms = to.getTime() - from.getTime();
   return Math.max(0, Math.round(ms / (24 * 60 * 60 * 1000)));
-}
-
-/**
- * Pure helper: after a European kickoff, pick the next finished domestic
- * league match for the same team (used by loaders + selftests).
- */
-export function pickNextDomesticAfterEurope<T extends {
-  id: number;
-  kickoffAt: Date;
-  status: string;
-  homeScore: number | null;
-  awayScore: number | null;
-  homeTeamId: number;
-  awayTeamId: number;
-}>(
-  teamId: number,
-  europeKickoffAt: Date,
-  domesticMatches: readonly T[],
-): T | null {
-  const next = domesticMatches
-    .filter(
-      (match) =>
-        (match.homeTeamId === teamId || match.awayTeamId === teamId) &&
-        match.status === "FINISHED" &&
-        match.homeScore !== null &&
-        match.awayScore !== null &&
-        match.kickoffAt.getTime() > europeKickoffAt.getTime(),
-    )
-    .sort((left, right) => left.kickoffAt.getTime() - right.kickoffAt.getTime())[0];
-  return next ?? null;
 }
 
 function emptyBundle(seasonYear: number): EuropeCupContextBundle {
@@ -368,25 +274,5 @@ export async function loadEuropeCupContext(
       draws,
       losses,
     },
-  };
-}
-
-export function serializeEuropeCupContext(
-  bundle: EuropeCupContextBundle,
-): EuropeCupContextBundle & {
-  postEuropeRows: Array<
-    Omit<PostEuropeLeagueRow, "europeKickoffAt" | "leagueKickoffAt"> & {
-      europeKickoffAt: string;
-      leagueKickoffAt: string;
-    }
-  >;
-} {
-  return {
-    ...bundle,
-    postEuropeRows: bundle.postEuropeRows.map((row) => ({
-      ...row,
-      europeKickoffAt: row.europeKickoffAt.toISOString(),
-      leagueKickoffAt: row.leagueKickoffAt.toISOString(),
-    })),
   };
 }

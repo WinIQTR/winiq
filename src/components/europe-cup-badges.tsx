@@ -5,7 +5,7 @@ import {
   europeCupTitle,
   type EuropeCupCode,
   type TeamEuropeCupProfile,
-} from "@/lib/europe-cup-context";
+} from "@/lib/europe-cup-shared";
 
 import styles from "./europe-cup-badges.module.css";
 

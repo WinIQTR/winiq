@@ -23,7 +23,7 @@ import {
 import {
   buildBetMarketCatalog,
 } from "@/lib/bet-market-catalog";
-import type { TeamEuropeCupProfile } from "@/lib/europe-cup-context";
+import type { TeamEuropeCupProfile } from "@/lib/europe-cup-shared";
 
 import styles from "./expandable-prediction-list.module.css";
 

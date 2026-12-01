@@ -5,7 +5,7 @@ import {
   europeCupLabel,
   type EuropeCupContextBundle,
   type PostEuropeLeagueRow,
-} from "@/lib/europe-cup-context";
+} from "@/lib/europe-cup-shared";
 
 import styles from "./europe-post-league-panel.module.css";
 

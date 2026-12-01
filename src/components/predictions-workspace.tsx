@@ -36,7 +36,7 @@ import {
 import {
   buildBetMarketCatalog,
 } from "@/lib/bet-market-catalog";
-import type { EuropeCupContextBundle } from "@/lib/europe-cup-context";
+import type { EuropeCupContextBundle } from "@/lib/europe-cup-shared";
 import { EuropeCupBadges } from "@/components/europe-cup-badges";
 import { EuropePostLeaguePanel } from "@/components/europe-post-league-panel";
 

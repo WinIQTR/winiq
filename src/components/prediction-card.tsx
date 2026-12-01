@@ -5,7 +5,7 @@ import Image from "next/image";
 import { EuropeCupBadges } from "@/components/europe-cup-badges";
 import { FormResultBadge } from "@/components/form-result-badge";
 import { useLanguage } from "@/components/language-provider";
-import type { TeamEuropeCupProfile } from "@/lib/europe-cup-context";
+import type { TeamEuropeCupProfile } from "@/lib/europe-cup-shared";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
 import type {
   PredictionSettlementStatus,

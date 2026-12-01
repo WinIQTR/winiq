@@ -4,7 +4,7 @@ import {
   europeCupCodeForApiId,
   europeCupLabel,
   pickNextDomesticAfterEurope,
-} from "@/lib/europe-cup-context";
+} from "@/lib/europe-cup-shared";
 
 function run() {
   assert.equal(europeCupCodeForApiId(2), "UCL");
