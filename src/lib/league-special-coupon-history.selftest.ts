@@ -184,6 +184,7 @@ async function run() {
 
     const emptyBoard: LeagueSpecialCouponBoard = {
       generatedAt: now,
+      horizon: "WEEKLY",
       windowStart: now,
       windowEnd: day(7),
       coupons: [],
