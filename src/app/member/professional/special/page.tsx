@@ -94,7 +94,7 @@ export default async function ProfessionalSpecialPage({
           rows={rows}
           tipsByKey={tipsByKey}
           source={source}
-          matchHref={(matchId) => `/member/matches/${matchId}`}
+          matchHrefTemplate="/member/matches/{id}"
           labels={labels}
           locale={locale}
           probMin={probMin}

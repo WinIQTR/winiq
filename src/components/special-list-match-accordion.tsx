@@ -13,6 +13,7 @@ import {
 
 import styles from "./special-list-view.module.css";
 
+/** Plain strings only — must stay RSC→client serializable (no functions). */
 type AccordionLabels = {
   empty: string;
   betTypeCol: string;
@@ -24,17 +25,27 @@ type AccordionLabels = {
   confHigh: string;
   confMedium: string;
   confLow: string;
-  showMorePicks: (n: number) => string;
+  /** Use `{n}` placeholder, e.g. `+{n} more picks`. */
+  showMorePicksTemplate: string;
   hideMorePicks: string;
 };
 
 type Props = {
   rows: SpecialListCandidate[];
   tipsByKey: Record<string, string | null>;
-  matchHref: (matchId: number) => string;
+  /** Use `{id}` placeholder, e.g. `/member/matches/{id}`. */
+  matchHrefTemplate: string;
   labels: AccordionLabels;
   locale: "tr" | "en";
 };
+
+function hrefForMatch(template: string, matchId: number): string {
+  return template.replaceAll("{id}", String(matchId));
+}
+
+function morePicksLabel(template: string, n: number): string {
+  return template.replaceAll("{n}", String(n));
+}
 
 /** RSC → client serialization turns Date into ISO string. */
 function asDate(value: Date | string): Date {
@@ -112,7 +123,7 @@ function PickRow({
   tip,
   labels,
   locale,
-  matchHref,
+  matchHrefTemplate,
   nested = false,
 }: {
   item: SpecialListCandidate;
@@ -120,18 +131,28 @@ function PickRow({
   tip: string | null;
   labels: AccordionLabels;
   locale: "tr" | "en";
-  matchHref: (matchId: number) => string;
+  matchHrefTemplate: string;
   nested?: boolean;
 }) {
   const level = confidenceLabel(item.probability);
   const kickoff = asDate(item.prediction.kickoffAt as Date | string);
   const kick = formatKickoff(kickoff, locale);
+  const probability =
+    typeof item.probability === "number" && Number.isFinite(item.probability)
+      ? item.probability
+      : Number(item.probability);
+  const fairOdds =
+    typeof item.fairOdds === "number" && Number.isFinite(item.fairOdds)
+      ? item.fairOdds
+      : Number(item.fairOdds);
   return (
     <article className={styles.row} data-nested={nested ? "true" : undefined}>
       {rank != null ? <b className={styles.rank}>{rank}</b> : <span className={styles.rankSpacer} />}
       <div className={styles.meta}>
         <small>{item.prediction.leagueName}</small>
-        <time dateTime={kickoff.toISOString()}>{kick}</time>
+        <time dateTime={Number.isFinite(kickoff.getTime()) ? kickoff.toISOString() : undefined}>
+          {kick}
+        </time>
       </div>
       <div className={styles.teams}>
         <div className={styles.teamPair}>
@@ -151,7 +172,7 @@ function PickRow({
       </div>
       <div className={styles.model}>
         <span>{labels.modelPrediction}</span>
-        <strong>%{item.probability.toFixed(1)}</strong>
+        <strong>%{Number.isFinite(probability) ? probability.toFixed(1) : "—"}</strong>
         <span className={styles.conf} data-level={level}>
           <IconBars />
           {confText(level, labels)}
@@ -163,12 +184,15 @@ function PickRow({
       </span>
       <div className={styles.odds}>
         <span>{labels.odds}</span>
-        <strong>{item.fairOdds.toFixed(2)}</strong>
+        <strong>{Number.isFinite(fairOdds) ? fairOdds.toFixed(2) : "—"}</strong>
       </div>
       <div className={styles.tipWrap}>
         <MatchFormTip tip={tip} />
       </div>
-      <Link className={styles.analyze} href={matchHref(item.prediction.matchId)}>
+      <Link
+        className={styles.analyze}
+        href={hrefForMatch(matchHrefTemplate, item.prediction.matchId)}
+      >
         {labels.viewAnalysis}
       </Link>
     </article>
@@ -178,7 +202,7 @@ function PickRow({
 export function SpecialListMatchAccordion({
   rows,
   tipsByKey,
-  matchHref,
+  matchHrefTemplate,
   labels,
   locale,
 }: Props) {
@@ -203,7 +227,7 @@ export function SpecialListMatchAccordion({
               tip={tipsByKey[featuredKey] ?? null}
               labels={labels}
               locale={locale}
-              matchHref={matchHref}
+              matchHrefTemplate={matchHrefTemplate}
             />
             {group.rest.length ? (
               <>
@@ -221,7 +245,7 @@ export function SpecialListMatchAccordion({
                   <IconChevron open={open} />
                   {open
                     ? labels.hideMorePicks
-                    : labels.showMorePicks(group.rest.length)}
+                    : morePicksLabel(labels.showMorePicksTemplate, group.rest.length)}
                 </button>
                 {open ? (
                   <div className={styles.moreList}>
@@ -233,7 +257,7 @@ export function SpecialListMatchAccordion({
                         tip={tipsByKey[rowKey(item)] ?? null}
                         labels={labels}
                         locale={locale}
-                        matchHref={matchHref}
+                        matchHrefTemplate={matchHrefTemplate}
                         nested
                       />
                     ))}

@@ -115,7 +115,7 @@ export default async function SpecialPage({
         rows={rows}
         tipsByKey={tipsByKey}
         source={source}
-        matchHref={(matchId) => `/predictions?match=${matchId}`}
+        matchHrefTemplate="/predictions?match={id}"
         labels={labels}
         locale={locale}
         probMin={probMin}

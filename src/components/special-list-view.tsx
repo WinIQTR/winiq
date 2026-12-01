@@ -24,7 +24,8 @@ export type SpecialListViewProps = {
   rows: SpecialListCandidate[];
   tipsByKey: Record<string, string | null>;
   source?: SpecialListDataSource;
-  matchHref: (matchId: number) => string;
+  /** `{id}` placeholder — must be a string (no functions across RSC→client). */
+  matchHrefTemplate: string;
   labels: SpecialListLabels;
   locale?: "tr" | "en";
   /** Chip filters (URL: pMin / odds) */
@@ -86,7 +87,8 @@ export type SpecialListLabels = {
   odds250300: string;
   odds300p: string;
   specialListFilters: string;
-  showMorePicks: (n: number) => string;
+  /** `{n}` placeholder for accordion toggle (client-safe). */
+  showMorePicksTemplate: string;
   hideMorePicks: string;
 };
 
@@ -187,7 +189,7 @@ export function SpecialListView({
   rows,
   tipsByKey,
   source,
-  matchHref,
+  matchHrefTemplate,
   labels,
   locale = "tr",
   probMin = null,
@@ -394,8 +396,21 @@ export function SpecialListView({
         <SpecialListMatchAccordion
           rows={rows}
           tipsByKey={tipsByKey}
-          matchHref={matchHref}
-          labels={labels}
+          matchHrefTemplate={matchHrefTemplate}
+          labels={{
+            empty: labels.empty,
+            betTypeCol: labels.betTypeCol,
+            selectionCol: labels.selectionCol,
+            modelPrediction: labels.modelPrediction,
+            odds: labels.odds,
+            viewAnalysis: labels.viewAnalysis,
+            confVeryHigh: labels.confVeryHigh,
+            confHigh: labels.confHigh,
+            confMedium: labels.confMedium,
+            confLow: labels.confLow,
+            showMorePicksTemplate: labels.showMorePicksTemplate,
+            hideMorePicks: labels.hideMorePicks,
+          }}
           locale={locale === "en" ? "en" : "tr"}
         />
       </section>
@@ -452,7 +467,7 @@ export function buildSpecialListLabels(_locale: "tr" | "en" = "en"): SpecialList
     odds250300: "2.50–3.00",
     odds300p: "3.00+",
     specialListFilters: "Special List filters",
-    showMorePicks: (n) => `+${n} more picks`,
+    showMorePicksTemplate: "+{n} more picks",
     hideMorePicks: "Hide other picks",
   };
 }
