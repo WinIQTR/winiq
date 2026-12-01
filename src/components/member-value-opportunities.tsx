@@ -138,34 +138,20 @@ export function MemberValueOpportunities({
                 )}
           </p>
         </div>
-        <div className={styles.heroMetrics} aria-hidden>
-          <div className={styles.metric}>
-            <span>{t("BETTER DATA")}</span>
-            <i style={{ width: "92%" }} />
-          </div>
-          <div className={styles.metric}>
-            <span>{t("CLEARER ANALYSIS")}</span>
-            <i style={{ width: "78%" }} />
-          </div>
-          <div className={styles.metric}>
-            <span>{t("MORE OPPORTUNITIES")}</span>
-            <i style={{ width: "86%" }} />
-          </div>
-        </div>
       </section>
 
       <section className={styles.controls} aria-label={t("Opportunity filters")}>
         <div className={styles.countBlock}>
           <span className={styles.countIcon} aria-hidden>
-            ⌖
+            📅
           </span>
           <div>
             <div>
-              <strong>{filtered.length}</strong>
+              <strong>
+                {t("Today")} {filtered.length} {t("opportunities")}
+              </strong>
             </div>
-            <span>
-              {t("Today's recommended matches")} · {filtered.length} {t("opportunities")}
-            </span>
+            <span>{t("Filtered list for the current window")}</span>
           </div>
         </div>
 
@@ -302,15 +288,25 @@ export function MemberValueOpportunities({
         {filtered.length ? (
           filtered.map((item, index) => {
             const tone = toneFor(item.confidenceScore);
+            const confidenceLabel =
+              tone === "high"
+                ? t("High confidence")
+                : tone === "mid"
+                  ? t("Attention: Medium confidence")
+                  : t("Low confidence");
+            const tip = isValue
+              ? suggestUnitSize({
+                  conservativeEv: item.conservativeEv ?? null,
+                  uncertaintyBuffer: item.uncertaintyBuffer ?? null,
+                  expectedValuePct: item.expectedValue ?? null,
+                })
+              : null;
             return (
-              <article className={styles.card} key={item.matchId}>
+              <article className={styles.card} key={`${item.matchId}-${item.market}-${item.selection}`}>
                 <div className={styles.cardTop}>
                   <span className={styles.rank}>#{index + 1}</span>
-                  <span className={styles.badge} data-tone={tone}>
-                    {isValue
-                      ? `EV ${(item.expectedValue ?? 0) >= 0 ? "+" : ""}${(item.expectedValue ?? 0).toFixed(1)}% · ${t("Best odds")} ${item.bestOdds != null ? item.bestOdds.toFixed(2) : "—"}`
-                      : `%${item.confidenceScore.toFixed(0)} ${t("confidence")} · ${t("model odds")} ${item.modelOdds != null ? item.modelOdds.toFixed(2) : "—"}`}
-                  </span>
+                  <span className={styles.leagueRow}>{item.leagueName}</span>
+                  <span className={styles.kickoff}>{item.kickoffLabel}</span>
                 </div>
 
                 <div className={styles.matchup}>
@@ -325,85 +321,30 @@ export function MemberValueOpportunities({
                   </div>
                 </div>
 
-                <div className={styles.meta}>
-                  <strong>{item.leagueName}</strong>
-                  <span>{item.kickoffLabel}</span>
-                </div>
-
                 <div className={styles.stats}>
                   <div className={styles.stat}>
-                    <span>{t("Market / Selection")}</span>
+                    <span>{t("Market & selection")}</span>
                     <strong title={item.marketLabel}>{item.marketLabel}</strong>
                   </div>
                   {isValue ? (
                     <>
                       <div className={styles.stat}>
-                        <span>{t("Best odds")}</span>
-                        <em>{item.bestOdds != null ? item.bestOdds.toFixed(2) : "—"}</em>
-                      </div>
-                      <div className={styles.stat}>
-                        <span>{t("Fair odds")}</span>
+                        <span>{t("Model odds")}</span>
                         <em>{item.fairOdds != null ? item.fairOdds.toFixed(2) : "—"}</em>
                       </div>
                       <div className={styles.stat}>
-                        <span>{t("Edge / EV")}</span>
+                        <span>{t("Betting odds")}</span>
+                        <em>{item.bestOdds != null ? item.bestOdds.toFixed(2) : "—"}</em>
+                      </div>
+                      <div className={styles.evBox}>
+                        <span>{t("Value / EV")}</span>
                         <em>
                           {(item.marketEdge ?? 0) >= 0 ? "+" : ""}
-                          {(item.marketEdge ?? 0).toFixed(1)}% /{" "}
+                          %{(item.marketEdge ?? 0).toFixed(1)} /{" "}
                           {(item.expectedValue ?? 0) >= 0 ? "+" : ""}
-                          {(item.expectedValue ?? 0).toFixed(1)}%
+                          %{(item.expectedValue ?? 0).toFixed(1)}
                         </em>
                       </div>
-                      {item.conservativeEv != null || item.uncertaintyBuffer != null ? (
-                        <div className={styles.stat}>
-                          <span>{t("Conservative EV")}</span>
-                          <em>
-                            {item.conservativeEv != null
-                              ? `${item.conservativeEv >= 0 ? "+" : ""}${(item.conservativeEv * 100).toFixed(1)}%`
-                              : "—"}
-                            {item.uncertaintyBuffer != null
-                              ? ` · ${t("Buffer")} ${(item.uncertaintyBuffer * 100).toFixed(1)}%`
-                              : ""}
-                          </em>
-                        </div>
-                      ) : null}
-                      {(() => {
-                        const tip = suggestUnitSize({
-                          conservativeEv: item.conservativeEv ?? null,
-                          uncertaintyBuffer: item.uncertaintyBuffer ?? null,
-                          expectedValuePct: item.expectedValue ?? null,
-                        });
-                        return (
-                          <div className={styles.stat}>
-                            <span>{t("Unit / action")}</span>
-                            <strong>
-                              {tip.units > 0 ? `${tip.units}u` : "0u"} ·{" "}
-                              {tip.action === "play"
-                                ? t("Play now")
-                                : tip.action === "watch"
-                                  ? t("Watch price")
-                                  : t("Skip")}
-                            </strong>
-                            <em>{t(tip.note)}</em>
-                          </div>
-                        );
-                      })()}
-                      <div className={styles.stat}>
-                        <span>{t("Bookmaker")}</span>
-                        <strong>{item.bookmakerName || "—"}</strong>
-                      </div>
-                      {(item.betModes?.length ?? 0) > 0 ? (
-                        <div className={styles.stat}>
-                          <span>{t("Bet mode")}</span>
-                          <strong>
-                            {(item.betModes ?? [])
-                              .map((mode) =>
-                                mode === "smart" ? t("Smart Bet") : t("High Return"),
-                              )
-                              .join(" · ")}
-                          </strong>
-                        </div>
-                      ) : null}
                     </>
                   ) : (
                     <>
@@ -414,38 +355,61 @@ export function MemberValueOpportunities({
                       <div className={styles.stat}>
                         <MarketLineMoveBlock move={item.lineMove} />
                       </div>
-                      <div className={styles.stat}>
-                        <span>{t("Confidence score")}</span>
-                        <div className={styles.barWrap}>
-                          <div className={styles.barTrack} aria-hidden>
-                            <i
-                              className={styles.barFill}
-                              style={{
-                                width: `${Math.max(4, Math.min(100, item.confidenceScore))}%`,
-                              }}
-                            />
-                          </div>
-                          <div className={styles.barLabel}>%{item.confidenceScore.toFixed(0)}</div>
-                        </div>
+                      <div className={styles.evBox}>
+                        <span>{t("Confidence")}</span>
+                        <em>%{item.confidenceScore.toFixed(0)}</em>
                       </div>
                     </>
                   )}
                 </div>
 
-                <MatchFormTip
-                  tip={buildMatchFormTip(
-                    {
-                      homeTeam: item.homeTeam,
-                      awayTeam: item.awayTeam,
-                      homeRecentResults: item.homeRecentResults,
-                      awayRecentResults: item.awayRecentResults,
-                      homeVenueResults: item.homeVenueResults,
-                      awayVenueResults: item.awayVenueResults,
-                    },
-                    t,
-                  )}
-                  className={styles.formTip}
-                />
+                <div className={styles.evalBlock}>
+                  <small>{t("Model evaluation")}</small>
+                  <MatchFormTip
+                    tip={buildMatchFormTip(
+                      {
+                        homeTeam: item.homeTeam,
+                        awayTeam: item.awayTeam,
+                        homeRecentResults: item.homeRecentResults,
+                        awayRecentResults: item.awayRecentResults,
+                        homeVenueResults: item.homeVenueResults,
+                        awayVenueResults: item.awayVenueResults,
+                      },
+                      t,
+                    )}
+                    className={styles.formTip}
+                  />
+                  {tip ? (
+                    <span className={styles.formTip}>
+                      {tip.units > 0 ? `${tip.units}u` : "0u"} ·{" "}
+                      {tip.action === "play"
+                        ? t("Play now")
+                        : tip.action === "watch"
+                          ? t("Watch price")
+                          : t("Skip")}{" "}
+                      — {t(tip.note)}
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className={styles.footerRow}>
+                  <span className={styles.confidencePill} data-tone={tone}>
+                    {tone === "mid" ? "⚠ " : ""}
+                    {confidenceLabel}
+                  </span>
+                  {isValue ? (
+                    <span className={styles.bookmaker}>
+                      {t("Bookmaker")}: <b>{item.bookmakerName || "—"}</b>
+                      {(item.betModes?.length ?? 0) > 0
+                        ? ` · ${(item.betModes ?? [])
+                            .map((mode) =>
+                              mode === "smart" ? t("Smart Bet") : t("High Return"),
+                            )
+                            .join(" · ")}`
+                        : ""}
+                    </span>
+                  ) : null}
+                </div>
 
                 <Link className={styles.cta} href={item.href}>
                   {t("View match analysis")} →

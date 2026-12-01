@@ -14,21 +14,21 @@ export function MemberShortlistTabs({
         data-active={active === "special" ? "true" : undefined}
         href="/member/professional/special"
       >
-        Special List
+        Özel Liste
       </Link>
       <Link
         className={styles.tab}
         data-active={active === "special-coupon" ? "true" : undefined}
         href="/member/professional/special-coupon"
       >
-        Special Coupon
+        Özel Kupon
       </Link>
       <Link
         className={styles.tab}
         data-active={active === "value" ? "true" : undefined}
         href="/member/value"
       >
-        Value opportunities
+        Değer Fırsatları
       </Link>
     </nav>
   );

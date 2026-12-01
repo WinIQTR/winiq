@@ -10796,21 +10796,35 @@ body{font-size:var(--w-size-body);color:var(--w-text)}
   padding:0 24px 12px;
 }
 .coupon-center-tabs a{
-  border:1px solid var(--w-border);
-  border-radius:8px;
-  padding:8px 12px;
-  color:var(--w-text-muted);
+  border:1px solid #d7e4f4;
+  border-radius:999px;
+  padding:8px 16px;
+  color:#334155;
   text-decoration:none;
   font-size:13px;
   font-weight:700;
-  background:var(--w-surface);
+  background:#ffffff;
+  box-shadow:0 2px 8px rgba(15,35,70,.03);
 }
 .coupon-center-tabs a.active,
 .coupon-center-tabs a[class="active"]{
-  border-color:var(--w-accent);
-  color:var(--w-accent);
+  border-color:#86efac;
+  background:#ecfdf5;
+  color:#047857;
 }
 .coupon-center-tabs b{margin-left:6px;color:inherit}
+html[data-theme="dark"] .coupon-center-tabs a{
+  border-color:var(--w-border);
+  background:var(--w-surface);
+  color:var(--w-text-muted);
+  box-shadow:none;
+}
+html[data-theme="dark"] .coupon-center-tabs a.active,
+html[data-theme="dark"] .coupon-center-tabs a[class="active"]{
+  border-color:var(--w-accent);
+  background:color-mix(in srgb, var(--w-accent) 14%, transparent);
+  color:var(--w-accent);
+}
 
 /* Shared form result squares (G/B/M · W/D/L) — sitewide standard.
    Rounded squares, pastel fill + darker letter. Not circles. */
