@@ -18,15 +18,16 @@ export type TargetCompetition = {
 };
 
 /*
- * V1 COMPETITION SCOPE
+ * V1 COMPETITION SCOPE = günlük maç listesi kapsamı
  *
- * Bu liste artık projenin merkezi
- * organizasyon kaynağıdır.
+ * Gün görünümü (Önerilen · Tümü) bu listedeki liglerin
+ * o İstanbul günündeki TÜM maçlarını eksiksiz gösterir:
+ * İngiltere · İspanya · Türkiye · İtalya · Fransa · Almanya
+ * · Şampiyonlar Ligi · Avrupa Ligi · Konferans Ligi.
  *
- * Yeni bir lig eklemek gerektiğinde
- * importer / prediction / learning
- * dosyalarına dokunmak yerine yalnızca
- * bu listeye ekleme yapılacaktır.
+ * Yeni bir lig eklemek gerektiğinde importer / prediction /
+ * learning dosyalarına dokunmak yerine yalnızca bu listeye
+ * ekleme yapılacaktır.
  */
 export const TARGET_COMPETITIONS:
   readonly TargetCompetition[] = [
@@ -253,6 +254,10 @@ export const ACTIVE_COMPETITION_API_IDS =
     ) =>
       competition.apiId,
   );
+
+/** Same ids as ACTIVE — explicit name for day-complete fixture listing. */
+export const DAY_LIST_COMPETITION_API_IDS =
+  ACTIVE_COMPETITION_API_IDS;
 
 export function getCompetitionByApiId(
   apiId: number,

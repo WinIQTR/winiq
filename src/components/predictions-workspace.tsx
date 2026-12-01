@@ -734,14 +734,62 @@ export function PredictionsWorkspace({
       [predictions, selectedDateKey, selectedLeague, teamSearch, locale],
     );
 
-  const unpublishedSelectedDateFixtures =
+  /**
+   * Tümü = fixture-authoritative day list for the 9 covered leagues.
+   * Published picks are interleaved by kickoff; missing picks still appear.
+   */
+  const selectedDayCompleteRows =
     useMemo(
       () => {
-        const publishedIds = new Set(
-          selectedDatePredictions.map((prediction) => prediction.matchId),
+        const predictionById = new Map(
+          selectedDatePredictions.map((prediction) => [
+            prediction.matchId,
+            prediction,
+          ]),
         );
-        return selectedDateFixtures.filter(
-          (fixture) => !publishedIds.has(fixture.matchId),
+        const rows: Array<
+          | {
+              kind: "prediction";
+              matchId: number;
+              kickoffAt: Date;
+              prediction: DashboardPrediction;
+            }
+          | {
+              kind: "fixture";
+              matchId: number;
+              kickoffAt: Date;
+              fixture: AllMatchesFixture;
+            }
+        > = selectedDateFixtures.map((fixture) => {
+          const prediction = predictionById.get(fixture.matchId);
+          if (prediction) {
+            return {
+              kind: "prediction" as const,
+              matchId: fixture.matchId,
+              kickoffAt: fixture.kickoffAt,
+              prediction,
+            };
+          }
+          return {
+            kind: "fixture" as const,
+            matchId: fixture.matchId,
+            kickoffAt: fixture.kickoffAt,
+            fixture,
+          };
+        });
+
+        for (const prediction of selectedDatePredictions) {
+          if (rows.some((row) => row.matchId === prediction.matchId)) continue;
+          rows.push({
+            kind: "prediction",
+            matchId: prediction.matchId,
+            kickoffAt: prediction.kickoffAt,
+            prediction,
+          });
+        }
+
+        return rows.sort(
+          (left, right) => left.kickoffAt.getTime() - right.kickoffAt.getTime(),
         );
       },
       [selectedDateFixtures, selectedDatePredictions],
@@ -1013,20 +1061,23 @@ export function PredictionsWorkspace({
       ? finishedFixtures
       : filteredFixtures;
 
-  const showUnpublishedDayFixtures =
+  const showCompleteDayList =
     workspaceView === "RECOMMENDED" &&
     quickFilter === "ALL" &&
     !isQuickFilterRelaxed;
 
   const visibleMatchesCount =
     workspaceView === "RECOMMENDED"
-      ? visibleRecommendedPredictions.length +
-        (showUnpublishedDayFixtures ? unpublishedSelectedDateFixtures.length : 0)
+      ? showCompleteDayList
+        ? selectedDayCompleteRows.length
+        : visibleRecommendedPredictions.length
       : visibleArchiveFixtures.length;
 
   const visiblePublishedCount =
     workspaceView === "RECOMMENDED"
-      ? visibleRecommendedPredictions.length
+      ? showCompleteDayList
+        ? selectedDayCompleteRows.filter((row) => row.kind === "prediction").length
+        : visibleRecommendedPredictions.length
       : visibleArchiveFixtures.filter((fixture) =>
           predictionByMatchId.has(fixture.matchId),
         ).length;
@@ -1440,8 +1491,9 @@ export function PredictionsWorkspace({
       )}
 
       {workspaceView === "RECOMMENDED" && (
-      visibleRecommendedPredictions.length === 0 &&
-      !(showUnpublishedDayFixtures && unpublishedSelectedDateFixtures.length > 0) ? (
+      (showCompleteDayList
+        ? selectedDayCompleteRows.length === 0
+        : visibleRecommendedPredictions.length === 0) ? (
         <section className="empty-state">
           <h2>
             {locale === "tr" ? "Maç bulunamadı" : "No matches found"}
@@ -1449,8 +1501,8 @@ export function PredictionsWorkspace({
 
           <p>
             {locale === "tr"
-              ? "Bu arama veya lig filtresine uyan maç bulunamadı. Filtreleri temizleyerek mevcut önerileri görebilirsiniz."
-              : "No match matches this search or league filter. Clear the filters to see available recommendations."}
+              ? "Bu günde kapsanan liglerde (İngiltere, İspanya, Türkiye, İtalya, Fransa, Almanya, UCL, UEL, UECL) maç yok. Filtreleri temizleyerek başka bir güne bakabilirsiniz."
+              : "No matches in the covered leagues for this day. Clear filters or pick another date."}
           </p>
         </section>
       ) : (
@@ -1465,27 +1517,25 @@ export function PredictionsWorkspace({
               </span>
             </div>
           ) : null}
-          {visibleRecommendedPredictions.length > 0 ? (
-            <ExpandablePredictionList
-              predictions={
-                visibleRecommendedPredictions
-              }
-              showCandidateType
-            />
-          ) : null}
-          {showUnpublishedDayFixtures && unpublishedSelectedDateFixtures.length > 0 ? (
-            <div className={styles.fixtureArchive} style={{ marginTop: 12 }}>
-              <div className={styles.fixtureArchiveDivider}>
-                {locale === "tr"
-                  ? "Aynı gün · henüz yayımlanmamış fikstür"
-                  : "Same day · unpublished fixtures"}
-              </div>
-              {unpublishedSelectedDateFixtures.map((fixture) => {
+          {showCompleteDayList ? (
+            <div className="prediction-list">
+              {selectedDayCompleteRows.map((row) => {
+                if (row.kind === "prediction") {
+                  return (
+                    <ExpandablePredictionList
+                      key={row.matchId}
+                      predictions={[row.prediction]}
+                      showCandidateType
+                    />
+                  );
+                }
+
                 const selectionAudit =
-                  selectionAuditByMatchId.get(fixture.matchId);
+                  selectionAuditByMatchId.get(row.fixture.matchId);
+                const fixture = row.fixture;
                 return (
                   <article
-                    key={fixture.matchId}
+                    key={row.matchId}
                     className={`${styles.fixtureCard} ${styles.fixtureCardAdvisory}`}
                   >
                     <div className={styles.fixtureMeta}>
@@ -1521,9 +1571,17 @@ export function PredictionsWorkspace({
                     </div>
                     <div className={styles.fixtureDecision}>
                       <strong>
-                        {locale === "tr"
-                          ? "Fikstür listesinde · öneri bekleniyor"
-                          : "On fixture list · pick pending"}
+                        {fixture.status === "LIVE"
+                          ? locale === "tr"
+                            ? "Canlı"
+                            : "Live"
+                          : fixture.status === "FINISHED"
+                            ? locale === "tr"
+                              ? "Sonuçlandı"
+                              : "Finished"
+                            : locale === "tr"
+                              ? "Fikstür · öneri bekleniyor"
+                              : "Fixture · pick pending"}
                       </strong>
                       {selectionAudit?.decision === "FILTERED" ? (
                         <span>
@@ -1537,7 +1595,12 @@ export function PredictionsWorkspace({
                 );
               })}
             </div>
-          ) : null}
+          ) : (
+            <ExpandablePredictionList
+              predictions={visibleRecommendedPredictions}
+              showCandidateType
+            />
+          )}
         </div>
       ))}
 

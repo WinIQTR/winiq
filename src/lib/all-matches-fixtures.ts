@@ -118,11 +118,17 @@ export function isNotStartedFixture(
   return (
     (
       fixture.status === "SCHEDULED" ||
-      fixture.status === "NOT_STARTED"
+      fixture.status === "NOT_STARTED" ||
+      fixture.status === "LIVE"
     ) &&
-    fixture.homeScore === null &&
-    fixture.awayScore === null &&
-    fixture.kickoffAt.getTime() > now.getTime()
+    (
+      fixture.status === "LIVE" ||
+      (
+        fixture.homeScore === null &&
+        fixture.awayScore === null &&
+        fixture.kickoffAt.getTime() > now.getTime()
+      )
+    )
   );
 }
 

@@ -7,7 +7,7 @@ import {
 } from "@/components/predictions-workspace";
 
 import {
-  ACTIVE_COMPETITION_API_IDS,
+  DAY_LIST_COMPETITION_API_IDS,
 } from "@/config/competitions";
 
 import {
@@ -33,8 +33,25 @@ import {
 
 import styles from "./predictions-page.module.css";
 
+const ISTANBUL_TIME_ZONE = "Europe/Istanbul";
+const FIXTURE_LOOKAHEAD_DAYS = 21;
+
+function istanbulDateKey(value: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: ISTANBUL_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(value);
+}
+
 export default async function PredictionsPage() {
   const pageLoadedAt = new Date();
+  const istanbulTodayKey = istanbulDateKey(pageLoadedAt);
+  const fixtureWindowStart = new Date(`${istanbulTodayKey}T00:00:00+03:00`);
+  const fixtureWindowEnd = new Date(
+    fixtureWindowStart.getTime() + FIXTURE_LOOKAHEAD_DAYS * 24 * 60 * 60 * 1000,
+  );
 
   const seasonFixtures =
     await prisma.match.findMany({
@@ -44,21 +61,19 @@ export default async function PredictionsPage() {
             ACTIVE_SEASON_YEAR,
           league: {
             apiId: {
-              in: [...ACTIVE_COMPETITION_API_IDS],
+              in: [...DAY_LIST_COMPETITION_API_IDS],
             },
           },
         },
 
         kickoffAt: {
-          gt: pageLoadedAt,
+          gte: fixtureWindowStart,
+          lt: fixtureWindowEnd,
         },
 
         status: {
-          in: ["SCHEDULED"],
+          in: ["SCHEDULED", "LIVE", "FINISHED"],
         },
-
-        homeScore: null,
-        awayScore: null,
       },
 
       select: {
@@ -196,9 +211,11 @@ export default async function PredictionsPage() {
 
     if (!fixture) return false;
 
+    // Day list is fixture-authoritative for the 9 covered leagues. Keep the
+    // published pick attached even after kickoff so the same Istanbul day
+    // stays complete (SCHEDULED / LIVE / FINISHED).
     return (
       isDateInSeason(prediction.kickoffAt, ACTIVE_SEASON_YEAR) &&
-      prediction.kickoffAt.getTime() > pageLoadedAt.getTime() &&
       Math.abs(prediction.kickoffAt.getTime() - fixture.kickoffAt.getTime()) < 60_000 &&
       prediction.homeTeam === fixture.homeTeam &&
       prediction.awayTeam === fixture.awayTeam &&
