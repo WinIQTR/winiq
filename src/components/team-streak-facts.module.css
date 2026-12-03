@@ -1,9 +1,14 @@
 .root {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--border, #2a3344) 80%, transparent);
   background: color-mix(in srgb, var(--panel, #121826) 88%, transparent);
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .head {
@@ -44,10 +49,18 @@
 .marquee {
   position: relative;
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .marqueeViewport {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
+  white-space: nowrap;
   mask-image: linear-gradient(
     to right,
     transparent 0,
@@ -62,6 +75,7 @@
   flex-wrap: nowrap;
   align-items: center;
   width: max-content;
+  max-width: none;
   gap: 0;
   animation: streak-marquee var(--marquee-duration, 28s) linear infinite;
   will-change: transform;
@@ -72,6 +86,7 @@
   flex-wrap: nowrap;
   align-items: center;
   flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .marqueeItem {
