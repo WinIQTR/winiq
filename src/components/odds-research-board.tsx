@@ -395,6 +395,16 @@ export function OddsResearchBoardView({
         matchHrefBase={matchHrefBase}
       />
 
+      {emptyMessage ? <div className={styles.empty}>{emptyMessage}</div> : null}
+
+      {!compact && board.rows.length ? (
+        <h2 className={styles.resultsHeading}>
+          <IconBars /> Sonuçlar
+        </h2>
+      ) : null}
+
+      <OddsResearchBoardTable rows={board.rows} matchHrefBase={matchHrefBase} />
+
       {!compact && (archiveAction || exportAction) ? (
         <section className={styles.archiveSecondary} aria-label="Arşiv işlemleri">
           <div className={styles.archiveSecondaryRow}>
@@ -452,22 +462,13 @@ export function OddsResearchBoardView({
         </section>
       ) : null}
 
-      {emptyMessage ? <div className={styles.empty}>{emptyMessage}</div> : null}
-
-      {!compact && board.rows.length ? (
-        <h2 className={styles.resultsHeading}>
-          <IconBars /> Sonuçlar
-        </h2>
-      ) : null}
-
-      <OddsResearchBoardTable rows={board.rows} matchHrefBase={matchHrefBase} />
-
       <p className={styles.disclosure}>
         Teorik arbitraj adayıdır. Limitler, oran değişimleri, hesap kısıtları, komisyon ve
         uygulanabilirlik garanti edilmez. Yatırım, kupon veya bahis yerleştirme yapılmaz.
         Ham 1/oran gerçek olasılık değildir; çok sonuçlu pazarlarda marj normalizasyonu
-        kullanılır. Sıralama: en yüksek |% fark| / oran sapması önce. Varsayılan zaman:
-        tüm gelecek maçlar. Tutma olasılığı piyasa / implied’dır; tahmin modeli değildir.
+        kullanılır. Sıralama: gelecek/güncel önce, geçmiş alta; içinde en yüksek |% fark|
+        / oran sapması. Varsayılan zaman: ~1 ay penceresi. Tutma olasılığı piyasa /
+        implied’dır; tahmin modeli değildir.
       </p>
     </div>
   );
