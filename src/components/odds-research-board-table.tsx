@@ -5,10 +5,8 @@ import { useMemo, useState } from "react";
 
 import styles from "./odds-research-board.module.css";
 
-import {
-  groupOddsResearchRowsByMatch,
-  type OddsResearchRow,
-} from "@/modules/odds-research";
+import { groupOddsResearchRowsByMatch } from "@/modules/odds-research/board-view";
+import type { OddsResearchRow } from "@/modules/odds-research/types";
 
 const TZ = "Europe/Istanbul";
 

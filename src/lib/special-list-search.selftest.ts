@@ -27,7 +27,7 @@ function row(partial: {
       awayTeam: partial.away,
       homeTeamLogo: null,
       awayTeamLogo: null,
-    } as SpecialListCandidate["prediction"],
+    } as unknown as SpecialListCandidate["prediction"],
   };
 }
 
