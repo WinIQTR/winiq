@@ -29,19 +29,70 @@
   white-space: nowrap;
 }
 
-.list {
-  margin: 0;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 4px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.list li {
-  margin: 0;
+.marquee {
+  position: relative;
+  min-width: 0;
+}
+
+.marqueeViewport {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+}
+
+.marqueeTrack {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: max-content;
+  gap: 0;
+  animation: streak-marquee var(--marquee-duration, 28s) linear infinite;
+  will-change: transform;
+}
+
+.marqueeSequence {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.marqueeItem {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
   font-size: 0.84rem;
   line-height: 1.35;
   color: var(--text, #e8eef6);
+}
+
+.marqueeSep {
+  display: inline-block;
+  margin: 0 0.7em;
+  color: color-mix(in srgb, var(--muted, #9aa6b2) 85%, transparent);
+  font-weight: 600;
+}
+
+.marqueeText {
+  display: inline;
 }
 
 .empty {
@@ -57,12 +108,51 @@
   color: var(--muted, #9aa6b2);
 }
 
+@keyframes streak-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marqueeViewport:hover .marqueeTrack {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeViewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    mask-image: none;
+    scrollbar-width: thin;
+  }
+
+  .marqueeTrack {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+
+  .marqueeSequence[data-copy="dup"] {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .root {
     padding: 9px 10px;
   }
 
-  .list li {
+  .marqueeItem {
     font-size: 0.8rem;
+  }
+
+  .marqueeSep {
+    margin: 0 0.55em;
   }
 }

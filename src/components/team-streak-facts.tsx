@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import {
   formatStreakFact,
   type StreakFact,
@@ -26,6 +28,33 @@ function formatUpdatedAt(value: string, locale: "tr" | "en") {
   }).format(date);
 }
 
+function factKey(fact: StreakFact) {
+  return `${fact.kind}-${fact.sourceEn}-${fact.sampleSize}-${fact.teamRole}`;
+}
+
+function MarqueeSequence({
+  labels,
+  facts,
+  copy,
+}: {
+  labels: string[];
+  facts: StreakFact[];
+  copy: "primary" | "dup";
+}) {
+  return (
+    <span className={styles.marqueeSequence} data-copy={copy}>
+      {labels.map((label, index) => (
+        <span key={`${copy}-${factKey(facts[index]!)}`} className={styles.marqueeItem}>
+          <span className={styles.marqueeText}>{label}</span>
+          <span className={styles.marqueeSep} aria-hidden="true">
+            ·
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function TeamStreakFacts({
   facts,
   insufficient = false,
@@ -39,6 +68,10 @@ export function TeamStreakFacts({
   const empty = t("Not enough finished matches for streak notes.");
   const updatedLabel = t("Form data updated");
   const stamp = updatedAt ? formatUpdatedAt(updatedAt, locale) : null;
+  const labels = facts.map((fact) => formatStreakFact(fact, t));
+  const trackStyle = {
+    "--marquee-duration": `${Math.max(18, labels.length * 9)}s`,
+  } as CSSProperties;
 
   return (
     <section className={styles.root} aria-label={title}>
@@ -51,13 +84,15 @@ export function TeamStreakFacts({
         ) : null}
       </header>
       {facts.length ? (
-        <ul className={styles.list}>
-          {facts.map((fact) => (
-            <li key={`${fact.kind}-${fact.sourceEn}-${fact.sampleSize}-${fact.teamRole}`}>
-              {formatStreakFact(fact, t)}
-            </li>
-          ))}
-        </ul>
+        <div className={styles.marquee} role="region" aria-label={title}>
+          <p className={styles.srOnly}>{labels.join(" · ")}</p>
+          <div className={styles.marqueeViewport} aria-hidden="true">
+            <div className={styles.marqueeTrack} style={trackStyle}>
+              <MarqueeSequence labels={labels} facts={facts} copy="primary" />
+              <MarqueeSequence labels={labels} facts={facts} copy="dup" />
+            </div>
+          </div>
+        </div>
       ) : (
         <p className={styles.empty}>{empty}</p>
       )}
