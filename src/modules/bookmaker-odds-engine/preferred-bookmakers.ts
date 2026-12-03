@@ -11,7 +11,7 @@ export const PREFERRED_BOOKMAKERS = [
   { apiId: 11, name: "1xBet" },
 ] as const;
 
-export const PREFERRED_BOOKMAKER_IDS = new Set(
+export const PREFERRED_BOOKMAKER_IDS: ReadonlySet<number> = new Set(
   PREFERRED_BOOKMAKERS.map((book) => book.apiId),
 );
 
