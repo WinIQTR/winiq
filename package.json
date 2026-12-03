@@ -17,6 +17,8 @@
     "test:api-cache": "tsx src/lib/api-football/client.cache.selftest.ts",
     "archive": "tsx scripts/run-prediction-archive.ts",
     "import-odds": "tsx scripts/import-upcoming-odds.ts",
+    "odds-research:snapshot": "tsx scripts/refresh-odds-research-snapshot.ts",
+    "test:odds-research": "tsx src/modules/odds-research/odds-research.selftest.ts",
     "value-bets": "tsx scripts/run-value-bet-archive.ts",
     "sync:league-special-history": "tsx scripts/sync-league-special-coupon-history.ts",
     "test:value-v2": "tsx scripts/test-value-bet-v2.ts",

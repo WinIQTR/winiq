@@ -1,6 +1,10 @@
 import { ACTIVE_COMPETITION_API_IDS } from "@/config/competitions";
 import { prisma } from "@/lib/prisma";
 import { importFixtureOdds } from "@/modules/bookmaker-odds-engine";
+import {
+  loadOddsResearchBoard,
+  writeOddsResearchSnapshot,
+} from "@/modules/odds-research";
 
 const DEFAULT_MATCH_LIMIT = 15;
 const MAXIMUM_MATCH_LIMIT = 100;
@@ -182,6 +186,18 @@ export async function refreshUpcomingBookmakerOdds(options: {
     if (index < selectedMatches.length - 1) {
       await wait(delayMs);
     }
+  }
+
+  // Rebuild Oran Araştırması cache from stored odds (no extra API fan-out).
+  try {
+    const researchBoard = await loadOddsResearchBoard({});
+    await writeOddsResearchSnapshot(researchBoard);
+  } catch (error: unknown) {
+    warnings.push(
+      `Odds research snapshot failed: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
   }
 
   return summary;

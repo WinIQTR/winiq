@@ -10,6 +10,7 @@ import {
   MemberMatchLiveScore,
 } from "@/components/member-match-detail-panels";
 import { MemberMatchMarkets } from "@/components/member-match-markets";
+import { OddsResearchMatchSection } from "@/components/odds-research-match-section";
 import { MemberPortalHeader } from "@/components/member-smart-dashboard";
 import member from "@/components/member-smart-dashboard.module.css";
 import { translateUiText } from "@/i18n/dictionaries";
@@ -961,6 +962,7 @@ export default async function MemberMatchDetailPage({
                 finalAwayScore={finalAwayScore}
               />
             ) : null}
+            <OddsResearchMatchSection matchId={matchId} />
             <details className={styles.catalogWrap} open>
               <summary className={styles.catalogToggle}>{tr("Show all markets")}</summary>
               <BetMarketCatalogPanel

@@ -240,8 +240,10 @@ export function MemberPortalHeader({
     { href: resultsHref, label: "Results", active: current === "results", icon: <IconUsers /> },
   ];
 
+  const oddsResearchHref = preview ? homeHref : "/member/odds-research";
   const drawerItems = [
     ...primaryNav.map(({ href, label, active: isActive }) => ({ href, label, active: isActive })),
+    { href: oddsResearchHref, label: "Oran Araştırması", active: false },
     { href: messagesHref, label: "Messages", active: current === "messages" },
     { href: planLink, label: "Settings", active: current === "plans" },
   ];

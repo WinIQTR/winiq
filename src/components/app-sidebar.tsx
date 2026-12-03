@@ -31,6 +31,7 @@ const groups: NavGroup[] = [
       { href: "/operations", label: "Operations" },
       { href: "/admin/coupon-success", label: "Coupon success %" },
       { href: "/admin/data-centre", label: "Data centre" },
+      { href: "/admin/odds-research", label: "Oran Araştırması" },
     ],
   },
   {
