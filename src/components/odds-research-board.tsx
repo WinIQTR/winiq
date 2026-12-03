@@ -144,6 +144,14 @@ function IconInfo() {
   );
 }
 
+function IconBars() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 19V11M12 19V5M19 19v-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export type OddsResearchBoardViewProps = {
   board: OddsResearchBoard;
   title?: string;
@@ -198,8 +206,83 @@ export function OddsResearchBoardView({
     thresholdPct: dontMissThreshold,
   });
 
+  const archiveControls =
+    !compact && (archiveAction || exportAction) ? (
+      <section className={styles.selectionWatch} aria-label="Seçim izleme">
+        <h2 className={styles.selectionWatchTitle}>Seçim İzleme</h2>
+        <div className={styles.selectionWatchBody}>
+          {archiveAction ? (
+            <form method="post" action={archiveAction} className={styles.selectionWatchForm}>
+              <input type="hidden" name="league" value={filters.leagueApiId ?? ""} />
+              <input type="hidden" name="date" value={filters.date ?? ""} />
+              <input type="hidden" name="team" value={filters.team ?? ""} />
+              <input type="hidden" name="bookmaker" value={filters.bookmaker ?? ""} />
+              <input type="hidden" name="market" value={filters.market ?? ""} />
+              <input type="hidden" name="scope" value={scopeValue} />
+              <label className={styles.selectionWatchNote}>
+                Arşiv Notu
+                <span className={styles.selectionWatchNoteRow}>
+                  <input
+                    type="text"
+                    name="note"
+                    placeholder="İsteğe bağlı not"
+                    maxLength={160}
+                  />
+                  {exportAction ? (
+                    <a className={styles.exportLink} href={exportAction}>
+                      <IconDownload /> JSON İndir
+                    </a>
+                  ) : null}
+                </span>
+              </label>
+              <button type="submit" className={styles.selectionWatchArchive}>
+                <IconNote /> Arşivle
+              </button>
+            </form>
+          ) : exportAction ? (
+            <div className={styles.selectionWatchActions}>
+              <a className={styles.exportLink} href={exportAction}>
+                <IconDownload /> JSON İndir
+              </a>
+            </div>
+          ) : null}
+        </div>
+        {archiveFlash ? <p className={styles.archiveFlash}>{archiveFlash}</p> : null}
+        {archiveSummaries.length ? (
+          <div className={styles.archiveList}>
+            <strong>Son arşivler</strong>
+            <ul>
+              {archiveSummaries.map((entry) => (
+                <li key={entry.id}>
+                  <span>
+                    {formatTime(new Date(entry.archivedAt))} · {entry.rowCount} satır
+                    {entry.note ? ` · ${entry.note}` : ""}
+                  </span>
+                  {exportAction ? (
+                    <a
+                      href={`${exportAction}${exportAction.includes("?") ? "&" : "?"}id=${encodeURIComponent(entry.id)}`}
+                    >
+                      İndir
+                    </a>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
+    ) : null;
+
   return (
     <div className={styles.wrap}>
+      {archiveControls}
+
+      <OddsResearchDontMissStack
+        highlights={dontMissHighlights}
+        thresholdPct={dontMissThreshold}
+        matchHrefBase={matchHrefBase}
+      />
+
       {!compact ? (
         <header className={styles.intro}>
           <h1>{title}</h1>
@@ -284,7 +367,7 @@ export function OddsResearchBoardView({
             <span className={`${styles.legendDot} ${styles.legendDotDontMiss}`} />
             <strong>Kaçırma</strong>
             <span>
-              — ciddi oran sapması (ör. ≥ %{dontMissThreshold.toFixed(0)}); üstte altın çerçeve.
+              — ciddi oran sapması (ör. ≥ %{dontMissThreshold.toFixed(0)}); üstte turuncu kartlar.
             </span>
           </span>
           <span className={styles.legendNote}>
@@ -369,77 +452,15 @@ export function OddsResearchBoardView({
               </Link>
             </div>
           </form>
-
-          {archiveAction || exportAction ? (
-            <div className={styles.secondaryBar}>
-              <p className={styles.secondaryLabel}>Diğer işlemler</p>
-              <div className={styles.actions}>
-                {archiveAction ? (
-                  <form method="post" action={archiveAction} className={styles.archiveForm}>
-                    <input type="hidden" name="league" value={filters.leagueApiId ?? ""} />
-                    <input type="hidden" name="date" value={filters.date ?? ""} />
-                    <input type="hidden" name="team" value={filters.team ?? ""} />
-                    <input type="hidden" name="bookmaker" value={filters.bookmaker ?? ""} />
-                    <input type="hidden" name="market" value={filters.market ?? ""} />
-                    <input type="hidden" name="scope" value={scopeValue} />
-                    <label>
-                      Arşiv notu
-                      <input
-                        type="text"
-                        name="note"
-                        placeholder="İsteğe bağlı not"
-                        maxLength={160}
-                      />
-                    </label>
-                    <button type="submit">
-                      <IconNote /> Arşivle
-                    </button>
-                  </form>
-                ) : null}
-                {exportAction ? (
-                  <a className={styles.exportLink} href={exportAction}>
-                    <IconDownload /> JSON indir
-                  </a>
-                ) : null}
-              </div>
-              {archiveFlash ? <p className={styles.archiveFlash}>{archiveFlash}</p> : null}
-              {archiveSummaries.length ? (
-                <div className={styles.archiveList}>
-                  <strong>Son arşivler</strong>
-                  <ul>
-                    {archiveSummaries.map((entry) => (
-                      <li key={entry.id}>
-                        <span>
-                          {formatTime(new Date(entry.archivedAt))} · {entry.rowCount} satır
-                          {entry.note ? ` · ${entry.note}` : ""}
-                        </span>
-                        {exportAction ? (
-                          <a
-                            href={`${exportAction}${exportAction.includes("?") ? "&" : "?"}id=${encodeURIComponent(entry.id)}`}
-                          >
-                            İndir
-                          </a>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
         </section>
       ) : null}
 
       {emptyMessage ? <div className={styles.empty}>{emptyMessage}</div> : null}
 
-      <OddsResearchDontMissStack
-        highlights={dontMissHighlights}
-        thresholdPct={dontMissThreshold}
-        matchHrefBase={matchHrefBase}
-      />
-
       {!compact && board.rows.length ? (
-        <h2 className={styles.resultsHeading}>Sonuçlar</h2>
+        <h2 className={styles.resultsHeading}>
+          <IconBars /> Sonuçlar
+        </h2>
       ) : null}
 
       <OddsResearchBoardTable rows={board.rows} matchHrefBase={matchHrefBase} />
