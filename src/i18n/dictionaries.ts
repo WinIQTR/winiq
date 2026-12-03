@@ -943,6 +943,14 @@ entries.push(
     tr: "{team}, son {n} maçının {wins}'ünü kazandı.",
   },
   {
+    en: "{team} won {wins} of their last {n} home matches.",
+    tr: "{team}, son {n} iç saha maçının {wins}'ünü kazandı.",
+  },
+  {
+    en: "{team} won {wins} of their last {n} away matches.",
+    tr: "{team}, son {n} deplasman maçının {wins}'ünü kazandı.",
+  },
+  {
     en: "{team} lost {losses} of their last {n} matches.",
     tr: "{team}, son {n} maçının {losses}'ünü kaybetti.",
   },
@@ -953,6 +961,84 @@ entries.push(
   {
     en: "{team} lost {losses} of their last {n} away-period matches.",
     tr: "{team}, son {n} deplasman dönemi maçının {losses}'ünü kaybetti.",
+  },
+  {
+    en: "{team} have scored in their last {n} matches.",
+    tr: "{team}, son {n} maçtır gol atıyor.",
+  },
+  {
+    en: "{team} kept a clean sheet in their last {n} matches.",
+    tr: "{team}, son {n} maçtır gol yemedi.",
+  },
+  {
+    en: "{team} kept a clean sheet in their last {n} home matches.",
+    tr: "{team}, son {n} iç saha maçında gol yemedi.",
+  },
+  {
+    en: "{team} kept a clean sheet in their last {n} away matches.",
+    tr: "{team}, son {n} deplasman maçında gol yemedi.",
+  },
+  {
+    en: "{k} of {team}'s last {n} matches finished under 2.5 goals.",
+    tr: "{team}'ın son {n} maçının {k}'ü 2,5 gol altında bitti.",
+  },
+  {
+    en: "{k} of {team}'s last {n} home matches finished under 2.5 goals.",
+    tr: "{team}'ın son {n} iç saha maçının {k}'ü 2,5 gol altında bitti.",
+  },
+  {
+    en: "{k} of {team}'s last {n} away matches finished under 2.5 goals.",
+    tr: "{team}'ın son {n} deplasman maçının {k}'ü 2,5 gol altında bitti.",
+  },
+  {
+    en: "{k} of {team}'s last {n} matches finished over 2.5 goals.",
+    tr: "{team}'ın son {n} maçının {k}'ü 2,5 gol üstünde bitti.",
+  },
+  {
+    en: "{k} of {team}'s last {n} home matches finished over 2.5 goals.",
+    tr: "{team}'ın son {n} iç saha maçının {k}'ü 2,5 gol üstünde bitti.",
+  },
+  {
+    en: "{k} of {team}'s last {n} away matches finished over 2.5 goals.",
+    tr: "{team}'ın son {n} deplasman maçının {k}'ü 2,5 gol üstünde bitti.",
+  },
+  {
+    en: "Both teams scored in {k} of {team}'s last {n} matches.",
+    tr: "{team}'ın son {n} maçının {k}'ünde karşılıklı gol oldu.",
+  },
+  {
+    en: "Both teams scored in {k} of {team}'s last {n} home matches.",
+    tr: "{team}'ın son {n} iç saha maçının {k}'ünde karşılıklı gol oldu.",
+  },
+  {
+    en: "Both teams scored in {k} of {team}'s last {n} away matches.",
+    tr: "{team}'ın son {n} deplasman maçının {k}'ünde karşılıklı gol oldu.",
+  },
+  {
+    en: "{team} conceded in only {k} of their last {n} matches.",
+    tr: "{team}, son {n} maçının yalnızca {k}'ünde gol yedi.",
+  },
+  {
+    en: "{team} conceded in only {k} of their last {n} home matches.",
+    tr: "{team}, son {n} iç saha maçının yalnızca {k}'ünde gol yedi.",
+  },
+  {
+    en: "{team} conceded in only {k} of their last {n} away matches.",
+    tr: "{team}, son {n} deplasman maçının yalnızca {k}'ünde gol yedi.",
+  },
+  {
+    en: "{home} won {wins} of the last {n} meetings with {away}.",
+    tr: "Son {n} karşılaşmanın {wins}'ünü {home} kazandı ({away} karşısında).",
+  },
+  { en: "Recent form notes", tr: "Son maçlardan" },
+  {
+    en: "Not enough finished matches for streak notes.",
+    tr: "Seri bilgisi için yeterli maç verisi yok.",
+  },
+  { en: "Form data updated", tr: "Form verisi güncellendi" },
+  {
+    en: "Streak notes are descriptive only — not a prediction guarantee.",
+    tr: "Seri notları yalnızca açıklayıcıdır — tahmin garantisi değildir.",
   },
   {
     en: "Model expects about {home}–{away} goals ({total} total).",

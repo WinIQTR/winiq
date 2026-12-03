@@ -100,6 +100,18 @@ export type DashboardPrediction = {
   /** Signed GD aligned with awayVenueResults. */
   awayVenueGd?: number[];
 
+  /** Card streak notes from finished DB matches (team-streak-facts@v1). */
+  streakFacts?: Array<{
+    kind: string;
+    sourceEn: string;
+    vars: Record<string, string>;
+    sampleSize: number;
+    score: number;
+    teamRole: "home" | "away" | "h2h";
+  }>;
+  streakFactsUpdatedAt?: string | null;
+  streakFactsInsufficient?: boolean;
+
   popularMarketsSummary?: PopularMarketRow[];
 
   homeProbability: number;

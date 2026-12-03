@@ -60,6 +60,14 @@ import {
 } from "@/lib/team-recent-form";
 
 import {
+  buildTeamStreakFacts,
+} from "@/lib/team-streak-facts-shared";
+
+import {
+  buildTeamSampleMaps,
+} from "@/lib/team-streak-history";
+
+import {
   buildPopularMarketsSummary,
 } from "@/modules/market-engine/build-popular-markets-summary";
 
@@ -713,6 +721,11 @@ async function calculateDashboardPredictions(): Promise<
       activeSeasonYear,
     );
 
+  const teamSampleMaps =
+    await buildTeamSampleMaps(
+      activeSeasonYear,
+    );
+
   const auditGeneratedAt =
     new Date();
 
@@ -1027,6 +1040,25 @@ const popularPicks =
 
         awayVenueGd:
           teamFormMaps.awayGd.get(match.awayTeamId) ?? [],
+
+        ...(() => {
+          const streak = buildTeamStreakFacts({
+            homeTeam: match.homeTeam.name,
+            awayTeam: match.awayTeam.name,
+            homeTeamId: match.homeTeamId,
+            awayTeamId: match.awayTeamId,
+            homeSamples:
+              teamSampleMaps.byTeam.get(match.homeTeamId) ?? [],
+            awaySamples:
+              teamSampleMaps.byTeam.get(match.awayTeamId) ?? [],
+            maxFacts: 3,
+          });
+          return {
+            streakFacts: streak.facts,
+            streakFactsUpdatedAt: streak.updatedAt,
+            streakFactsInsufficient: streak.insufficient,
+          };
+        })(),
 
         popularMarketsSummary,
 

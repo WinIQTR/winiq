@@ -181,6 +181,31 @@ export function ExpandablePredictionList({
                   awayRecentResults={
                     prediction.awayRecentResults
                   }
+                  homeVenueResults={
+                    prediction.homeVenueResults
+                  }
+                  awayVenueResults={
+                    prediction.awayVenueResults
+                  }
+                  homeRecentGd={
+                    prediction.homeRecentGd
+                  }
+                  awayRecentGd={
+                    prediction.awayRecentGd
+                  }
+                  homeVenueGd={
+                    prediction.homeVenueGd
+                  }
+                  awayVenueGd={
+                    prediction.awayVenueGd
+                  }
+                  streakFacts={prediction.streakFacts as never}
+                  streakFactsUpdatedAt={
+                    prediction.streakFactsUpdatedAt
+                  }
+                  streakFactsInsufficient={
+                    prediction.streakFactsInsufficient
+                  }
                   homeProbability={
                     prediction.homeProbability
                   }

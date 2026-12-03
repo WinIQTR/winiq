@@ -10,9 +10,12 @@ import {
   join,
 } from "node:path";
 
+import { ACTIVE_SEASON_YEAR } from "@/config/season";
 import type {
   ProductionDashboardPrediction,
 } from "@/lib/prediction-dashboard";
+import { buildTeamStreakFacts } from "@/lib/team-streak-facts-shared";
+import { buildTeamSampleMaps } from "@/lib/team-streak-history";
 
 const SNAPSHOT_SCHEMA_VERSION = 2;
 const LEGACY_SNAPSHOT_SCHEMA_VERSION = 1;
@@ -287,5 +290,46 @@ export async function loadDashboardPredictionSnapshot(
     byTeamDate.set(`${day}|${teams[0]}`, prediction);
     byTeamDate.set(`${day}|${teams[1]}`, prediction);
   }
-  return [...new Set(byTeamDate.values())].sort((a, b) => b.kickoffAt.getTime() - a.kickoffAt.getTime()).slice(0, limit);
+  const deduped = [...new Set(byTeamDate.values())]
+    .sort((a, b) => b.kickoffAt.getTime() - a.kickoffAt.getTime())
+    .slice(0, limit);
+
+  // Enrich stale snapshots with DB streak facts (no live API; one season query).
+  const needsStreak = deduped.some(
+    (row) =>
+      (!row.streakFacts || row.streakFacts.length === 0) &&
+      row.homeTeamId != null &&
+      row.awayTeamId != null,
+  );
+  if (!needsStreak) return deduped;
+
+  try {
+    const samples = await buildTeamSampleMaps(ACTIVE_SEASON_YEAR);
+    return deduped.map((row) => {
+      if (
+        (row.streakFacts && row.streakFacts.length > 0) ||
+        row.homeTeamId == null ||
+        row.awayTeamId == null
+      ) {
+        return row;
+      }
+      const streak = buildTeamStreakFacts({
+        homeTeam: row.homeTeam,
+        awayTeam: row.awayTeam,
+        homeTeamId: row.homeTeamId,
+        awayTeamId: row.awayTeamId,
+        homeSamples: samples.byTeam.get(row.homeTeamId) ?? [],
+        awaySamples: samples.byTeam.get(row.awayTeamId) ?? [],
+        maxFacts: 3,
+      });
+      return {
+        ...row,
+        streakFacts: streak.facts,
+        streakFactsUpdatedAt: streak.updatedAt,
+        streakFactsInsufficient: streak.insufficient,
+      };
+    });
+  } catch {
+    return deduped;
+  }
 }

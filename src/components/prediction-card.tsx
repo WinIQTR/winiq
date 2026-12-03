@@ -5,12 +5,14 @@ import Image from "next/image";
 import { EuropeCupBadges } from "@/components/europe-cup-badges";
 import { FormResultBadge } from "@/components/form-result-badge";
 import { useLanguage } from "@/components/language-provider";
+import { TeamStreakFacts } from "@/components/team-streak-facts";
 import type { TeamEuropeCupProfile } from "@/lib/europe-cup-shared";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
 import type {
   PredictionSettlementStatus,
   UiConfidence,
 } from "@/lib/prediction-dashboard-shared";
+import type { StreakFact } from "@/lib/team-streak-facts-shared";
 
 type PredictionCardProps = {
   kickoffAt?: Date;
@@ -28,6 +30,15 @@ type PredictionCardProps = {
 
   homeRecentResults?: ("W" | "D" | "L")[];
   awayRecentResults?: ("W" | "D" | "L")[];
+  homeVenueResults?: ("W" | "D" | "L")[];
+  awayVenueResults?: ("W" | "D" | "L")[];
+  homeRecentGd?: number[];
+  awayRecentGd?: number[];
+  homeVenueGd?: number[];
+  awayVenueGd?: number[];
+  streakFacts?: StreakFact[];
+  streakFactsUpdatedAt?: string | null;
+  streakFactsInsufficient?: boolean;
 
   homeProbability: number;
   drawProbability: number;
@@ -326,6 +337,15 @@ export function PredictionCard({
 
   homeRecentResults,
   awayRecentResults,
+  homeVenueResults,
+  awayVenueResults,
+  homeRecentGd,
+  awayRecentGd,
+  homeVenueGd,
+  awayVenueGd,
+  streakFacts,
+  streakFactsUpdatedAt,
+  streakFactsInsufficient,
 
   homeProbability,
   drawProbability,
@@ -352,6 +372,12 @@ export function PredictionCard({
       awayTeam,
       homeRecentResults,
       awayRecentResults,
+      homeVenueResults,
+      awayVenueResults,
+      homeRecentGd,
+      awayRecentGd,
+      homeVenueGd,
+      awayVenueGd,
     },
     t,
   );
@@ -425,7 +451,17 @@ export function PredictionCard({
         <span>2 <b>%{awayProbability.toFixed(1)}</b></span>
         {hasFinalScore ? <strong>{locale === "tr" ? "Skor" : "Score"}: {finalHomeScore} – {finalAwayScore}</strong> : null}
       </footer>
-      {formTip ? <p className="prediction-form-tip">{formTip}</p> : null}
+      {streakFacts?.length || streakFactsInsufficient ? (
+        <TeamStreakFacts
+          facts={streakFacts ?? []}
+          insufficient={Boolean(streakFactsInsufficient && !(streakFacts?.length))}
+          updatedAt={streakFactsUpdatedAt}
+          locale={localeCode}
+          t={t}
+        />
+      ) : formTip ? (
+        <p className="prediction-form-tip">{formTip}</p>
+      ) : null}
     </article>
   );
 }

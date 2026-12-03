@@ -25,12 +25,15 @@ import {
   loadMatchLiveBoards,
 } from "@/lib/match-live-board";
 import { probabilityTone } from "@/lib/probability-tone";
+import { TeamStreakFacts } from "@/components/team-streak-facts";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
 import { MEMBERSHIP_PLAN_LABELS } from "@/lib/membership-access";
 import { loadMemberMatchPrediction } from "@/lib/member-match-prediction";
 import { getPredictionLabel } from "@/lib/prediction-dashboard-shared";
 import { prisma } from "@/lib/prisma";
 import { loadMatchSquadSignals } from "@/lib/squad-signals";
+import { buildTeamStreakFacts, type StreakFact } from "@/lib/team-streak-facts-shared";
+import { buildTeamSampleMaps } from "@/lib/team-streak-history";
 import { labelGoalLineMarket } from "@/modules/match-context-engine";
 import styles from "./member-match.module.css";
 
@@ -219,8 +222,31 @@ export default async function MemberMatchDetailPage({
 
   const matchMeta = await prisma.match.findUnique({
     where: { id: matchId },
-    select: { seasonId: true, kickoffAt: true },
+    select: { seasonId: true, kickoffAt: true, homeTeamId: true, awayTeamId: true },
   });
+
+  let streakFacts: StreakFact[] =
+    (prediction.streakFacts as StreakFact[] | undefined) ?? [];
+  let streakFactsUpdatedAt = prediction.streakFactsUpdatedAt ?? null;
+  let streakFactsInsufficient = Boolean(prediction.streakFactsInsufficient);
+  if (!streakFacts.length && matchMeta?.homeTeamId && matchMeta.awayTeamId) {
+    const samples = await buildTeamSampleMaps(
+      ACTIVE_SEASON_YEAR,
+      matchMeta.kickoffAt,
+    );
+    const streak = buildTeamStreakFacts({
+      homeTeam: prediction.homeTeam,
+      awayTeam: prediction.awayTeam,
+      homeTeamId: matchMeta.homeTeamId,
+      awayTeamId: matchMeta.awayTeamId,
+      homeSamples: samples.byTeam.get(matchMeta.homeTeamId) ?? [],
+      awaySamples: samples.byTeam.get(matchMeta.awayTeamId) ?? [],
+      maxFacts: 3,
+    });
+    streakFacts = streak.facts;
+    streakFactsUpdatedAt = streak.updatedAt;
+    streakFactsInsufficient = streak.insufficient;
+  }
 
   const [matchContext, liveBoardMap, events, standings, h2h, squadSignals, compareSignals, matchDataPanel] =
     await Promise.all([
@@ -561,7 +587,15 @@ export default async function MemberMatchDetailPage({
                 )}
               </article>
             </section>
-            {formTip ? (
+            {streakFacts.length || streakFactsInsufficient ? (
+              <TeamStreakFacts
+                facts={streakFacts}
+                insufficient={streakFactsInsufficient && !streakFacts.length}
+                updatedAt={streakFactsUpdatedAt}
+                locale="tr"
+                t={tr}
+              />
+            ) : formTip ? (
               <aside className={styles.formStrip} aria-label={tr("Recent form")}>
                 <span className={styles.formIcon}>
                   <IconFlag />
@@ -764,7 +798,15 @@ export default async function MemberMatchDetailPage({
           </div>
 
           <div data-tab="stats" className={styles.tabStack}>
-            {formTip ? (
+            {streakFacts.length || streakFactsInsufficient ? (
+              <TeamStreakFacts
+                facts={streakFacts}
+                insufficient={streakFactsInsufficient && !streakFacts.length}
+                updatedAt={streakFactsUpdatedAt}
+                locale="tr"
+                t={tr}
+              />
+            ) : formTip ? (
               <aside className={styles.formStrip} aria-label={tr("Recent form")}>
                 <span className={styles.formIcon}>
                   <IconFlag />
