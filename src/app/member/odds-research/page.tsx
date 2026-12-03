@@ -72,6 +72,8 @@ export default async function MemberOddsResearchPage({
             bookmaker: filters.bookmakerQuery ?? "",
             market: filters.marketKey ?? "",
             scope: filters.timeScope ?? "future",
+            watch: oneParam(params, "watch") ?? "kacirma",
+            hold: oneParam(params, "hold") ?? "all",
           }}
           leagueOptions={oddsResearchLeagueOptions()}
           marketOptions={[...ODDS_RESEARCH_MARKET_OPTIONS]}

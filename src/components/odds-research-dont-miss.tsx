@@ -22,11 +22,11 @@ function formatOdds(value: number | null | undefined): string {
   return value.toFixed(2);
 }
 
-function formatAbsPct(value: number): string {
+export function formatAbsPct(value: number): string {
   return `${value.toFixed(1)}%`;
 }
 
-function formatHoldPct(value: number | null): string {
+export function formatHoldPct(value: number | null): string {
   if (value == null || !Number.isFinite(value)) return "—";
   return `${value.toFixed(1)}%`;
 }
@@ -54,13 +54,22 @@ function IconTrophy() {
         strokeWidth="1.7"
         strokeLinejoin="round"
       />
-      <path d="M8 6.2H5.5A2.5 2.5 0 0 0 8 8.7M16 6.2h2.5A2.5 2.5 0 0 1 16 8.7" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M10 13.2h4M11 13.2v3.3h2v-3.3M9 19h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path
+        d="M8 6.2H5.5A2.5 2.5 0 0 0 8 8.7M16 6.2h2.5A2.5 2.5 0 0 1 16 8.7"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M10 13.2h4M11 13.2v3.3h2v-3.3M9 19h6"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
-function IconTarget() {
+export function IconTarget() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.7" />
@@ -70,76 +79,91 @@ function IconTarget() {
   );
 }
 
-function IconCoins() {
+export function IconCoins() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <ellipse cx="10" cy="8" rx="5.5" ry="3.2" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M4.5 8v4.2c0 1.8 2.5 3.2 5.5 3.2s5.5-1.4 5.5-3.2V8" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M15.2 10.4c1.7.35 2.8 1.15 2.8 2.15 0 1.5-2.2 2.7-5 2.7-.7 0-1.35-.07-1.95-.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M18 12.55v2.65c0 1.5-2.2 2.7-5 2.7-.85 0-1.65-.1-2.3-.28" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path
+        d="M4.5 8v4.2c0 1.8 2.5 3.2 5.5 3.2s5.5-1.4 5.5-3.2V8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M15.2 10.4c1.7.35 2.8 1.15 2.8 2.15 0 1.5-2.2 2.7-5 2.7-.7 0-1.35-.07-1.95-.2"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M18 12.55v2.65c0 1.5-2.2 2.7-5 2.7-.85 0-1.65-.1-2.3-.28"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
-function IconTrend() {
+export function IconTrend() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 16.5 9.2 11l3.3 3.1L20 7.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M15.2 7.5H20V12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M4 16.5 9.2 11l3.3 3.1L20 7.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M15.2 7.5H20V12"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-function IconClock() {
+export function IconClock() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M12 8v4.4l2.8 1.7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path
+        d="M12 8v4.4l2.8 1.7"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
-function IconInfo() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M12 11v5M12 8h.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
-  );
+export function highlightMarketLabel(item: DontMissHighlight): string {
+  const { row } = item;
+  const lineSuffix =
+    row.line != null && Number.isFinite(row.line) ? ` (${row.line})` : "";
+  return `${row.marketName}${lineSuffix} – ${row.selectionName}`;
+}
+
+export function highlightBestOddsLabel(item: DontMissHighlight): string {
+  const { row } = item;
+  return row.bestBookmakerName
+    ? `${formatOdds(row.bestOdds)} • ${row.bestBookmakerName}`
+    : formatOdds(row.bestOdds);
 }
 
 export function OddsResearchDontMissStack({
   highlights,
-  thresholdPct,
   matchHrefBase,
 }: {
   highlights: DontMissHighlight[];
-  thresholdPct: number;
   matchHrefBase?: string;
 }) {
   if (!highlights.length) return null;
 
   return (
-    <section className={styles.dontMissSection} aria-label="WiniQ Kaçırma">
-      <div className={styles.dontMissBrandRow}>
-        <div className={styles.dontMissBrand}>
-          <span className={styles.dontMissBrandWin}>WiniQ</span>
-          <span className={styles.dontMissBrandDivider} aria-hidden="true" />
-          <span className={styles.dontMissBrandTitle}>Kaçırma</span>
-        </div>
-        <p className={styles.dontMissSub}>
-          Ciddi oran sapması (≥ {formatAbsPct(thresholdPct)} fark). Tutma olasılığı piyasa /
-          implied (bahisçi marjına göre normalize); tahmin modeli değildir. Kâr garantisi yok.
-        </p>
-        <aside className={styles.dontMissWarning} role="note">
-          <IconInfo />
-          <span>
-            <strong>Not:</strong> Bu, piyasa oranlarından sapma tespitidir; tahmin, öneri veya
-            kâr garantisi değildir.
-          </span>
-        </aside>
-      </div>
-
+    <section className={styles.dontMissSection} aria-label="Kaçırma fırsatları">
       <div className={styles.dontMissStack}>
         {highlights.map((item) => {
           const { row, deviationAbsPct, tutmaOlasiligiPct } = item;
@@ -148,12 +172,6 @@ export function OddsResearchDontMissStack({
             matchHrefBase != null
               ? `${matchHrefBase.replace(/\/$/, "")}/${row.matchId}`
               : null;
-          const lineSuffix =
-            row.line != null && Number.isFinite(row.line) ? ` (${row.line})` : "";
-          const marketSelection = `${row.marketName}${lineSuffix} – ${row.selectionName}`;
-          const bestOddsLabel = row.bestBookmakerName
-            ? `${formatOdds(row.bestOdds)} • ${row.bestBookmakerName}`
-            : formatOdds(row.bestOdds);
 
           return (
             <article
@@ -192,7 +210,9 @@ export function OddsResearchDontMissStack({
                   <IconTarget />
                 </span>
                 <span className={styles.dontMissStatLabel}>Market / Seçim</span>
-                <strong className={styles.dontMissColValue}>{marketSelection}</strong>
+                <strong className={styles.dontMissColValue}>
+                  {highlightMarketLabel(item)}
+                </strong>
               </div>
 
               <div className={styles.dontMissCol}>
@@ -200,7 +220,9 @@ export function OddsResearchDontMissStack({
                   <IconCoins />
                 </span>
                 <span className={styles.dontMissStatLabel}>En İyi Oran (Bahisçi)</span>
-                <strong className={styles.dontMissColValue}>{bestOddsLabel}</strong>
+                <strong className={styles.dontMissColValue}>
+                  {highlightBestOddsLabel(item)}
+                </strong>
               </div>
 
               <div className={`${styles.dontMissCol} ${styles.dontMissDiffBox}`}>
