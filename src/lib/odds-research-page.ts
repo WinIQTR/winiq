@@ -2,10 +2,13 @@ import { ACTIVE_COMPETITIONS } from "@/config/competitions";
 import {
   emptyBoardMessage,
   filterOddsResearchRows,
+  listOddsResearchArchives,
   loadOddsResearchBoard,
   readOddsResearchSnapshot,
+  type OddsResearchArchiveEntry,
   type OddsResearchBoard,
   type OddsResearchBoardFilters,
+  type OddsResearchTimeScope,
 } from "@/modules/odds-research";
 
 export const ODDS_RESEARCH_MARKET_OPTIONS = [
@@ -27,6 +30,11 @@ export function parseOddsResearchFilters(
 
   const leagueRaw = one("league");
   const leagueApiId = leagueRaw ? Number.parseInt(leagueRaw, 10) : null;
+  const scopeRaw = one("scope");
+  const timeScope: OddsResearchTimeScope | null =
+    scopeRaw === "past" || scopeRaw === "all" || scopeRaw === "future"
+      ? scopeRaw
+      : null;
 
   return {
     leagueApiId:
@@ -35,19 +43,29 @@ export function parseOddsResearchFilters(
     teamQuery: one("team"),
     bookmakerQuery: one("bookmaker"),
     marketKey: one("market"),
+    timeScope,
   };
 }
 
 export async function resolveOddsResearchBoard(options: {
   filters: OddsResearchBoardFilters;
   preferSnapshot?: boolean;
-}): Promise<{ board: OddsResearchBoard; emptyMessage: string | null; source: "live" | "snapshot" }> {
+}): Promise<{
+  board: OddsResearchBoard;
+  emptyMessage: string | null;
+  source: "live" | "snapshot";
+}> {
+  const filters: OddsResearchBoardFilters = {
+    ...options.filters,
+    timeScope: options.filters.timeScope ?? "future",
+  };
+
   if (options.preferSnapshot !== false) {
     const snapshot = await readOddsResearchSnapshot();
     if (snapshot && snapshot.rows.length) {
       const filtered = {
         ...snapshot,
-        rows: filterOddsResearchRows(snapshot.rows, options.filters),
+        rows: filterOddsResearchRows(snapshot.rows, filters),
       };
       return {
         board: filtered,
@@ -57,7 +75,7 @@ export async function resolveOddsResearchBoard(options: {
     }
   }
 
-  const board = await loadOddsResearchBoard({ filters: options.filters });
+  const board = await loadOddsResearchBoard({ filters });
   return {
     board,
     emptyMessage: emptyBoardMessage(board),
@@ -69,5 +87,17 @@ export function oddsResearchLeagueOptions() {
   return ACTIVE_COMPETITIONS.map((league) => ({
     apiId: league.apiId,
     name: league.name,
+  }));
+}
+
+export async function loadOddsResearchArchiveSummaries(): Promise<
+  Array<Pick<OddsResearchArchiveEntry, "id" | "archivedAt" | "note" | "rowCount">>
+> {
+  const entries = await listOddsResearchArchives();
+  return entries.slice(0, 8).map((entry) => ({
+    id: entry.id,
+    archivedAt: entry.archivedAt,
+    note: entry.note,
+    rowCount: entry.rowCount,
   }));
 }

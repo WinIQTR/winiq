@@ -126,6 +126,8 @@ export type OddsResearchRow = {
   quotes: OddsQuote[];
 };
 
+export type OddsResearchTimeScope = "future" | "past" | "all";
+
 export type OddsResearchBoardFilters = {
   leagueApiId?: number | null;
   dateKey?: string | null;
@@ -133,6 +135,8 @@ export type OddsResearchBoardFilters = {
   bookmakerQuery?: string | null;
   marketKey?: string | null;
   matchId?: number | null;
+  /** Default board = future (all upcoming kickoffs). Past requires explicit filter. */
+  timeScope?: OddsResearchTimeScope | null;
 };
 
 export type OddsResearchBoard = {

@@ -50,10 +50,31 @@ export {
 } from "./normalize";
 
 export {
+  buildArchiveEntry,
+  buildArchiveExportPayload,
+  appendOddsResearchArchive,
+  listOddsResearchArchives,
+  toArchiveRow,
+  ODDS_RESEARCH_ARCHIVE_PATH,
+  type OddsResearchArchiveEntry,
+  type OddsResearchArchiveRow,
+} from "./archive";
+
+export {
+  filterOddsResearchRowsByTimeScope,
+  groupOddsResearchRowsByMatch,
+  rowDeviationAbs,
+  sortOddsResearchRowsByDeviation,
+  type OddsResearchMatchGroup,
+} from "./board-view";
+
+export {
+  DEFAULT_ODDS_RESEARCH_DAYS_AHEAD,
   buildOddsResearchRows,
   emptyBoardMessage,
   filterOddsResearchRows,
   loadOddsResearchBoard,
+  resolveOddsResearchDaysAhead,
 } from "./research-board";
 
 export {

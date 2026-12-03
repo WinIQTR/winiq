@@ -1,6 +1,12 @@
 /**
  * Fixture-only Oran Araştırması tests — no API key, no prediction engine.
  */
+import { buildArchiveEntry, toArchiveRow } from "./archive";
+import {
+  filterOddsResearchRowsByTimeScope,
+  groupOddsResearchRowsByMatch,
+  sortOddsResearchRowsByDeviation,
+} from "./board-view";
 import {
   compareBookmakerToMarket,
   deviationPct,
@@ -26,7 +32,7 @@ import {
   detectTheoreticalOneXTwoArb,
   oneXTwoImpliedTotal,
 } from "./theoretical-arb";
-import type { OddsQuote } from "./types";
+import type { OddsQuote, OddsResearchBoard, OddsResearchRow } from "./types";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -247,5 +253,109 @@ const movement = summarizeOddsMovement({
 assert(movement.open?.decimalOdds === 1.9, "open odds");
 assert(movement.last?.decimalOdds === 2.0, "last odds");
 assert(movement.changePctOpenToLast !== null && movement.changePctOpenToLast > 0, "observed % change");
+
+// --- board UX: sort by |% fark|, group by match, time scope, archive columns ---
+function stubRow(
+  partial: Partial<OddsResearchRow> &
+    Pick<OddsResearchRow, "matchId" | "bestVsMedianPct" | "kickoffAt">,
+): OddsResearchRow {
+  return {
+    matchId: partial.matchId,
+    leagueName: partial.leagueName ?? "Test League",
+    leagueApiId: partial.leagueApiId ?? 1,
+    homeTeam: partial.homeTeam ?? `Home ${partial.matchId}`,
+    awayTeam: partial.awayTeam ?? `Away ${partial.matchId}`,
+    kickoffAt: partial.kickoffAt,
+    marketKey: partial.marketKey ?? "match_result",
+    marketName: partial.marketName ?? "Match Winner",
+    selectionKey: partial.selectionKey ?? "home",
+    selectionName: partial.selectionName ?? "HOME",
+    line: partial.line ?? null,
+    bestOdds: partial.bestOdds ?? 2,
+    bestBookmakerName: partial.bestBookmakerName ?? "Book",
+    marketMedian: partial.marketMedian ?? 1.9,
+    bestVsMedianPct: partial.bestVsMedianPct,
+    bookmakerCount: partial.bookmakerCount ?? 5,
+    oranSapmasi: partial.oranSapmasi ?? null,
+    teorikArbitraj: partial.teorikArbitraj ?? null,
+    movement: partial.movement ?? {
+      open: null,
+      last: null,
+      preKickoffLast: null,
+      changePctOpenToLast: null,
+    },
+    lastUpdateAt: partial.lastUpdateAt ?? null,
+    freshness: partial.freshness ?? null,
+    status: partial.status ?? "ok",
+    statusMessage: partial.statusMessage ?? null,
+    quotes: partial.quotes ?? [],
+  };
+}
+
+const nowBoard = new Date("2026-12-03T12:00:00.000Z");
+const uxRows = [
+  stubRow({
+    matchId: 1,
+    bestVsMedianPct: 2,
+    kickoffAt: new Date("2026-12-04T18:00:00.000Z"),
+    marketKey: "btts",
+    selectionKey: "no",
+  }),
+  stubRow({
+    matchId: 1,
+    bestVsMedianPct: 7.5,
+    kickoffAt: new Date("2026-12-04T18:00:00.000Z"),
+    marketKey: "match_result",
+    selectionKey: "away",
+  }),
+  stubRow({
+    matchId: 2,
+    bestVsMedianPct: -5,
+    kickoffAt: new Date("2026-12-05T18:00:00.000Z"),
+    marketKey: "match_result",
+    selectionKey: "home",
+  }),
+  stubRow({
+    matchId: 3,
+    bestVsMedianPct: 1,
+    kickoffAt: new Date("2026-12-01T18:00:00.000Z"),
+    marketKey: "match_result",
+    selectionKey: "draw",
+  }),
+];
+
+const sorted = sortOddsResearchRowsByDeviation(uxRows);
+assert(sorted[0].bestVsMedianPct === 7.5, "highest |% fark| first");
+assert(sorted[1].bestVsMedianPct === -5, "next by abs pct");
+assert(Math.abs(sorted[0].bestVsMedianPct ?? 0) >= Math.abs(sorted[1].bestVsMedianPct ?? 0), "desc abs");
+
+const futureOnly = filterOddsResearchRowsByTimeScope(uxRows, "future", nowBoard);
+assert(futureOnly.every((row) => row.kickoffAt.getTime() >= nowBoard.getTime()), "future scope");
+assert(futureOnly.length === 3, "past kickoff excluded by default future");
+
+const matchGroups = groupOddsResearchRowsByMatch(futureOnly);
+assert(matchGroups.length === 2, "one group per future match");
+assert(matchGroups[0].primary.bestVsMedianPct === 7.5, "group primary = max |deviation|");
+assert(matchGroups[0].others.length === 1, "other markets nested");
+assert(matchGroups[0].others[0].marketKey === "btts", "secondary market preserved");
+
+const boardStub: OddsResearchBoard = {
+  generatedAt: nowBoard,
+  config: DEFAULT_ODDS_RESEARCH_CONFIG,
+  coverageNotes: [],
+  rows: sorted,
+};
+const archiveEntry = buildArchiveEntry({
+  board: boardStub,
+  filters: { timeScope: "future" },
+  note: "ux-selftest",
+  archivedAt: nowBoard,
+});
+assert(archiveEntry.rowCount === sorted.length, "archive row count");
+assert(archiveEntry.note === "ux-selftest", "archive note");
+const archivedRow = toArchiveRow(sorted[0]);
+assert(archivedRow.matchId === sorted[0].matchId, "archive columns built");
+assert(archivedRow.bestVsMedianPct === sorted[0].bestVsMedianPct, "archive keeps % fark");
+assert(!("quotes" in archivedRow), "archive omits raw quotes");
 
 console.log("odds-research.selftest: ok");

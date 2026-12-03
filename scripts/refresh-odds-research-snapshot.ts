@@ -7,7 +7,8 @@ import {
 
 async function main() {
   const board = await loadOddsResearchBoard({
-    daysAhead: Number.parseInt(process.env.ODDS_RESEARCH_DAYS_AHEAD ?? "14", 10) || 14,
+    // resolveOddsResearchDaysAhead reads ODDS_RESEARCH_DAYS_AHEAD (default 60).
+    filters: { timeScope: "future" },
   });
 
   await writeOddsResearchSnapshot(board);

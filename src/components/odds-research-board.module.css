@@ -167,6 +167,116 @@
   line-height: 1.4;
 }
 
+.archiveBar {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--border, #d5dbe7) 100%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--surface, #fff) 96%, transparent);
+}
+
+.archiveForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.archiveForm label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted, #5b6575);
+  min-width: min(100%, 16rem);
+  flex: 1;
+}
+
+.archiveForm input[type="text"] {
+  min-height: 2.35rem;
+  border: 1px solid color-mix(in srgb, var(--border, #d5dbe7) 100%, transparent);
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--surface, #fff);
+  color: inherit;
+}
+
+.archiveForm button,
+.exportLink {
+  min-height: 2.35rem;
+  border-radius: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--border, #d5dbe7) 100%, transparent);
+  background: var(--surface-2, #f4f6fa);
+  color: inherit;
+  padding: 0.45rem 0.85rem;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.archiveFlash {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #115e59;
+}
+
+.archiveList {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+
+.archiveList ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.archiveList li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+  justify-content: space-between;
+  color: var(--muted, #5b6575);
+}
+
+.expandBtn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #0f4c81;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0;
+  margin-top: 0.15rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.singleMarket,
+.childLabel {
+  font-size: 0.72rem;
+  color: var(--muted, #5b6575);
+}
+
+.primaryRow td {
+  background: color-mix(in srgb, var(--surface, #fff) 100%, transparent);
+}
+
+.childRow td {
+  background: color-mix(in srgb, var(--surface-2, #f4f6fa) 70%, transparent);
+}
+
+.childRow td:first-child {
+  padding-left: 1.25rem;
+}
+
 @media (max-width: 720px) {
   .table {
     min-width: 820px;

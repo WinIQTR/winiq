@@ -1,4 +1,8 @@
 import {
+  filterOddsResearchRowsByTimeScope,
+  sortOddsResearchRowsByDeviation,
+} from "./board-view";
+import {
   INSUFFICIENT_BOOKS_MESSAGE,
   NO_COVERAGE_MESSAGE,
   STALE_MESSAGE,
@@ -25,7 +29,11 @@ import type {
   OddsResearchBoardFilters,
   OddsResearchConfig,
   OddsResearchRow,
+  OddsResearchTimeScope,
 } from "./types";
+
+/** Default: all upcoming kickoffs with stored odds (not “this week only”). */
+export const DEFAULT_ODDS_RESEARCH_DAYS_AHEAD = 60;
 
 function istanbulDateKey(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -276,68 +284,108 @@ export function buildOddsResearchRows(options: {
     rows.push(row);
   }
 
-  return rows.sort(
-    (a, b) =>
-      a.kickoffAt.getTime() - b.kickoffAt.getTime() ||
-      a.matchId - b.matchId ||
-      a.marketKey.localeCompare(b.marketKey) ||
-      a.selectionKey.localeCompare(b.selectionKey),
-  );
+  return sortOddsResearchRowsByDeviation(rows);
+}
+
+export function resolveOddsResearchDaysAhead(raw?: number | null): number {
+  if (raw != null && Number.isFinite(raw) && raw > 0) {
+    return Math.min(Math.floor(raw), 120);
+  }
+  const fromEnv = Number.parseInt(process.env.ODDS_RESEARCH_DAYS_AHEAD ?? "", 10);
+  if (Number.isInteger(fromEnv) && fromEnv > 0) {
+    return Math.min(fromEnv, 120);
+  }
+  return DEFAULT_ODDS_RESEARCH_DAYS_AHEAD;
 }
 
 export function filterOddsResearchRows(
   rows: readonly OddsResearchRow[],
   filters: OddsResearchBoardFilters,
+  now: Date = new Date(),
 ): OddsResearchRow[] {
   const team = filters.teamQuery?.trim().toLowerCase() ?? "";
   const book = filters.bookmakerQuery?.trim().toLowerCase() ?? "";
+  const timeScope: OddsResearchTimeScope =
+    filters.timeScope === "past" || filters.timeScope === "all"
+      ? filters.timeScope
+      : "future";
 
-  return rows.filter((row) => {
-    if (filters.matchId != null && row.matchId !== filters.matchId) return false;
-    if (
-      filters.leagueApiId != null &&
-      row.leagueApiId !== filters.leagueApiId
-    ) {
-      return false;
-    }
-    if (filters.marketKey && row.marketKey !== filters.marketKey) return false;
-    if (filters.dateKey && istanbulDateKey(row.kickoffAt) !== filters.dateKey) {
-      return false;
-    }
-    if (team) {
-      const hay = `${row.homeTeam} ${row.awayTeam}`.toLowerCase();
-      if (!hay.includes(team)) return false;
-    }
-    if (book) {
-      const names = [
-        row.bestBookmakerName ?? "",
-        ...row.quotes.map((quote) => quote.bookmakerName),
-      ]
-        .join(" ")
-        .toLowerCase();
-      if (!names.includes(book)) return false;
-    }
-    return true;
-  });
+  const scoped = filterOddsResearchRowsByTimeScope(rows, timeScope, now);
+
+  return sortOddsResearchRowsByDeviation(
+    scoped.filter((row) => {
+      if (filters.matchId != null && row.matchId !== filters.matchId) return false;
+      if (
+        filters.leagueApiId != null &&
+        row.leagueApiId !== filters.leagueApiId
+      ) {
+        return false;
+      }
+      if (filters.marketKey && row.marketKey !== filters.marketKey) return false;
+      if (filters.dateKey && istanbulDateKey(row.kickoffAt) !== filters.dateKey) {
+        return false;
+      }
+      if (team) {
+        const hay = `${row.homeTeam} ${row.awayTeam}`.toLowerCase();
+        if (!hay.includes(team)) return false;
+      }
+      if (book) {
+        const names = [
+          row.bestBookmakerName ?? "",
+          ...row.quotes.map((quote) => quote.bookmakerName),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!names.includes(book)) return false;
+      }
+      return true;
+    }),
+  );
 }
 
 export async function loadOddsResearchBoard(options?: {
   filters?: OddsResearchBoardFilters;
   config?: Partial<OddsResearchConfig>;
   now?: Date;
-  /** Days ahead for kickoff window when matchIds not set. */
+  /**
+   * Days ahead for kickoff upper bound when matchIds not set.
+   * Default covers all typical upcoming odds (future-all), not “this week only”.
+   * Pass a large value or rely on env; past matches stay out unless timeScope=past|all.
+   */
   daysAhead?: number;
 }): Promise<OddsResearchBoard> {
   const now = options?.now ?? new Date();
   const config = resolveOddsResearchConfig(options?.config);
-  const daysAhead = options?.daysAhead ?? 14;
+  const daysAhead = resolveOddsResearchDaysAhead(options?.daysAhead);
   const windowEnd = new Date(now.getTime() + daysAhead * 24 * 60 * 60 * 1000);
 
   const matchIdFilter = options?.filters?.matchId;
+  const timeScope: OddsResearchTimeScope =
+    options?.filters?.timeScope === "past" || options?.filters?.timeScope === "all"
+      ? options.filters.timeScope
+      : "future";
+
+  let fromKickoff: Date | undefined;
+  let toKickoff: Date | undefined;
+  if (matchIdFilter != null) {
+    fromKickoff = undefined;
+    toKickoff = undefined;
+  } else if (timeScope === "past") {
+    fromKickoff = undefined;
+    toKickoff = now;
+  } else if (timeScope === "all") {
+    fromKickoff = undefined;
+    toKickoff = windowEnd;
+  } else {
+    // future-all upcoming (default): not limited to “this week”.
+    fromKickoff = now;
+    toKickoff = windowEnd;
+  }
+
   const quotes = await loadStoredOddsQuotes({
     matchIds: matchIdFilter != null ? [matchIdFilter] : undefined,
-    fromKickoff: matchIdFilter != null ? undefined : now,
-    toKickoff: matchIdFilter != null ? undefined : windowEnd,
+    fromKickoff,
+    toKickoff,
     latestSnapshotOnly: true,
   });
 
@@ -357,6 +405,7 @@ export async function loadOddsResearchBoard(options?: {
       now,
     }),
     options?.filters ?? {},
+    now,
   );
 
   return {

@@ -24,7 +24,7 @@ export async function OddsResearchMatchSection({
         title="Oran Araştırması"
         compact
         filterAction={`${matchHrefBase}/${matchId}`}
-        matchHref={(id) => `${matchHrefBase}/${id}`}
+        matchHrefBase={matchHrefBase}
         filters={{}}
         leagueOptions={[]}
         marketOptions={[]}
