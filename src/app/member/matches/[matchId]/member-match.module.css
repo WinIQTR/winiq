@@ -985,25 +985,38 @@
 }
 
 .recConf b {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #ffffff;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  line-height: 1.25;
 }
 
-.recConf[data-tone="high"] b,
-.recConf[data-tone="high"] .recConfBar i {
-  color: #16a34a;
+/* Tone fill on the % pill + bar; ink stays white for contrast. */
+.recConf[data-tone="high"] b {
   background: #16a34a;
 }
 
-.recConf[data-tone="medium"] b,
-.recConf[data-tone="medium"] .recConfBar i {
-  color: #ca8a04;
+.recConf[data-tone="medium"] b {
   background: #ca8a04;
 }
 
-.recConf[data-tone="low"] b,
+.recConf[data-tone="low"] b {
+  background: #dc2626;
+}
+
+.recConf[data-tone="high"] .recConfBar i {
+  background: #16a34a;
+}
+
+.recConf[data-tone="medium"] .recConfBar i {
+  background: #ca8a04;
+}
+
 .recConf[data-tone="low"] .recConfBar i {
-  color: #dc2626;
   background: #dc2626;
 }
 
@@ -1138,6 +1151,10 @@
 :global(html[data-theme="dark"]) .recOdds b,
 :global(html[data-theme="dark"]) .probCell strong {
   color: #eef4ff;
+}
+
+:global(html[data-theme="dark"]) .recConf b {
+  color: #ffffff;
 }
 
 :global(html[data-theme="dark"]) .finishedMeta {
