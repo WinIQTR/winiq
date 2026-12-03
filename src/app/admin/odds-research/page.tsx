@@ -67,7 +67,7 @@ export default async function AdminOddsResearchPage({
           team: filters.teamQuery ?? "",
           bookmaker: filters.bookmakerQuery ?? "",
           market: filters.marketKey ?? "",
-          scope: filters.timeScope ?? "future",
+            scope: filters.timeScope ?? "all",
           watch: oneParam(params, "watch") ?? "kacirma",
           hold: oneParam(params, "hold") ?? "all",
         }}

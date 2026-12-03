@@ -143,7 +143,10 @@ export type OddsResearchBoardFilters = {
   bookmakerQuery?: string | null;
   marketKey?: string | null;
   matchId?: number | null;
-  /** Default board = future (all upcoming kickoffs). Past requires explicit filter. */
+  /**
+   * Default board = all within ~1 month window (upcoming ~30d + recent past).
+   * Explicit future / past filters still available.
+   */
   timeScope?: OddsResearchTimeScope | null;
 };
 

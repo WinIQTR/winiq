@@ -57,7 +57,7 @@ export async function resolveOddsResearchBoard(options: {
 }> {
   const filters: OddsResearchBoardFilters = {
     ...options.filters,
-    timeScope: options.filters.timeScope ?? "future",
+    timeScope: options.filters.timeScope ?? "all",
   };
 
   if (options.preferSnapshot !== false) {

@@ -212,7 +212,9 @@ export function OddsResearchBoardView({
   archiveFlash = null,
 }: OddsResearchBoardViewProps) {
   const scopeValue =
-    filters.scope === "past" || filters.scope === "all" ? filters.scope : "future";
+    filters.scope === "past" || filters.scope === "future"
+      ? filters.scope
+      : "all";
   const watchValue = filters.watch === "all" ? "all" : "kacirma";
   const holdValue = filters.hold && filters.hold !== "all" ? filters.hold : "all";
   const holdMaxPct = parseHoldFilter(holdValue);

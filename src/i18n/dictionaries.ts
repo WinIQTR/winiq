@@ -655,6 +655,7 @@ entries.push(
   { en: "Home page", tr: "Ana sayfa" },
   { en: "Opportunities", tr: "Fırsatlar" },
   { en: "Analyses", tr: "Analizler" },
+  { en: "Odds Research", tr: "Oran Araştırması" },
   { en: "Special List", tr: "Özel Liste" },
   {
     en: "Special List is available on the Professional plan",

@@ -3,10 +3,18 @@
  */
 import { buildArchiveEntry, toArchiveRow } from "./archive";
 import {
+  filterOddsResearchRowsByMonthWindow,
   filterOddsResearchRowsByTimeScope,
   groupOddsResearchRowsByMatch,
   sortOddsResearchRowsByDeviation,
+  sortOddsResearchRowsFutureFirst,
 } from "./board-view";
+import {
+  DEFAULT_ODDS_RESEARCH_DAYS_AHEAD,
+  DEFAULT_ODDS_RESEARCH_DAYS_BACK,
+  filterOddsResearchRows,
+  resolveOddsResearchTimeScope,
+} from "./board-filters";
 import {
   compareBookmakerToMarket,
   deviationPct,
@@ -338,13 +346,48 @@ assert(sorted[0].bestVsMedianPct === 7.5, "highest |% fark| first");
 assert(sorted[1].bestVsMedianPct === -5, "next by abs pct");
 assert(Math.abs(sorted[0].bestVsMedianPct ?? 0) >= Math.abs(sorted[1].bestVsMedianPct ?? 0), "desc abs");
 
+assert(DEFAULT_ODDS_RESEARCH_DAYS_AHEAD === 30, "default ahead ~1 month");
+assert(DEFAULT_ODDS_RESEARCH_DAYS_BACK === 30, "default back recent past month");
+assert(resolveOddsResearchTimeScope(null) === "all", "default scope = month window all");
+
 const futureOnly = filterOddsResearchRowsByTimeScope(uxRows, "future", nowBoard);
 assert(futureOnly.every((row) => row.kickoffAt.getTime() >= nowBoard.getTime()), "future scope");
-assert(futureOnly.length === 3, "past kickoff excluded by default future");
+assert(futureOnly.length === 3, "past kickoff excluded by future filter");
 
-const matchGroups = groupOddsResearchRowsByMatch(futureOnly);
-assert(matchGroups.length === 2, "one group per future match");
-assert(matchGroups[0].primary.bestVsMedianPct === 7.5, "group primary = max |deviation|");
+const futureFirst = sortOddsResearchRowsFutureFirst(uxRows, nowBoard);
+assert(futureFirst[futureFirst.length - 1].matchId === 3, "past kickoff at bottom");
+assert(
+  futureFirst.slice(0, -1).every((row) => row.kickoffAt.getTime() >= nowBoard.getTime()),
+  "future/current before past",
+);
+
+const monthWindow = filterOddsResearchRowsByMonthWindow(uxRows, {
+  now: nowBoard,
+  daysAhead: 30,
+  daysBack: 30,
+});
+assert(monthWindow.length === uxRows.length, "month window keeps near past + upcoming");
+
+const farPast = stubRow({
+  matchId: 99,
+  bestVsMedianPct: 20,
+  kickoffAt: new Date("2026-01-01T18:00:00.000Z"),
+});
+const clipped = filterOddsResearchRowsByMonthWindow([...uxRows, farPast], {
+  now: nowBoard,
+  daysAhead: 30,
+  daysBack: 30,
+});
+assert(clipped.every((row) => row.matchId !== 99), "far past outside month window");
+
+const defaultBoardRows = filterOddsResearchRows(uxRows, {}, nowBoard);
+assert(defaultBoardRows.length === 4, "default all keeps month-window rows");
+assert(defaultBoardRows[defaultBoardRows.length - 1].matchId === 3, "default sorts past to bottom");
+
+const matchGroups = groupOddsResearchRowsByMatch(uxRows, nowBoard);
+assert(matchGroups.length === 3, "one group per match incl. past");
+assert(matchGroups[matchGroups.length - 1].matchId === 3, "past match group at bottom");
+assert(matchGroups[0].primary.bestVsMedianPct === 7.5, "group primary = max |deviation| among future");
 assert(matchGroups[0].others.length === 1, "other markets nested");
 assert(matchGroups[0].others[0].marketKey === "btts", "secondary market preserved");
 
@@ -356,7 +399,7 @@ const boardStub: OddsResearchBoard = {
 };
 const archiveEntry = buildArchiveEntry({
   board: boardStub,
-  filters: { timeScope: "future" },
+  filters: { timeScope: "all" },
   note: "ux-selftest",
   archivedAt: nowBoard,
 });

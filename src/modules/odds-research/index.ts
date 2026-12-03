@@ -62,10 +62,12 @@ export {
 } from "./archive";
 
 export {
+  filterOddsResearchRowsByMonthWindow,
   filterOddsResearchRowsByTimeScope,
   groupOddsResearchRowsByMatch,
   rowDeviationAbs,
   sortOddsResearchRowsByDeviation,
+  sortOddsResearchRowsFutureFirst,
   type OddsResearchMatchGroup,
 } from "./board-view";
 
@@ -81,11 +83,17 @@ export {
 
 export {
   DEFAULT_ODDS_RESEARCH_DAYS_AHEAD,
+  DEFAULT_ODDS_RESEARCH_DAYS_BACK,
+  filterOddsResearchRows,
+  resolveOddsResearchDaysAhead,
+  resolveOddsResearchDaysBack,
+  resolveOddsResearchTimeScope,
+} from "./board-filters";
+
+export {
   buildOddsResearchRows,
   emptyBoardMessage,
-  filterOddsResearchRows,
   loadOddsResearchBoard,
-  resolveOddsResearchDaysAhead,
 } from "./research-board";
 
 export {
