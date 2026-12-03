@@ -317,7 +317,7 @@ export function MemberPortalHeader({
         </nav>
 
         <div className={shell.topActions}>
-          <ThemeToggle labeled />
+          <ThemeToggle />
           <LanguageSwitcher hideLabel />
           <Link
             className={shell.iconBtn}

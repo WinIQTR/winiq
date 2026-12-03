@@ -32,13 +32,15 @@ function IconMoon() {
   );
 }
 
-export function ThemeToggle({ labeled = false }: { labeled?: boolean } = {}) {
+export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const { t } = useLanguage();
+  const dayLabel = t("Day");
+  const nightLabel = t("Night");
 
   return (
     <div
-      className={labeled ? `${styles.toggle} ${styles.labeled}` : styles.toggle}
+      className={styles.toggle}
       role="group"
       aria-label={t("Appearance")}
       data-no-translate
@@ -48,22 +50,22 @@ export function ThemeToggle({ labeled = false }: { labeled?: boolean } = {}) {
         className={styles.option}
         data-active={theme === "light" ? "true" : undefined}
         aria-pressed={theme === "light"}
-        title={t("Day")}
+        aria-label={dayLabel}
+        title={dayLabel}
         onClick={() => setTheme("light")}
       >
         <IconSun />
-        {labeled ? <span>{t("Day")}</span> : null}
       </button>
       <button
         type="button"
         className={styles.option}
         data-active={theme === "dark" ? "true" : undefined}
         aria-pressed={theme === "dark"}
-        title={t("Night")}
+        aria-label={nightLabel}
+        title={nightLabel}
         onClick={() => setTheme("dark")}
       >
         <IconMoon />
-        {labeled ? <span>{t("Night")}</span> : null}
       </button>
     </div>
   );
