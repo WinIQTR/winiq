@@ -1,13 +1,36 @@
 "use client";
 
+import { useMemo } from "react";
+
+import { translateUiText, type AppLocale } from "@/i18n/dictionaries";
+import { APP_LOCALE_COOKIE } from "@/lib/app-locale";
+
+function readClientLocale(): AppLocale {
+  if (typeof window === "undefined") return "en";
+  try {
+    const saved = window.localStorage.getItem(APP_LOCALE_COOKIE);
+    if (saved === "tr" || saved === "en") return saved;
+  } catch {
+    // ignore
+  }
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${APP_LOCALE_COOKIE}=([^;]*)`),
+  );
+  const cookie = match?.[1];
+  return cookie === "tr" ? "tr" : "en";
+}
+
 export default function GlobalError({
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const locale = useMemo(() => readClientLocale(), []);
+  const t = (source: string) => translateUiText(source, locale);
+
   return (
-    <html lang="tr">
+    <html lang={locale}>
       <body>
         <main
           style={{
@@ -24,8 +47,8 @@ export default function GlobalError({
             padding: "24px",
           }}
         >
-          <h1>Uygulama başlatılamadı</h1>
-          <p>Beklenmedik bir hata oluştu. Lütfen sayfayı yenileyin.</p>
+          <h1>{t("Application failed to start")}</h1>
+          <p>{t("An unexpected error occurred. Please refresh the page.")}</p>
           <button
             type="button"
             onClick={reset}
@@ -39,7 +62,7 @@ export default function GlobalError({
               cursor: "pointer",
             }}
           >
-            Tekrar dene
+            {t("Try again")}
           </button>
         </main>
       </body>

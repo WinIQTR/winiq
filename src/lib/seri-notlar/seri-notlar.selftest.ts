@@ -269,6 +269,12 @@ function run() {
   assert.equal(report.shared.hakem.available, false);
   assert.ok(report.provider);
   assert.ok(report.updatedAt);
+  // Crash path: client panel receives report as RSC props — must be JSON-safe.
+  const serialized = JSON.stringify(report);
+  assert.ok(serialized);
+  assert.ok(!serialized.includes("NaN"));
+  assert.ok(!serialized.includes("Infinity"));
+  assert.deepEqual(JSON.parse(serialized), JSON.parse(serialized));
 
   // Half missing → empty state
   const noHt = calcIlkYari(

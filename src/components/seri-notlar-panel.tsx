@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { useLanguage } from "@/components/language-provider";
 import { formatNote } from "@/lib/seri-notlar/helpers";
 import type {
   SeriCategoryBlock,
@@ -14,8 +15,6 @@ import styles from "./seri-notlar-panel.module.css";
 
 type Props = {
   report: SeriNotlarReport;
-  locale?: "tr" | "en";
-  t?: (source: string) => string;
   fromCache?: boolean;
 };
 
@@ -91,11 +90,13 @@ function pickCategory(
 function CategoryView({
   block,
   t,
+  locale,
   expanded,
   onToggle,
 }: {
   block: SeriCategoryBlock;
   t: (s: string) => string;
+  locale: "tr" | "en";
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -155,19 +156,15 @@ function CategoryView({
       <p className={styles.metaLine}>
         {t("Scope")}: {block.meta.scope} · {t("Provider")}: {block.meta.provider}
         {block.meta.updatedAt
-          ? ` · ${t("Updated")} ${formatUpdatedAt(block.meta.updatedAt, "tr")}`
+          ? ` · ${t("Updated")} ${formatUpdatedAt(block.meta.updatedAt, locale)}`
           : ""}
       </p>
     </div>
   );
 }
 
-export function SeriNotlarPanel({
-  report,
-  locale = "tr",
-  t = (s) => s,
-  fromCache = false,
-}: Props) {
+export function SeriNotlarPanel({ report, fromCache = false }: Props) {
+  const { locale, t } = useLanguage();
   const [side, setSide] = useState<"home" | "away">("home");
   const [tab, setTab] = useState<string>("genel");
   const [expanded, setExpanded] = useState(false);
@@ -245,6 +242,7 @@ export function SeriNotlarPanel({
         <CategoryView
           block={active}
           t={t}
+          locale={locale}
           expanded={expanded}
           onToggle={() => setExpanded((v) => !v)}
         />
@@ -263,6 +261,7 @@ export function SeriNotlarPanel({
               <CategoryView
                 block={pen}
                 t={t}
+                locale={locale}
                 expanded
                 onToggle={() => undefined}
               />

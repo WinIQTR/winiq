@@ -16,6 +16,7 @@ import member from "@/components/member-smart-dashboard.module.css";
 import { translateUiText } from "@/i18n/dictionaries";
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
 import { buildBetMarketCatalog } from "@/lib/bet-market-catalog";
+import { readAppLocale } from "@/lib/app-locale-server";
 import { requireMember } from "@/lib/auth-session";
 import { buildMatchContextSummary } from "@/lib/match-context-summary";
 import { buildMatchCompareSignals } from "@/lib/match-compare-signals";
@@ -143,6 +144,7 @@ export default async function MemberMatchDetailPage({
   params: Promise<{ matchId: string }>;
 }) {
   const user = await requireMember();
+  const locale = await readAppLocale();
   const matchId = Number((await params).matchId);
   if (!Number.isInteger(matchId)) notFound();
 
@@ -150,7 +152,7 @@ export default async function MemberMatchDetailPage({
   if (!loaded) notFound();
   const { prediction, hasPublishedPrediction } = loaded;
 
-  const tr = (source: string) => translateUiText(source, "tr");
+  const tr = (source: string) => translateUiText(source, locale);
   // Never invent markets for DB-only fixtures — keep odds locked until published.
   const showOdds = hasPublishedPrediction;
 
@@ -165,7 +167,7 @@ export default async function MemberMatchDetailPage({
     expectedAwayGoals: prediction.expectedAwayGoals,
     confidenceScore: prediction.confidenceScore,
     knownMarkets: prediction.popularMarketsSummary,
-    locale: "tr",
+    locale,
   });
 
   const primary = prediction.topPicks[0] ?? null;
@@ -297,7 +299,7 @@ export default async function MemberMatchDetailPage({
           t: tr,
         }).catch(() => null)
       : Promise.resolve(null),
-    loadMatchDataPanel(matchId, { locale: "tr" }).catch(() => null),
+    loadMatchDataPanel(matchId, { locale }).catch(() => null),
     loadSeriNotlarWithCache(matchId).catch(() => ({ report: null, fromCache: false })),
   ]);
   const seriNotlarReport = seriNotlarLoad.report;
@@ -419,7 +421,7 @@ export default async function MemberMatchDetailPage({
                   <strong>{prediction.homeTeam}</strong>
                 </div>
                 <span className={styles.vsLine} aria-hidden />
-                <MemberMatchLiveScore board={liveBoard} locale="tr" />
+                <MemberMatchLiveScore board={liveBoard} locale={locale} />
                 {!liveBoard ||
                 (liveBoard.homeScore == null &&
                   liveBoard.status !== "LIVE" &&
@@ -599,7 +601,7 @@ export default async function MemberMatchDetailPage({
                 facts={streakFacts}
                 insufficient={streakFactsInsufficient && !streakFacts.length}
                 updatedAt={streakFactsUpdatedAt}
-                locale="tr"
+                locale={locale}
                 t={tr}
               />
             ) : formTip ? (
@@ -725,7 +727,7 @@ export default async function MemberMatchDetailPage({
                 showProbabilities={showOdds}
                 isFinished={isFinished}
                 tr={tr}
-                locale="tr"
+                locale={locale}
               />
             ) : (
               <p className={styles.emptyPad}>{tr("Data not available")}</p>
@@ -810,7 +812,7 @@ export default async function MemberMatchDetailPage({
                 facts={streakFacts}
                 insufficient={streakFactsInsufficient && !streakFacts.length}
                 updatedAt={streakFactsUpdatedAt}
-                locale="tr"
+                locale={locale}
                 t={tr}
               />
             ) : formTip ? (
@@ -868,8 +870,6 @@ export default async function MemberMatchDetailPage({
             {seriNotlarReport ? (
               <SeriNotlarPanel
                 report={seriNotlarReport}
-                locale="tr"
-                t={tr}
                 fromCache={seriNotlarFromCache}
               />
             ) : (
@@ -986,7 +986,7 @@ export default async function MemberMatchDetailPage({
               <summary className={styles.catalogToggle}>{tr("Show all markets")}</summary>
               <BetMarketCatalogPanel
                 groups={groups}
-                locale="tr"
+                locale={locale}
                 accessPlan={user.plan}
                 showBestOpportunities={false}
               />

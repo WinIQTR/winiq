@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { useLanguage } from "@/components/language-provider";
+
 import styles from "./error.module.css";
 
 export default function ErrorBoundary({
@@ -11,6 +13,8 @@ export default function ErrorBoundary({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -24,13 +28,14 @@ export default function ErrorBoundary({
         <p className={styles.brand} data-no-translate>
           WINIQ
         </p>
-        <h1>Bir şeyler ters gitti</h1>
+        <h1>{t("Something went wrong")}</h1>
         <p>
-          Sayfa yüklenirken beklenmedik bir hata oluştu. Sorun devam ederse
-          lütfen daha sonra tekrar deneyin.
+          {t(
+            "An unexpected error occurred while loading the page. If the problem continues, please try again later.",
+          )}
         </p>
         <button type="button" className={styles.retry} onClick={reset}>
-          Tekrar dene
+          {t("Try again")}
         </button>
       </section>
     </main>

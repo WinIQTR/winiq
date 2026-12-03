@@ -10,6 +10,7 @@ import "./admin-page-mockups.css";
 import "./predictions-harmony.css";
 import { LanguageProvider } from "@/components/language-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { readAppLocale } from "@/lib/app-locale-server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,14 +46,15 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await readAppLocale();
   return (
     <html
-      lang="tr"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >

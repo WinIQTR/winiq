@@ -1041,6 +1041,23 @@ entries.push(
     en: "Streak notes are descriptive only — not a prediction guarantee.",
     tr: "Seri notları yalnızca açıklayıcıdır — tahmin garantisi değildir.",
   },
+  { en: "Something went wrong", tr: "Bir şeyler ters gitti" },
+  {
+    en: "An unexpected error occurred while loading the page. If the problem continues, please try again later.",
+    tr: "Sayfa yüklenirken beklenmedik bir hata oluştu. Sorun devam ederse lütfen daha sonra tekrar deneyin.",
+  },
+  { en: "Try again", tr: "Tekrar dene" },
+  { en: "Application failed to start", tr: "Uygulama başlatılamadı" },
+  {
+    en: "An unexpected error occurred. Please refresh the page.",
+    tr: "Beklenmedik bir hata oluştu. Lütfen sayfayı yenileyin.",
+  },
+  { en: "Admin centre", tr: "Yönetim merkezi" },
+  { en: "Admin navigation", tr: "Yönetim menüsü" },
+  { en: "Admin menu", tr: "Yönetim menüsü" },
+  { en: "Open admin menu", tr: "Yönetim menüsünü aç" },
+  { en: "Close admin menu", tr: "Yönetim menüsünü kapat" },
+  { en: "Coupon success %", tr: "Kupon başarı %" },
   { en: "Series notes", tr: "Seri Notlar" },
   {
     en: "Past-performance descriptive stats only — not a prediction guarantee.",
