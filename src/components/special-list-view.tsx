@@ -1,6 +1,8 @@
-import Link from "next/link";
-
-import { SpecialListMatchAccordion } from "@/components/special-list-match-accordion";
+import {
+  SpecialListBrowse,
+  type SpecialListBrowseLabels,
+  type SpecialListChipItem,
+} from "@/components/special-list-browse";
 import {
   SPECIAL_ODDS_BANDS,
   SPECIAL_PROB_MIN_CHIPS,
@@ -90,6 +92,8 @@ export type SpecialListLabels = {
   /** `{n}` placeholder for accordion toggle (client-safe). */
   showMorePicksTemplate: string;
   hideMorePicks: string;
+  search: string;
+  searchPlaceholder: string;
 };
 
 function IconCheck() {
@@ -107,45 +111,6 @@ function IconTarget() {
       <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
       <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.7" />
       <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22" stroke="currentColor" strokeWidth="1.7" />
-    </svg>
-  );
-}
-
-function IconCalendar() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M8 3.5V7M16 3.5V7M3.5 10h17" stroke="currentColor" strokeWidth="1.7" />
-    </svg>
-  );
-}
-
-function IconBall() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" />
-      <path
-        d="M12 3.5l2.2 4.2 4.7.6-3.5 3.3.9 4.7L12 14.2 7.7 16.3l.9-4.7-3.5-3.3 4.7-.6L12 3.5z"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function IconChevron() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconBars() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M5 18V11M12 18V6M19 18v-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -180,6 +145,52 @@ function buildChipHref(
   return text ? `${action}?${text}` : action;
 }
 
+function foundCountTemplateFrom(labels: SpecialListLabels): string {
+  const sample = labels.foundCount(987654321);
+  if (sample.includes("987654321")) {
+    return sample.replaceAll("987654321", "{n}");
+  }
+  return "{n} selections found";
+}
+
+function toBrowseLabels(labels: SpecialListLabels): SpecialListBrowseLabels {
+  return {
+    matchDate: labels.matchDate,
+    betType: labels.betType,
+    todayMatches: labels.todayMatches,
+    weekMatches: labels.weekMatches,
+    showList: labels.showList,
+    foundCountTemplate: foundCountTemplateFrom(labels),
+    search: labels.search,
+    searchPlaceholder: labels.searchPlaceholder,
+    sectionToday: labels.sectionToday,
+    sectionWeek: labels.sectionWeek,
+    probabilityNote: labels.probabilityNote,
+    empty: labels.empty,
+    betTypeCol: labels.betTypeCol,
+    selectionCol: labels.selectionCol,
+    modelPrediction: labels.modelPrediction,
+    odds: labels.odds,
+    viewAnalysis: labels.viewAnalysis,
+    confVeryHigh: labels.confVeryHigh,
+    confHigh: labels.confHigh,
+    confMedium: labels.confMedium,
+    confLow: labels.confLow,
+    sortByDate: labels.sortByDate,
+    sortByProb: labels.sortByProb,
+    sortByOdds: labels.sortByOdds,
+    minProb: labels.minProb,
+    maxProb: labels.maxProb,
+    snapshotNote: labels.snapshotNote,
+    liveNote: labels.liveNote,
+    minModelPct: labels.minModelPct,
+    oddsRange: labels.oddsRange,
+    specialListFilters: labels.specialListFilters,
+    showMorePicksTemplate: labels.showMorePicksTemplate,
+    hideMorePicks: labels.hideMorePicks,
+  };
+}
+
 export function SpecialListView({
   surface,
   action,
@@ -196,7 +207,6 @@ export function SpecialListView({
   oddsBand = null,
   adminExtras,
 }: SpecialListViewProps) {
-  const sectionTitle = range === "week" ? labels.sectionWeek : labels.sectionToday;
   const queryBase: Record<string, string | null | undefined> = {
     range,
     market,
@@ -214,6 +224,34 @@ export function SpecialListView({
         ? String(adminExtras.maxProb)
         : null,
   };
+
+  const probChips: SpecialListChipItem[] = [
+    {
+      href: buildChipHref(action, queryBase, { pMin: null }),
+      label: labels.filterAll,
+      active: probMin == null,
+    },
+    ...SPECIAL_PROB_MIN_CHIPS.map((value) => ({
+      href: buildChipHref(action, queryBase, { pMin: String(value) }),
+      label: labels.probAtLeast(value),
+      active: probMin === value,
+    })),
+  ];
+
+  const oddsChips: SpecialListChipItem[] = [
+    {
+      href: buildChipHref(action, queryBase, { odds: null }),
+      label: labels.filterAll,
+      active: oddsBand == null,
+    },
+    ...SPECIAL_ODDS_BANDS.map((band) => ({
+      href: buildChipHref(action, queryBase, { odds: band.id }),
+      label: oddsBandLabel(band.id, labels),
+      active: oddsBand === band.id,
+    })),
+  ];
+
+  const browseLabels = toBrowseLabels(labels);
 
   return (
     <div className={styles.root} data-surface={surface}>
@@ -252,168 +290,23 @@ export function SpecialListView({
         </div>
       </section>
 
-      <form className={styles.filters} method="get" action={action}>
-        {probMin != null ? <input type="hidden" name="pMin" value={probMin} /> : null}
-        {oddsBand ? <input type="hidden" name="odds" value={oddsBand} /> : null}
-        <div className={styles.field}>
-          <label htmlFor="sl-range">{labels.matchDate}</label>
-          <div className={styles.selectWrap}>
-            <IconCalendar />
-            <select id="sl-range" name="range" defaultValue={range}>
-              <option value="day">{labels.todayMatches}</option>
-              <option value="week">{labels.weekMatches}</option>
-            </select>
-            <IconChevron />
-          </div>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="sl-market">{labels.betType}</label>
-          <div className={styles.selectWrap}>
-            <IconBall />
-            <select id="sl-market" name="market" defaultValue={market}>
-              {marketOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <IconChevron />
-          </div>
-        </div>
-        <button className={styles.submit} type="submit">
-          {labels.showList}
-        </button>
-        <span className={styles.found}>{labels.foundCount(rows.length)}</span>
-
-        {adminExtras ? (
-          <div className={styles.adminExtras}>
-            <label>
-              <input type="checkbox" name="sortDate" value="1" defaultChecked={adminExtras.sortDate} />
-              {labels.sortByDate}
-            </label>
-            <label>
-              <input type="checkbox" name="sortProb" value="1" defaultChecked={adminExtras.sortProb} />
-              {labels.sortByProb}
-            </label>
-            <label>
-              <input type="checkbox" name="sortOdds" value="1" defaultChecked={adminExtras.sortOdds} />
-              {labels.sortByOdds}
-            </label>
-            <label>
-              {labels.minProb}
-              <input
-                type="number"
-                name="minProb"
-                min={0}
-                max={100}
-                step={1}
-                defaultValue={adminExtras.minProb ?? ""}
-              />
-            </label>
-            <label>
-              {labels.maxProb}
-              <input
-                type="number"
-                name="maxProb"
-                min={0}
-                max={100}
-                step={1}
-                defaultValue={adminExtras.maxProb ?? ""}
-              />
-            </label>
-          </div>
-        ) : null}
-      </form>
-
-      <section className={styles.chipPanel} aria-label={labels.specialListFilters}>
-        <div className={styles.chipRow}>
-          <span className={styles.chipLabel}>{labels.minModelPct}</span>
-          <div className={styles.chips} role="group" aria-label={labels.minModelPct}>
-            <Link
-              className={styles.chip}
-              data-active={probMin == null ? "true" : undefined}
-              href={buildChipHref(action, queryBase, { pMin: null })}
-              scroll={false}
-            >
-              {labels.filterAll}
-            </Link>
-            {SPECIAL_PROB_MIN_CHIPS.map((value) => (
-              <Link
-                key={value}
-                className={styles.chip}
-                data-active={probMin === value ? "true" : undefined}
-                href={buildChipHref(action, queryBase, { pMin: String(value) })}
-                scroll={false}
-              >
-                {labels.probAtLeast(value)}
-              </Link>
-            ))}
-          </div>
-        </div>
-        <div className={styles.chipRow}>
-          <span className={styles.chipLabel}>{labels.oddsRange}</span>
-          <div className={styles.chips} role="group" aria-label={labels.oddsRange}>
-            <Link
-              className={styles.chip}
-              data-active={oddsBand == null ? "true" : undefined}
-              href={buildChipHref(action, queryBase, { odds: null })}
-              scroll={false}
-            >
-              {labels.filterAll}
-            </Link>
-            {SPECIAL_ODDS_BANDS.map((band) => (
-              <Link
-                key={band.id}
-                className={styles.chip}
-                data-active={oddsBand === band.id ? "true" : undefined}
-                href={buildChipHref(action, queryBase, { odds: band.id })}
-                scroll={false}
-              >
-                {oddsBandLabel(band.id, labels)}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {source ? (
-        <p className={styles.sourceNote}>
-          {source === "SNAPSHOT" ? labels.snapshotNote : labels.liveNote}
-        </p>
-      ) : null}
-
-      <section className={styles.section}>
-        <header className={styles.sectionHead}>
-          <div>
-            <h2>
-              <IconBars />
-              {sectionTitle}
-            </h2>
-            <p>{labels.probabilityNote}</p>
-          </div>
-        </header>
-
-        <SpecialListMatchAccordion
-          rows={rows}
-          tipsByKey={tipsByKey}
-          matchHrefTemplate={matchHrefTemplate}
-          labels={{
-            empty: labels.empty,
-            betTypeCol: labels.betTypeCol,
-            selectionCol: labels.selectionCol,
-            modelPrediction: labels.modelPrediction,
-            odds: labels.odds,
-            viewAnalysis: labels.viewAnalysis,
-            confVeryHigh: labels.confVeryHigh,
-            confHigh: labels.confHigh,
-            confMedium: labels.confMedium,
-            confLow: labels.confLow,
-            showMorePicksTemplate: labels.showMorePicksTemplate,
-            hideMorePicks: labels.hideMorePicks,
-          }}
-          locale={locale === "en" ? "en" : "tr"}
-        />
-      </section>
+      <SpecialListBrowse
+        action={action}
+        range={range}
+        market={market}
+        marketOptions={marketOptions}
+        rows={rows}
+        tipsByKey={tipsByKey}
+        source={source}
+        matchHrefTemplate={matchHrefTemplate}
+        labels={browseLabels}
+        locale={locale === "en" ? "en" : "tr"}
+        probMin={probMin}
+        oddsBand={oddsBand}
+        probChips={probChips}
+        oddsChips={oddsChips}
+        adminExtras={adminExtras}
+      />
     </div>
   );
 }
@@ -469,5 +362,7 @@ export function buildSpecialListLabels(_locale: "tr" | "en" = "en"): SpecialList
     specialListFilters: "Special List filters",
     showMorePicksTemplate: "+{n} more picks",
     hideMorePicks: "Hide other picks",
+    search: "Search",
+    searchPlaceholder: "Search match, team or league...",
   };
 }

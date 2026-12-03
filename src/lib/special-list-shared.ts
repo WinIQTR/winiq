@@ -24,3 +24,22 @@ export function confidenceLabel(
   if (selectionProbability >= 55) return "medium";
   return "low";
 }
+
+/** Client-side text filter for already-loaded Special List rows (no API calls). */
+export function filterSpecialListBySearch(
+  rows: SpecialListCandidate[],
+  query: string,
+): SpecialListCandidate[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return rows;
+  return rows.filter((row) => {
+    const prediction = row.prediction;
+    return (
+      prediction.homeTeam.toLowerCase().includes(q) ||
+      prediction.awayTeam.toLowerCase().includes(q) ||
+      prediction.leagueName.toLowerCase().includes(q) ||
+      row.marketLabel.toLowerCase().includes(q) ||
+      row.selection.toLowerCase().includes(q)
+    );
+  });
+}

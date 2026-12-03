@@ -185,7 +185,7 @@
 /* â”€â”€ Filters â”€â”€ */
 .filters {
   display: grid;
-  grid-template-columns: 1.1fr 1.1fr auto auto;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 0.95fr) auto auto;
   gap: 12px;
   align-items: end;
   padding: 16px;
@@ -241,6 +241,40 @@
   transform: translateY(-50%);
   color: #7ea0bb;
   pointer-events: none;
+}
+
+.searchWrap {
+  position: relative;
+}
+
+.searchWrap input {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px 11px 40px;
+  border: 1px solid #2a4660;
+  border-radius: 12px;
+  background: #0a1a2b;
+  color: var(--sl-text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.searchWrap input::placeholder {
+  color: #7ea0bb;
+  font-weight: 500;
+}
+
+.searchWrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7ea0bb;
+  pointer-events: none;
+}
+
+.searchWrap input::-webkit-search-cancel-button {
+  appearance: none;
 }
 
 .submit {
@@ -700,6 +734,15 @@
 
 /* â”€â”€ Mobile â”€â”€ */
 @media (max-width: 1100px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .submit,
+  .found {
+    width: 100%;
+  }
+
   .moreToggle {
     margin-left: 18px;
   }
@@ -792,7 +835,8 @@
   }
 
   .submit,
-  .found {
+  .found,
+  .searchWrap {
     width: 100%;
   }
 
@@ -953,6 +997,8 @@
 
 :global(html[data-theme="light"]) .selectWrap select,
 :global(html:not([data-theme])) .selectWrap select,
+:global(html[data-theme="light"]) .searchWrap input,
+:global(html:not([data-theme])) .searchWrap input,
 :global(html[data-theme="light"]) .adminExtras input[type="number"],
 :global(html:not([data-theme])) .adminExtras input[type="number"] {
   border-color: #e5e7eb;
@@ -960,8 +1006,15 @@
   color: #0b1f3a;
 }
 
+:global(html[data-theme="light"]) .searchWrap input::placeholder,
+:global(html:not([data-theme])) .searchWrap input::placeholder {
+  color: #94a3b8;
+}
+
 :global(html[data-theme="light"]) .selectWrap svg,
-:global(html:not([data-theme])) .selectWrap svg {
+:global(html:not([data-theme])) .selectWrap svg,
+:global(html[data-theme="light"]) .searchWrap svg,
+:global(html:not([data-theme])) .searchWrap svg {
   color: #475569;
 }
 
