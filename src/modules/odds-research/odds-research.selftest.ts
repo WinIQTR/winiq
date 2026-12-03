@@ -273,6 +273,7 @@ function stubRow(
     line: partial.line ?? null,
     bestOdds: partial.bestOdds ?? 2,
     bestBookmakerName: partial.bestBookmakerName ?? "Book",
+    bestBookmakerApiId: partial.bestBookmakerApiId ?? null,
     marketMedian: partial.marketMedian ?? 1.9,
     bestVsMedianPct: partial.bestVsMedianPct,
     bookmakerCount: partial.bookmakerCount ?? 5,

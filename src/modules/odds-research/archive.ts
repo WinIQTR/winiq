@@ -26,6 +26,7 @@ export type OddsResearchArchiveRow = {
   line: number | null;
   bestOdds: number | null;
   bestBookmakerName: string | null;
+  bestBookmakerApiId?: number | null;
   marketMedian: number | null;
   bestVsMedianPct: number | null;
   bookmakerCount: number;
@@ -66,6 +67,7 @@ export function toArchiveRow(row: OddsResearchRow): OddsResearchArchiveRow {
     line: row.line,
     bestOdds: row.bestOdds,
     bestBookmakerName: row.bestBookmakerName,
+    bestBookmakerApiId: row.bestBookmakerApiId,
     marketMedian: row.marketMedian,
     bestVsMedianPct: row.bestVsMedianPct,
     bookmakerCount: row.bookmakerCount,

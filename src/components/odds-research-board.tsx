@@ -18,6 +18,126 @@ function formatTime(date: Date | null | undefined): string {
   }).format(date);
 }
 
+function IconCalendar() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 3v4M16 3v4M3 10h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconPeople() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M3.5 19c.8-3 2.8-4.5 5.5-4.5S13.7 16 14.5 19"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <circle cx="17" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M15.2 14.5c1.7.3 3.1 1.4 3.8 3.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IconPercent() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="7.5" cy="7.5" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="16.5" cy="16.5" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconLayers() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="m12 4 8 4.5-8 4.5-8-4.5L12 4Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="m4 12.5 8 4.5 8-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="m4 16.5 8 4.5 8-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconClock() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 8v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconSearch() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconReset() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M20 12a8 8 0 1 1-2.3-5.6"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path d="M20 5v5h-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconNote() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M7 3.8h7.2L19 8.6V20.2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.8a1 1 0 0 1 1-1Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M14 3.8V8.6h4.8M8.5 12.5h7M8.5 16h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconDownload() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 4v10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="m8 10 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 19h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconInfo() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 11v5M12 8h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export type OddsResearchBoardViewProps = {
   board: OddsResearchBoard;
   title?: string;
@@ -64,6 +184,9 @@ export function OddsResearchBoardView({
 }: OddsResearchBoardViewProps) {
   const matchCount = new Set(board.rows.map((row) => row.matchId)).size;
   const scopeValue = filters.scope === "past" || filters.scope === "all" ? filters.scope : "future";
+  const scopeLabel =
+    scopeValue === "past" ? "Geçmiş" : scopeValue === "all" ? "Tümü" : "Gelecek (tümü)";
+  const threshold = board.config.deviationLabelThresholdPct.toFixed(1);
 
   return (
     <div className={styles.wrap}>
@@ -71,148 +194,219 @@ export function OddsResearchBoardView({
         <header className={styles.intro}>
           <h1>{title}</h1>
           <p>
-            Aynı maç / pazar / seçim / line üzerinde bahisçi oranlarını karşılaştırır.
-            Sinyaller: <strong>oran sapması</strong> (leave-one-out medyan) ve{" "}
-            <strong>teorik arbitraj adayı</strong>. Tahmin modelinden bağımsızdır; garanti
-            kazanç veya hatalı oran ifadesi kullanılmaz.
+            Aynı maç, pazar ve seçim için bahisçi oranlarını karşılaştırır; anlamlı oran sapması
+            ve teorik arbitraj adaylarını işaretler. Tahmin modelinden bağımsızdır; kâr garantisi
+            vermez.
           </p>
         </header>
       ) : null}
 
-      <div className={styles.meta}>
-        <span>
-          Üretilme: {formatTime(board.generatedAt)} (Europe/Istanbul)
-        </span>
-        <span>Min. bahisçi: {board.config.minBookmakers}</span>
-        <span>
-          Sapma eşiği: %{board.config.deviationLabelThresholdPct.toFixed(1)}
-        </span>
-        <span>
-          Maç: {matchCount} · Satır: {board.rows.length}
-        </span>
-        <span>
-          Zaman:{" "}
-          {scopeValue === "past"
-            ? "Geçmiş"
-            : scopeValue === "all"
-              ? "Tümü"
-              : "Gelecek (tümü)"}
-        </span>
-      </div>
-
       {!compact ? (
-        <form className={styles.filters} method="get" action={filterAction}>
-          <label>
-            Lig
-            <select name="league" defaultValue={filters.leagueApiId ?? ""}>
-              <option value="">Tümü</option>
-              {leagueOptions.map((league) => (
-                <option key={league.apiId} value={String(league.apiId)}>
-                  {league.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Zaman
-            <select name="scope" defaultValue={scopeValue}>
-              <option value="future">Gelecek (tümü)</option>
-              <option value="past">Geçmiş</option>
-              <option value="all">Tümü</option>
-            </select>
-          </label>
-          <label>
-            Tarih
-            <input type="date" name="date" defaultValue={filters.date ?? ""} />
-          </label>
-          <label>
-            Takım
-            <input
-              type="search"
-              name="team"
-              placeholder="Takım ara"
-              defaultValue={filters.team ?? ""}
-            />
-          </label>
-          <label>
-            Bahisçi
-            <input
-              type="search"
-              name="bookmaker"
-              placeholder="Bahisçi ara"
-              defaultValue={filters.bookmaker ?? ""}
-            />
-          </label>
-          <label>
-            Pazar
-            <select name="market" defaultValue={filters.market ?? ""}>
-              <option value="">Tümü</option>
-              {marketOptions.map((market) => (
-                <option key={market.key} value={market.key}>
-                  {market.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className={styles.actions}>
-            <button type="submit">Filtrele</button>
-            <Link href={filterAction}>Temizle</Link>
-          </div>
-        </form>
-      ) : null}
-
-      {!compact && (archiveAction || exportAction) ? (
-        <div className={styles.archiveBar}>
-          {archiveAction ? (
-            <form method="post" action={archiveAction} className={styles.archiveForm}>
-              <input type="hidden" name="league" value={filters.leagueApiId ?? ""} />
-              <input type="hidden" name="date" value={filters.date ?? ""} />
-              <input type="hidden" name="team" value={filters.team ?? ""} />
-              <input type="hidden" name="bookmaker" value={filters.bookmaker ?? ""} />
-              <input type="hidden" name="market" value={filters.market ?? ""} />
-              <input type="hidden" name="scope" value={scopeValue} />
-              <label>
-                Arşiv notu
-                <input
-                  type="text"
-                  name="note"
-                  placeholder="İsteğe bağlı not"
-                  maxLength={160}
-                />
-              </label>
-              <button type="submit">Sonuçları arşivle</button>
-            </form>
-          ) : null}
-          {exportAction ? (
-            <a className={styles.exportLink} href={exportAction}>
-              JSON indir
-            </a>
-          ) : null}
-          {archiveFlash ? <p className={styles.archiveFlash}>{archiveFlash}</p> : null}
-          {archiveSummaries.length ? (
-            <div className={styles.archiveList}>
-              <strong>Son arşivler</strong>
-              <ul>
-                {archiveSummaries.map((entry) => (
-                  <li key={entry.id}>
-                    <span>
-                      {formatTime(new Date(entry.archivedAt))} · {entry.rowCount} satır
-                      {entry.note ? ` · ${entry.note}` : ""}
-                    </span>
-                    {exportAction ? (
-                      <a href={`${exportAction}${exportAction.includes("?") ? "&" : "?"}id=${encodeURIComponent(entry.id)}`}>
-                        İndir
-                      </a>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
+        <div className={styles.summaryRow} aria-label="Özet">
+          <div className={styles.summaryCard}>
+            <span className={styles.summaryIcon}>
+              <IconCalendar />
+            </span>
+            <div className={styles.summaryCopy}>
+              <span>Son güncelleme</span>
+              <strong>
+                {formatTime(board.generatedAt)} ({TZ})
+              </strong>
             </div>
-          ) : null}
+          </div>
+          <div className={styles.summaryCard}>
+            <span className={styles.summaryIcon}>
+              <IconPeople />
+            </span>
+            <div className={styles.summaryCopy}>
+              <span>Minimum bahisçi</span>
+              <strong>{board.config.minBookmakers}</strong>
+            </div>
+          </div>
+          <div className={styles.summaryCard}>
+            <span className={styles.summaryIcon}>
+              <IconPercent />
+            </span>
+            <div className={styles.summaryCopy}>
+              <span>Sapma eşiği</span>
+              <strong>%{threshold}</strong>
+            </div>
+          </div>
+          <div className={styles.summaryCard}>
+            <span className={styles.summaryIcon}>
+              <IconLayers />
+            </span>
+            <div className={styles.summaryCopy}>
+              <span>Maç / Pazar</span>
+              <strong>
+                {matchCount} / {board.rows.length}
+              </strong>
+            </div>
+          </div>
+          <div className={styles.summaryCard}>
+            <span className={styles.summaryIcon}>
+              <IconClock />
+            </span>
+            <div className={styles.summaryCopy}>
+              <span>Zaman filtresi</span>
+              <strong>{scopeLabel}</strong>
+            </div>
+          </div>
         </div>
       ) : null}
 
+      {!compact ? (
+        <div className={styles.legend} role="note">
+          <span className={styles.legendTitle}>
+            <IconInfo /> Kısa açıklama
+          </span>
+          <span className={styles.legendItem}>
+            <span className={`${styles.legendDot} ${styles.legendDotSapma}`} />
+            <strong>Oran sapması</strong>
+            <span>— piyasa medyanından anlamlı fark (ör. ≥ %{threshold}).</span>
+          </span>
+          <span className={styles.legendItem}>
+            <span className={`${styles.legendDot} ${styles.legendDotArb}`} />
+            <strong>Teorik arbitraj adayı</strong>
+            <span>— farklı bahisçilerde teorik risksiz fırsat.</span>
+          </span>
+          <span className={styles.legendNote}>
+            Not: Her iki durum da kâr garantisi vermez.
+          </span>
+        </div>
+      ) : null}
+
+      {!compact ? (
+        <section className={styles.filtersPanel} aria-label="Filtreler">
+          <h2 className={styles.filtersHeading}>Filtreler</h2>
+          <form className={styles.filters} method="get" action={filterAction}>
+            <label>
+              Lig
+              <select name="league" defaultValue={filters.leagueApiId ?? ""}>
+                <option value="">Tümü</option>
+                {leagueOptions.map((league) => (
+                  <option key={league.apiId} value={String(league.apiId)}>
+                    {league.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Zaman
+              <select name="scope" defaultValue={scopeValue}>
+                <option value="future">Gelecek (tümü)</option>
+                <option value="past">Geçmiş</option>
+                <option value="all">Tümü</option>
+              </select>
+            </label>
+            <label>
+              Tarih
+              <input type="date" name="date" defaultValue={filters.date ?? ""} />
+            </label>
+            <label>
+              Takım
+              <input
+                type="search"
+                name="team"
+                placeholder="Takım ara"
+                defaultValue={filters.team ?? ""}
+              />
+            </label>
+            <label>
+              Bahisçi
+              <input
+                type="search"
+                name="bookmaker"
+                placeholder="Bahisçi ara"
+                defaultValue={filters.bookmaker ?? ""}
+              />
+            </label>
+            <label>
+              Pazar
+              <select name="market" defaultValue={filters.market ?? ""}>
+                <option value="">Tümü</option>
+                {marketOptions.map((market) => (
+                  <option key={market.key} value={market.key}>
+                    {market.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className={styles.actions} style={{ gridColumn: "1 / -1" }}>
+              <button type="submit" className={styles.primaryBtn}>
+                <IconSearch /> Sonuçları göster
+              </button>
+              <Link href={filterAction} className={styles.secondaryBtn}>
+                <IconReset /> Sıfırla
+              </Link>
+            </div>
+          </form>
+
+          {archiveAction || exportAction ? (
+            <div className={styles.secondaryBar}>
+              <p className={styles.secondaryLabel}>Diğer işlemler</p>
+              <div className={styles.actions}>
+                {archiveAction ? (
+                  <form method="post" action={archiveAction} className={styles.archiveForm}>
+                    <input type="hidden" name="league" value={filters.leagueApiId ?? ""} />
+                    <input type="hidden" name="date" value={filters.date ?? ""} />
+                    <input type="hidden" name="team" value={filters.team ?? ""} />
+                    <input type="hidden" name="bookmaker" value={filters.bookmaker ?? ""} />
+                    <input type="hidden" name="market" value={filters.market ?? ""} />
+                    <input type="hidden" name="scope" value={scopeValue} />
+                    <label>
+                      Arşiv notu
+                      <input
+                        type="text"
+                        name="note"
+                        placeholder="İsteğe bağlı not"
+                        maxLength={160}
+                      />
+                    </label>
+                    <button type="submit">
+                      <IconNote /> Arşivle
+                    </button>
+                  </form>
+                ) : null}
+                {exportAction ? (
+                  <a className={styles.exportLink} href={exportAction}>
+                    <IconDownload /> JSON indir
+                  </a>
+                ) : null}
+              </div>
+              {archiveFlash ? <p className={styles.archiveFlash}>{archiveFlash}</p> : null}
+              {archiveSummaries.length ? (
+                <div className={styles.archiveList}>
+                  <strong>Son arşivler</strong>
+                  <ul>
+                    {archiveSummaries.map((entry) => (
+                      <li key={entry.id}>
+                        <span>
+                          {formatTime(new Date(entry.archivedAt))} · {entry.rowCount} satır
+                          {entry.note ? ` · ${entry.note}` : ""}
+                        </span>
+                        {exportAction ? (
+                          <a
+                            href={`${exportAction}${exportAction.includes("?") ? "&" : "?"}id=${encodeURIComponent(entry.id)}`}
+                          >
+                            İndir
+                          </a>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       {emptyMessage ? <div className={styles.empty}>{emptyMessage}</div> : null}
+
+      {!compact && board.rows.length ? (
+        <h2 className={styles.resultsHeading}>Sonuçlar</h2>
+      ) : null}
 
       <OddsResearchBoardTable rows={board.rows} matchHrefBase={matchHrefBase} />
 

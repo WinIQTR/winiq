@@ -112,6 +112,8 @@ export type OddsResearchRow = {
   line: number | null;
   bestOdds: number | null;
   bestBookmakerName: string | null;
+  /** API-Football bookmaker id when known — used for optional logo. */
+  bestBookmakerApiId: number | null;
   marketMedian: number | null;
   /** Best vs median % when both present. */
   bestVsMedianPct: number | null;

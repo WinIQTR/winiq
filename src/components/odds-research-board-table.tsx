@@ -43,25 +43,17 @@ function formatTime(date: Date | null | undefined): string {
   }).format(date);
 }
 
-function statusBadge(row: OddsResearchRow) {
-  if (row.status === "stale") {
-    return <span className={`${styles.badge} ${styles.badgeStale}`}>Güncel değil</span>;
+function bookmakerLogoUrl(apiId: number | null | undefined): string | null {
+  if (apiId == null || !Number.isFinite(apiId) || apiId <= 0) return null;
+  return `https://media.api-sports.io/football/bookmakers/${apiId}.png`;
+}
+
+function DiffCell({ value }: { value: number | null | undefined }) {
+  if (value == null || !Number.isFinite(value)) {
+    return <span className={styles.nums}>—</span>;
   }
-  if (row.status === "insufficient") {
-    return (
-      <span className={`${styles.badge} ${styles.badgeInsufficient}`}>
-        Yetersiz kaynak
-      </span>
-    );
-  }
-  if (row.status === "missing" || row.status === "no_coverage") {
-    return (
-      <span className={`${styles.badge} ${styles.badgeInsufficient}`}>
-        Kapsam yok
-      </span>
-    );
-  }
-  return null;
+  const cls = value >= 0 ? styles.diffPos : styles.diffNeg;
+  return <span className={cls}>{formatPct(value)}</span>;
 }
 
 function SignalCell({ row }: { row: OddsResearchRow }) {
@@ -70,22 +62,39 @@ function SignalCell({ row }: { row: OddsResearchRow }) {
   const arb =
     row.teorikArbitraj?.present && row.status === "ok" ? row.teorikArbitraj : null;
 
-  return (
-    <div className={styles.match}>
-      {statusBadge(row)}
-      {row.statusMessage ? <span>{row.statusMessage}</span> : null}
-      {sapma ? (
-        <span className={`${styles.badge} ${styles.badgeSapma}`}>
-          oran sapması {formatPct(sapma.deviationPct)} · {sapma.subjectBookmakerName}
+  if (row.status === "insufficient") {
+    return (
+      <div className={styles.signalStack}>
+        <span className={`${styles.badge} ${styles.badgeInsufficient}`}>
+          Yetersiz kaynak
         </span>
+        {row.statusMessage ? <span className={styles.matchMeta}>{row.statusMessage}</span> : null}
+      </div>
+    );
+  }
+
+  if (row.status === "missing" || row.status === "no_coverage") {
+    return (
+      <div className={styles.signalStack}>
+        <span className={`${styles.badge} ${styles.badgeInsufficient}`}>Kapsam yok</span>
+      </div>
+    );
+  }
+
+  if (!sapma && !arb) {
+    return <span className={styles.matchMeta}>—</span>;
+  }
+
+  return (
+    <div className={styles.signalStack}>
+      {sapma ? (
+        <span className={`${styles.badge} ${styles.badgeSapma}`}>Oran sapması</span>
       ) : null}
       {arb ? (
-        <span className={`${styles.badge} ${styles.badgeArb}`}>
-          teorik arbitraj adayı (Σ={arb.impliedTotal.toFixed(4)})
-        </span>
+        <span className={`${styles.badge} ${styles.badgeArb}`}>Teorik arbitraj adayı</span>
       ) : null}
       {arb?.legs?.length ? (
-        <span>
+        <span className={styles.matchMeta}>
           {arb.legs
             .map(
               (leg) =>
@@ -98,28 +107,73 @@ function SignalCell({ row }: { row: OddsResearchRow }) {
   );
 }
 
+function FreshnessCell({ row }: { row: OddsResearchRow }) {
+  const stale = row.status === "stale" || (row.freshness && !row.freshness.isFresh);
+  const label = stale
+    ? "Güncel değil"
+    : row.freshness?.label === "Güncel"
+      ? "Güncel"
+      : row.freshness?.label ?? null;
+
+  return (
+    <div className={styles.freshness}>
+      {label ? (
+        <span
+          className={`${styles.badge} ${stale ? styles.badgeStale : styles.badgeFresh}`}
+        >
+          {label}
+        </span>
+      ) : null}
+      <span className={styles.freshnessTime}>{formatTime(row.lastUpdateAt)}</span>
+    </div>
+  );
+}
+
+function BookmakerCell({ row }: { row: OddsResearchRow }) {
+  const logo = bookmakerLogoUrl(row.bestBookmakerApiId);
+  return (
+    <div className={styles.bestOdds}>
+      <strong>{formatOdds(row.bestOdds)}</strong>
+      <span className={styles.bookRow}>
+        {logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className={styles.bookLogo}
+            src={logo}
+            alt=""
+            width={18}
+            height={18}
+            loading="lazy"
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
+            }}
+          />
+        ) : null}
+        <span>{row.bestBookmakerName ?? "—"}</span>
+      </span>
+    </div>
+  );
+}
+
 function MarketCells({ row }: { row: OddsResearchRow }) {
   return (
     <>
       <td>
         <div className={styles.match}>
           <strong>{row.marketName}</strong>
-          <span>
+          <span className={styles.selectionName}>
             {row.selectionName}
             {row.line != null ? ` (${row.line})` : ""}
           </span>
         </div>
       </td>
-      <td className={styles.nums}>
-        {formatOdds(row.bestOdds)}
-        <div>
-          <span className={styles.match}>
-            <span>{row.bestBookmakerName ?? "—"}</span>
-          </span>
-        </div>
+      <td>
+        <BookmakerCell row={row} />
       </td>
       <td className={styles.nums}>{formatOdds(row.marketMedian)}</td>
-      <td className={styles.nums}>{formatPct(row.bestVsMedianPct)}</td>
+      <td>
+        <DiffCell value={row.bestVsMedianPct} />
+      </td>
       <td className={styles.nums}>{row.bookmakerCount}</td>
       <td>
         <SignalCell row={row} />
@@ -130,10 +184,7 @@ function MarketCells({ row }: { row: OddsResearchRow }) {
           : "—"}
       </td>
       <td>
-        <div className={styles.match}>
-          <span className={styles.nums}>{formatTime(row.lastUpdateAt)}</span>
-          {row.freshness ? <span>{row.freshness.label}</span> : null}
-        </div>
+        <FreshnessCell row={row} />
       </td>
     </>
   );
@@ -151,6 +202,7 @@ function reviveRow(row: OddsResearchRow): OddsResearchRow {
     ...row,
     kickoffAt: asDate(row.kickoffAt) ?? new Date(0),
     lastUpdateAt: asDate(row.lastUpdateAt),
+    bestBookmakerApiId: row.bestBookmakerApiId ?? null,
     movement: {
       ...row.movement,
       open: row.movement.open
@@ -202,15 +254,15 @@ export function OddsResearchBoardTable({
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Maç</th>
+            <th>Maç (Lig ve Başlangıç)</th>
             <th>Pazar / Seçim</th>
-            <th>En iyi</th>
-            <th>Medyan</th>
-            <th>% fark</th>
-            <th>Kaynak</th>
-            <th>Sinyal</th>
-            <th>Hareket</th>
-            <th>Güncelleme</th>
+            <th>En İyi Oran</th>
+            <th>Pazar Medyanı</th>
+            <th>Fark</th>
+            <th>Bahisçi Sayısı</th>
+            <th>Sinyal Durumu</th>
+            <th>Oran Hareketi</th>
+            <th>Güncellik</th>
           </tr>
         </thead>
         {groups.map((group) => {
@@ -236,8 +288,8 @@ export function OddsResearchBoardTable({
                         {group.homeTeam} – {group.awayTeam}
                       </strong>
                     )}
-                    <span>
-                      {group.leagueName} · {formatKickoff(group.kickoffAt)}
+                    <span className={styles.matchMeta}>
+                      {group.leagueName} • {formatKickoff(group.kickoffAt)}
                     </span>
                     {extraCount > 0 ? (
                       <button
