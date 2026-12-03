@@ -16,10 +16,18 @@ import {
   median,
 } from "./compare";
 import {
+  DEFAULT_DONT_MISS_THRESHOLD_PCT,
   DEFAULT_ODDS_RESEARCH_CONFIG,
   INSUFFICIENT_BOOKS_MESSAGE,
   THEORETICAL_ARB_DISCLOSURE,
+  resolveOddsResearchConfig,
 } from "./config";
+import {
+  bookMarginNormalizedHoldPct,
+  pickDontMissHighlights,
+  piyasaTutmaOlasiligiPct,
+  qualifiesDontMiss,
+} from "./dont-miss";
 import { evaluateResearchFreshness, quotesAreComparable } from "./freshness";
 import { summarizeOddsMovement } from "./movement";
 import {
@@ -358,5 +366,203 @@ const archivedRow = toArchiveRow(sorted[0]);
 assert(archivedRow.matchId === sorted[0].matchId, "archive columns built");
 assert(archivedRow.bestVsMedianPct === sorted[0].bestVsMedianPct, "archive keeps % fark");
 assert(!("quotes" in archivedRow), "archive omits raw quotes");
+
+// --- Kaçırma / dont-miss threshold + piyasa tutma olasılığı ---
+assert(DEFAULT_DONT_MISS_THRESHOLD_PCT === 10, "default dont-miss ≥10%");
+assert(
+  DEFAULT_ODDS_RESEARCH_CONFIG.dontMissThresholdPct >
+    DEFAULT_ODDS_RESEARCH_CONFIG.deviationLabelThresholdPct,
+  "dont-miss threshold above normal sapma eşiği",
+);
+
+const resolvedDontMiss = resolveOddsResearchConfig({
+  deviationLabelThresholdPct: 3,
+  dontMissThresholdPct: 2,
+});
+assert(
+  resolvedDontMiss.dontMissThresholdPct > resolvedDontMiss.deviationLabelThresholdPct,
+  "resolve bumps dont-miss above sapma eşiği",
+);
+
+const homeQuotes = [
+  quote({
+    matchId: 50,
+    marketKey: "match_result",
+    selectionKey: "match_result_home",
+    bookmakerId: 1,
+    decimalOdds: 2.5,
+  }),
+  quote({
+    matchId: 50,
+    marketKey: "match_result",
+    selectionKey: "match_result_draw",
+    bookmakerId: 1,
+    decimalOdds: 3.4,
+  }),
+  quote({
+    matchId: 50,
+    marketKey: "match_result",
+    selectionKey: "match_result_away",
+    bookmakerId: 1,
+    decimalOdds: 2.8,
+  }),
+];
+const holdHome = bookMarginNormalizedHoldPct({
+  selectionKey: "match_result_home",
+  quotes: homeQuotes,
+  bookmakerId: 1,
+  matchId: 50,
+  marketKey: "match_result",
+  line: null,
+});
+assert(holdHome != null, "margin-normalized hold present");
+assert(holdHome! > 0 && holdHome! < 100, "hold pct in (0,100)");
+const rawImpliedHome = (1 / 2.5) * 100;
+assert(
+  Math.abs(holdHome! - rawImpliedHome) > 0.05,
+  "normalized hold differs from raw 1/odds (margin removed)",
+);
+const holdSum =
+  (bookMarginNormalizedHoldPct({
+    selectionKey: "match_result_home",
+    quotes: homeQuotes,
+    bookmakerId: 1,
+    matchId: 50,
+    marketKey: "match_result",
+    line: null,
+  }) ?? 0) +
+  (bookMarginNormalizedHoldPct({
+    selectionKey: "match_result_draw",
+    quotes: homeQuotes,
+    bookmakerId: 1,
+    matchId: 50,
+    marketKey: "match_result",
+    line: null,
+  }) ?? 0) +
+  (bookMarginNormalizedHoldPct({
+    selectionKey: "match_result_away",
+    quotes: homeQuotes,
+    bookmakerId: 1,
+    matchId: 50,
+    marketKey: "match_result",
+    line: null,
+  }) ?? 0);
+assert(Math.abs(holdSum - 100) < 0.2, "1X2 hold pcts sum ~100");
+
+const serious = stubRow({
+  matchId: 50,
+  bestVsMedianPct: 12.5,
+  kickoffAt: new Date("2026-12-10T18:00:00.000Z"),
+  marketKey: "match_result",
+  selectionKey: "match_result_home",
+  selectionName: "MS 1",
+  bestOdds: 2.5,
+  bestBookmakerName: "Book 1",
+  marketMedian: 2.2,
+  quotes: [
+    quote({
+      matchId: 50,
+      marketKey: "match_result",
+      selectionKey: "match_result_home",
+      bookmakerId: 1,
+      decimalOdds: 2.5,
+      bookmakerName: "Book 1",
+    }),
+  ],
+  status: "ok",
+});
+const drawSibling = stubRow({
+  matchId: 50,
+  bestVsMedianPct: 1,
+  kickoffAt: new Date("2026-12-10T18:00:00.000Z"),
+  marketKey: "match_result",
+  selectionKey: "match_result_draw",
+  quotes: [
+    quote({
+      matchId: 50,
+      marketKey: "match_result",
+      selectionKey: "match_result_draw",
+      bookmakerId: 1,
+      decimalOdds: 3.4,
+    }),
+  ],
+});
+const awaySibling = stubRow({
+  matchId: 50,
+  bestVsMedianPct: 2,
+  kickoffAt: new Date("2026-12-10T18:00:00.000Z"),
+  marketKey: "match_result",
+  selectionKey: "match_result_away",
+  quotes: [
+    quote({
+      matchId: 50,
+      marketKey: "match_result",
+      selectionKey: "match_result_away",
+      bookmakerId: 1,
+      decimalOdds: 2.8,
+    }),
+  ],
+});
+const mild = stubRow({
+  matchId: 51,
+  bestVsMedianPct: 4,
+  kickoffAt: new Date("2026-12-11T18:00:00.000Z"),
+  status: "ok",
+});
+const staleSerious = stubRow({
+  matchId: 52,
+  bestVsMedianPct: 20,
+  kickoffAt: new Date("2026-12-12T18:00:00.000Z"),
+  status: "stale",
+});
+
+assert(qualifiesDontMiss(serious, 10) === true, "≥10% qualifies");
+assert(qualifiesDontMiss(mild, 10) === false, "below threshold excluded");
+assert(qualifiesDontMiss(staleSerious, 10) === false, "stale excluded");
+
+const holdFromSiblings = piyasaTutmaOlasiligiPct(serious, [drawSibling, awaySibling]);
+assert(holdFromSiblings != null, "sibling market quotes → tutma olasılığı");
+assert(
+  Math.abs((holdFromSiblings ?? 0) - (holdHome ?? 0)) < 0.15,
+  "board tutma matches book margin normalize",
+);
+
+const stronger = stubRow({
+  matchId: 60,
+  bestVsMedianPct: 18,
+  kickoffAt: new Date("2026-12-13T18:00:00.000Z"),
+  status: "ok",
+});
+const mid = stubRow({
+  matchId: 61,
+  bestVsMedianPct: -11,
+  kickoffAt: new Date("2026-12-14T18:00:00.000Z"),
+  status: "ok",
+});
+const picks = pickDontMissHighlights(
+  [mild, mid, stronger, serious, drawSibling, awaySibling, staleSerious],
+  {
+    thresholdPct: 10,
+    max: 3,
+  },
+);
+assert(picks.length === 3, "top N stack (3)");
+assert(picks[0].deviationAbsPct === 18, "strongest |deviation| first");
+assert(picks[1].deviationAbsPct === 12.5, "next strongest");
+assert(picks[2].deviationAbsPct === 11, "third by abs");
+assert(
+  picks.every((item) => item.deviationAbsPct >= 10),
+  "all picks meet dont-miss threshold",
+);
+const seriousPick = picks.find((item) => item.row.matchId === 50);
+assert(seriousPick != null, "serious row in top stack");
+assert(
+  seriousPick!.tutmaOlasiligiPct != null,
+  "probability display available on complete market",
+);
+assert(
+  Math.abs((seriousPick!.tutmaOlasiligiPct ?? 0) - (holdHome ?? 0)) < 0.15,
+  "highlight tutma matches margin-normalized hold",
+);
 
 console.log("odds-research.selftest: ok");

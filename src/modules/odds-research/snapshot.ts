@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
+import { resolveOddsResearchConfig } from "./config";
 import type { OddsResearchBoard, OddsResearchRow } from "./types";
 
 const SNAPSHOT_SCHEMA_VERSION = 1;
@@ -227,7 +228,8 @@ export async function readOddsResearchSnapshot(
     if (parsed.schemaVersion !== SNAPSHOT_SCHEMA_VERSION) return null;
     return {
       generatedAt: new Date(parsed.generatedAt),
-      config: parsed.config,
+      // Fill newer fields (e.g. dontMissThresholdPct) on older snapshot files.
+      config: resolveOddsResearchConfig(parsed.config ?? {}),
       coverageNotes: parsed.coverageNotes,
       rows: parsed.rows.map(deserializeRow),
     };

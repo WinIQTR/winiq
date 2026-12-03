@@ -143,9 +143,158 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
 }
 
+.legendDotDontMiss {
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+
 .legendNote {
   color: var(--muted);
   font-size: 0.78rem;
+}
+
+.dontMissSection {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dontMissHeader {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.dontMissTitle {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.dontMissSub {
+  margin: 0;
+  color: #78716c;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  max-width: 70ch;
+}
+
+.dontMissStack {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.dontMissCard {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.95rem 1.05rem;
+  border: 2px solid #d4a017;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, #fffbeb 0%, #ffffff 55%),
+    radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.18), transparent 45%);
+  box-shadow:
+    0 0 0 1px rgba(180, 130, 20, 0.35),
+    0 10px 28px rgba(120, 80, 10, 0.08);
+}
+
+.dontMissBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.dontMissBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #422006;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.dontMissBadgeMuted {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid #f6d98a;
+  background: #fff7ed;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.dontMissMatch {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.dontMissMatch strong,
+.dontMissMatchLink {
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.dontMissMatchLink:hover {
+  color: #b45309;
+  text-decoration: underline;
+}
+
+.dontMissMeta {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.dontMissMarket {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  color: #57534e;
+  font-size: 0.86rem;
+}
+
+.dontMissStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.dontMissStats > div {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #f6e7b0;
+}
+
+.dontMissStatLabel {
+  color: #92400e;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.dontMissStatValue {
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 640px) {
+  .dontMissStats {
+    grid-template-columns: 1fr;
+  }
 }
 
 .bookmakersNote {

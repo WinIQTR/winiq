@@ -33,6 +33,12 @@ export type OddsResearchConfig = {
   maximumCaptureAgeMinutes: number;
   /** Absolute deviation % vs leave-one-out median to label oran sapması. */
   deviationLabelThresholdPct: number;
+  /**
+   * Serious |% fark| threshold for top “Kaçırma” gold highlights.
+   * Must sit clearly above `deviationLabelThresholdPct` (default 10).
+   * Env: ODDS_RESEARCH_DONT_MISS_PCT.
+   */
+  dontMissThresholdPct: number;
 };
 
 export type FreshnessState = {

@@ -1,10 +1,15 @@
 import Link from "next/link";
 
 import { OddsResearchBoardTable } from "./odds-research-board-table";
+import { OddsResearchDontMissStack } from "./odds-research-dont-miss";
 import styles from "./odds-research-board.module.css";
 
 import { PREFERRED_BOOKMAKER_NAMES } from "@/modules/bookmaker-odds-engine";
-import type { OddsResearchBoard } from "@/modules/odds-research";
+import {
+  pickDontMissHighlights,
+  resolveDontMissThresholdPct,
+  type OddsResearchBoard,
+} from "@/modules/odds-research";
 
 const TZ = "Europe/Istanbul";
 
@@ -188,6 +193,10 @@ export function OddsResearchBoardView({
   const scopeLabel =
     scopeValue === "past" ? "Geçmiş" : scopeValue === "all" ? "Tümü" : "Gelecek (tümü)";
   const threshold = board.config.deviationLabelThresholdPct.toFixed(1);
+  const dontMissThreshold = resolveDontMissThresholdPct(board.config);
+  const dontMissHighlights = pickDontMissHighlights(board.rows, {
+    thresholdPct: dontMissThreshold,
+  });
 
   return (
     <div className={styles.wrap}>
@@ -271,8 +280,15 @@ export function OddsResearchBoardView({
             <strong>Teorik arbitraj adayı</strong>
             <span>— farklı bahisçilerde teorik risksiz fırsat.</span>
           </span>
+          <span className={styles.legendItem}>
+            <span className={`${styles.legendDot} ${styles.legendDotDontMiss}`} />
+            <strong>Kaçırma</strong>
+            <span>
+              — ciddi oran sapması (ör. ≥ %{dontMissThreshold.toFixed(0)}); üstte altın çerçeve.
+            </span>
+          </span>
           <span className={styles.legendNote}>
-            Not: Her iki durum da kâr garantisi vermez.
+            Not: Kâr garantisi vermez. Tutma olasılığı piyasa / implied’dır; model tahmini değildir.
           </span>
         </div>
       ) : null}
@@ -415,6 +431,12 @@ export function OddsResearchBoardView({
       ) : null}
 
       {emptyMessage ? <div className={styles.empty}>{emptyMessage}</div> : null}
+
+      <OddsResearchDontMissStack
+        highlights={dontMissHighlights}
+        thresholdPct={dontMissThreshold}
+        matchHrefBase={matchHrefBase}
+      />
 
       {!compact && board.rows.length ? (
         <h2 className={styles.resultsHeading}>Sonuçlar</h2>

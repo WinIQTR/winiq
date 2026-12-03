@@ -16,6 +16,7 @@ export {
 } from "./compare";
 
 export {
+  DEFAULT_DONT_MISS_THRESHOLD_PCT,
   DEFAULT_ODDS_RESEARCH_CONFIG,
   INSUFFICIENT_BOOKS_MESSAGE,
   NO_COVERAGE_MESSAGE,
@@ -67,6 +68,16 @@ export {
   sortOddsResearchRowsByDeviation,
   type OddsResearchMatchGroup,
 } from "./board-view";
+
+export {
+  DEFAULT_DONT_MISS_MAX,
+  bookMarginNormalizedHoldPct,
+  pickDontMissHighlights,
+  piyasaTutmaOlasiligiPct,
+  qualifiesDontMiss,
+  resolveDontMissThresholdPct,
+  type DontMissHighlight,
+} from "./dont-miss";
 
 export {
   DEFAULT_ODDS_RESEARCH_DAYS_AHEAD,
