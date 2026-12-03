@@ -26,7 +26,9 @@ import {
   getUiConfidence,
   type DashboardPrediction,
 } from "@/lib/prediction-dashboard-shared";
+import { TeamStreakFacts } from "@/components/team-streak-facts";
 import { buildMatchCardInsight, localizePickText } from "@/lib/member-match-insight";
+import type { StreakFact } from "@/lib/team-streak-facts-shared";
 import { type MembershipPlanName } from "@/lib/membership-access";
 import { LOCK_HINT } from "@/lib/membership-lock-copy";
 
@@ -916,7 +918,18 @@ export function MemberPredictionsBoard({
                         </div>
 
                         <div className={styles.cardFoot}>
-                          {insight ? (
+                          {item.streakFacts?.length || item.streakFactsInsufficient ? (
+                            <TeamStreakFacts
+                              facts={(item.streakFacts ?? []) as StreakFact[]}
+                              insufficient={Boolean(
+                                item.streakFactsInsufficient &&
+                                  !(item.streakFacts && item.streakFacts.length),
+                              )}
+                              updatedAt={item.streakFactsUpdatedAt}
+                              locale={locale === "en" ? "en" : "tr"}
+                              t={t}
+                            />
+                          ) : insight ? (
                             <p className={styles.analysis}>
                               <IconChart />
                               <span>{insight}</span>
