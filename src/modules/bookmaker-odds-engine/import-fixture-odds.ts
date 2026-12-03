@@ -10,35 +10,14 @@ import {
   normalizeApiMarket,
 } from "./normalize-api-market";
 
+import {
+  BOOKMAKER_PRIORITY,
+  PREFERRED_BOOKMAKER_IDS,
+} from "./preferred-bookmakers";
+
 import type {
   ImportedOddsSummary,
 } from "./types";
-
-const PREFERRED_BOOKMAKER_IDS =
-  new Set([
-    8,  // Bet365
-    4,  // Pinnacle
-    32, // Betano
-    7,  // William Hill
-    1,  // 10Bet
-    16, // Unibet
-    3,  // Betfair
-    2,  // Marathonbet
-    11, // 1xBet
-  ]);
-
-const BOOKMAKER_PRIORITY =
-  new Map<number, number>([
-    [4, 1],
-    [8, 2],
-    [32, 3],
-    [7, 4],
-    [16, 5],
-    [3, 6],
-    [1, 7],
-    [2, 8],
-    [11, 9],
-  ]);
 
 export async function importFixtureOdds(
   options: {

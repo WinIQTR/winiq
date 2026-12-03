@@ -3,6 +3,7 @@ import Link from "next/link";
 import { OddsResearchBoardTable } from "./odds-research-board-table";
 import styles from "./odds-research-board.module.css";
 
+import { PREFERRED_BOOKMAKER_NAMES } from "@/modules/bookmaker-odds-engine";
 import type { OddsResearchBoard } from "@/modules/odds-research";
 
 const TZ = "Europe/Istanbul";
@@ -273,6 +274,17 @@ export function OddsResearchBoardView({
           <span className={styles.legendNote}>
             Not: Her iki durum da kâr garantisi vermez.
           </span>
+        </div>
+      ) : null}
+
+      {!compact ? (
+        <div className={styles.bookmakersNote} role="note">
+          <strong>Kontrol edilen bahisçiler</strong>
+          <p>
+            Oran karşılaştırması yalnızca şu kaynaklardan yapılır (API-Football
+            tercih listesi; diğer bahisçiler alınmaz):{" "}
+            {PREFERRED_BOOKMAKER_NAMES.join(", ")}.
+          </p>
         </div>
       ) : null}
 
