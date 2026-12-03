@@ -26,12 +26,14 @@ import {
   loadMatchLiveBoards,
 } from "@/lib/match-live-board";
 import { probabilityTone } from "@/lib/probability-tone";
+import { SeriNotlarPanel } from "@/components/seri-notlar-panel";
 import { TeamStreakFacts } from "@/components/team-streak-facts";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
 import { MEMBERSHIP_PLAN_LABELS } from "@/lib/membership-access";
 import { loadMemberMatchPrediction } from "@/lib/member-match-prediction";
 import { getPredictionLabel } from "@/lib/prediction-dashboard-shared";
 import { prisma } from "@/lib/prisma";
+import { loadSeriNotlarWithCache } from "@/lib/seri-notlar";
 import { loadMatchSquadSignals } from "@/lib/squad-signals";
 import { buildTeamStreakFacts, type StreakFact } from "@/lib/team-streak-facts-shared";
 import { buildTeamSampleMaps } from "@/lib/team-streak-history";
@@ -249,7 +251,7 @@ export default async function MemberMatchDetailPage({
     streakFactsInsufficient = streak.insufficient;
   }
 
-  const [matchContext, liveBoardMap, events, standings, h2h, squadSignals, compareSignals, matchDataPanel] =
+  const [matchContext, liveBoardMap, events, standings, h2h, squadSignals, compareSignals, matchDataPanel, seriNotlarLoad] =
     await Promise.all([
     buildMatchContextSummary(matchId).catch(() => null),
     loadMatchLiveBoards([matchId]),
@@ -296,7 +298,10 @@ export default async function MemberMatchDetailPage({
         }).catch(() => null)
       : Promise.resolve(null),
     loadMatchDataPanel(matchId, { locale: "tr" }).catch(() => null),
+    loadSeriNotlarWithCache(matchId).catch(() => ({ report: null, fromCache: false })),
   ]);
+  const seriNotlarReport = seriNotlarLoad.report;
+  const seriNotlarFromCache = seriNotlarLoad.fromCache;
   const liveBoard = liveBoardMap[matchId] ?? null;
   const finalHomeScore =
     liveBoard?.status === "FINISHED" && liveBoard.homeScore != null ? liveBoard.homeScore : null;
@@ -333,6 +338,7 @@ export default async function MemberMatchDetailPage({
     { id: "data", label: tr("Match data") },
     { id: "prediction", label: tr("Prediction") },
     { id: "stats", label: tr("Statistics") },
+    { id: "seri", label: tr("Series notes") },
     { id: "h2h", label: tr("H2H") },
     ...(standings.length ? [{ id: "table", label: tr("Standings") }] : []),
     { id: "odds", label: tr("Odds") },
@@ -856,6 +862,19 @@ export default async function MemberMatchDetailPage({
                 Elo {Math.round(matchContext.homeElo)}–{Math.round(matchContext.awayElo)}
               </p>
             ) : null}
+          </div>
+
+          <div data-tab="seri" className={styles.tabStack}>
+            {seriNotlarReport ? (
+              <SeriNotlarPanel
+                report={seriNotlarReport}
+                locale="tr"
+                t={tr}
+                fromCache={seriNotlarFromCache}
+              />
+            ) : (
+              <p className={styles.emptyPad}>{tr("Data not available")}</p>
+            )}
           </div>
 
           <div data-tab="h2h" className={styles.tabStack}>
