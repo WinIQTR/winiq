@@ -291,13 +291,13 @@ export function MemberPortalHeader({
       <header className={shell.topbar}>
         <div className={shell.brandBlock}>
           <MemberMobileNav items={drawerItems} />
-          <Link href={homeHref} className={shell.brand} aria-label="WINIQ V3" data-no-translate>
+          <Link href={homeHref} className={shell.brand} aria-label="WINIQ V4" data-no-translate>
             WIN<span>IQ</span>
-            <em className={shell.brandVersion}>V3</em>
+            <em className={shell.brandVersion}>V4</em>
           </Link>
           <div className={shell.brandMeta}>
             <small>
-              {t("AI Football Predictions")} • {ACTIVE_SEASON_YEAR} • V3
+              {t("Football Predictions")} • {ACTIVE_SEASON_YEAR}
             </small>
           </div>
         </div>
