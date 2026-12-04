@@ -28,27 +28,43 @@ function cand(
 }
 
 function run() {
+  // Pre-sorted by model % desc (caller / sortSpecialCandidates default).
   const groups = groupSpecialListByMatchOdds([
     cand(1, "A", 1.2, 90),
-    cand(1, "B", 1.9, 60),
     cand(1, "C", 1.4, 80),
-    cand(2, "D", 2.5, 55),
+    cand(1, "B", 1.9, 60),
     cand(2, "E", 1.5, 75),
+    cand(2, "D", 2.5, 55),
   ]);
 
   assert.equal(groups.length, 2);
-  // Match 2 featured odds 2.5 > match 1 featured 1.9 → first
-  assert.equal(groups[0]!.matchId, 2);
-  assert.equal(groups[0]!.featured.marketKey, "D");
-  assert.equal(groups[0]!.rest.length, 1);
-  assert.equal(groups[0]!.rest[0]!.marketKey, "E");
-
-  assert.equal(groups[1]!.matchId, 1);
-  assert.equal(groups[1]!.featured.marketKey, "B");
+  // First appearance order preserved: match 1 before match 2.
+  assert.equal(groups[0]!.matchId, 1);
+  // Featured = first caller row for the match (highest model % after sort).
+  assert.equal(groups[0]!.featured.marketKey, "A");
   assert.deepEqual(
-    groups[1]!.rest.map((row) => row.marketKey),
-    ["C", "A"],
+    groups[0]!.rest.map((row) => row.marketKey),
+    ["C", "B"],
   );
+
+  assert.equal(groups[1]!.matchId, 2);
+  assert.equal(groups[1]!.featured.marketKey, "E");
+  assert.equal(groups[1]!.rest.length, 1);
+  assert.equal(groups[1]!.rest[0]!.marketKey, "D");
+
+  // Input order wins: match 2 appears first even with lower model %.
+  const reordered = groupSpecialListByMatchOdds([
+    cand(2, "D", 2.5, 55),
+    cand(1, "A", 1.2, 90),
+    cand(2, "E", 1.5, 75),
+  ]);
+  assert.equal(reordered[0]!.matchId, 2);
+  assert.equal(reordered[0]!.featured.marketKey, "D");
+  assert.deepEqual(
+    reordered[0]!.rest.map((row) => row.marketKey),
+    ["E"],
+  );
+  assert.equal(reordered[1]!.matchId, 1);
 
   console.log("special-list-match-groups.selftest: ok");
 }

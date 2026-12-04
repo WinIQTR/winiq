@@ -374,7 +374,8 @@ export function MemberPredictionsBoard({
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [kickWindow, setKickWindow] = useState<"all" | "2h" | "30m">("all");
-  const [sortByPct, setSortByPct] = useState(false);
+  /** Default: model probability high → low; toggle off for kickoff order. */
+  const [sortByPct, setSortByPct] = useState(true);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
 
