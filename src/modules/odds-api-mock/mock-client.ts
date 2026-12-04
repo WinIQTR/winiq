@@ -18,7 +18,7 @@ export const DEFAULT_MOCK_FIXTURE_PATH = join(
  * Never opens a network socket — fixture JSON only.
  */
 export function isOddsApiMockMode(
-  env: { ODDS_API_MOCK?: string | undefined } = process.env,
+  env: { readonly [key: string]: string | undefined } = process.env,
 ): boolean {
   const raw = env.ODDS_API_MOCK?.trim().toLowerCase();
   return raw === "1" || raw === "true" || raw === "yes";
