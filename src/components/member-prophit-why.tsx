@@ -18,7 +18,7 @@ export function MemberProphitWhy({
       {drivers.map((driver) => (
         <span className={styles.whyChip} key={driver.key}>
           <strong>{t(driver.label)}</strong>
-          <span title={driver.detail}>{driver.detail}</span>
+          <span>{driver.detail}</span>
         </span>
       ))}
     </div>

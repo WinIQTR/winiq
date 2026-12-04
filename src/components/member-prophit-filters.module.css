@@ -133,25 +133,33 @@
 
 .whyChip {
   display: inline-flex;
+  flex: 1 1 10rem;
   max-width: 100%;
+  min-width: min(100%, 9.5rem);
   align-items: baseline;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   border-radius: 10px;
   padding: 6px 10px;
   background: #f1f5f9;
   color: #0f172a;
   font-size: 0.75rem;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .whyChip strong {
+  flex: 0 0 auto;
   color: #1d4ed8;
   font-weight: 800;
   white-space: nowrap;
 }
 
 .whyChip span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1 1 6rem;
+  min-width: 0;
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
