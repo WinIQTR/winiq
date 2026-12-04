@@ -16,7 +16,6 @@ import {
   readFavoriteMatchIds,
   toggleFavoriteMatchId,
 } from "@/lib/member-local-prefs";
-import { matchNavHref } from "@/lib/member-match-nav";
 import {
   formatMatchScore,
   matchStatusLabel,
@@ -24,6 +23,13 @@ import {
 } from "@/lib/match-live-board-shared";
 
 import styles from "../app/member/matches/[matchId]/member-match.module.css";
+
+/** Client-safe href helper (keep out of server-only member-match-nav). */
+function matchNavHref(matchId: number, keepQuery: string): string {
+  return keepQuery
+    ? `/member/matches/${matchId}?${keepQuery}`
+    : `/member/matches/${matchId}`;
+}
 
 export function MemberMatchFavoriteButton({ matchId }: { matchId: number }) {
   const { t } = useLanguage();
