@@ -14,6 +14,11 @@ const links = [
     title: "Entity crosswalk",
     desc: "API-Football kimlik köprüsü / alias (Reep tarzı, yerel).",
   },
+  {
+    href: "/admin/data-centre/vaep",
+    title: "VAEP / xT foundation",
+    desc: "socceraction offline StatsBomb → SPADL → xT örnek (API kotası yok).",
+  },
 ] as const;
 
 export default async function AdminDataCentrePage() {

@@ -1613,6 +1613,12 @@ entries.push(
   },
   { en: "O/U shortlist signal", tr: "O/U shortlist sinyali" },
   { en: "O/U watch signal", tr: "O/U izleme sinyali" },
+  { en: "VAEP/xT insight coming", tr: "VAEP/xT içgörü yakında" },
+  {
+    en: "No offline StatsBomb event stream for this match. Fake VAEP/xT is not shown.",
+    tr: "Bu maç için çevrimdışı StatsBomb olay akışı yok. Sahte VAEP/xT gösterilmez.",
+  },
+  { en: "VAEP/xT · offline sample", tr: "VAEP/xT · çevrimdışı örnek" },
   { en: "Odds × probability filters", tr: "Oran × olasılık filtreleri" },
   {
     en: "Filter by odds band and model probability. Toggle 1X2 to double chance when reading match-result picks.",

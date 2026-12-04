@@ -29,6 +29,7 @@ import { probabilityTone } from "@/lib/probability-tone";
 import { OuFeatureChecklistCard } from "@/components/ou-feature-checklist";
 import { SeriMatchReportCard } from "@/components/seri-match-report";
 import { TeamStreakFacts } from "@/components/team-streak-facts";
+import { VaepInsightPanel } from "@/components/vaep-insight-panel";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
 import { MEMBERSHIP_PLAN_LABELS } from "@/lib/membership-access";
 import { loadMemberMatchPrediction } from "@/lib/member-match-prediction";
@@ -39,6 +40,7 @@ import { buildTeamStreakFacts, type StreakFact } from "@/lib/team-streak-facts-s
 import { buildTeamSampleMaps } from "@/lib/team-streak-history";
 import { labelGoalLineMarket } from "@/modules/match-context-engine";
 import { buildOuChecklistFromPrediction } from "@/modules/ou-checklist";
+import { memberVaepInsightForMatch } from "@/modules/socceraction-vaep/pipeline";
 import { buildSeriReportFromPrediction } from "@/modules/seri-report";
 import styles from "./member-match.module.css";
 
@@ -318,6 +320,8 @@ export default async function MemberMatchDetailPage({
         awayForm: matchContext?.awayForm ?? null,
       })
     : null;
+  // Live matches: unavailable gate only — no invented VAEP/xT without offline events.
+  const vaepInsight = memberVaepInsightForMatch({});
   const finalHomeScore =
     liveBoard?.status === "FINISHED" && liveBoard.homeScore != null ? liveBoard.homeScore : null;
   const finalAwayScore =
@@ -843,6 +847,7 @@ export default async function MemberMatchDetailPage({
                 "Short skeleton from model / Neon facts only — not LLM prose or a guarantee.",
               )}
             />
+            <VaepInsightPanel insight={vaepInsight} locale="tr" />
             {streakFacts.length || streakFactsInsufficient ? (
               <TeamStreakFacts
                 facts={streakFacts}

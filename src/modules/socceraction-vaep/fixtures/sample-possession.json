@@ -1,0 +1,133 @@
+{
+  "sampleId": "winiq-sb-offline-sample-001",
+  "source": "statsbomb_open_data_shaped",
+  "label": "Illustrative short possession (offline fixture)",
+  "competition": "StatsBomb open-data shaped subset",
+  "homeTeam": "Home Sample",
+  "awayTeam": "Away Sample",
+  "notes": "Hand-authored StatsBomb-shaped events for SPADL/xT foundation tests. Not live API-Football data. Not a scraped match.",
+  "pitchLength": 120,
+  "pitchWidth": 80,
+  "events": [
+    {
+      "id": "e1",
+      "index": 1,
+      "period": 1,
+      "minute": 12,
+      "second": 4,
+      "type": { "id": 30, "name": "Pass" },
+      "team": { "id": 1, "name": "Home Sample" },
+      "player": { "id": 101, "name": "Sample Midfielder" },
+      "location": [40, 40],
+      "pass": {
+        "end_location": [55, 42],
+        "body_part": { "id": 40, "name": "Right Foot" }
+      }
+    },
+    {
+      "id": "e2",
+      "index": 2,
+      "period": 1,
+      "minute": 12,
+      "second": 7,
+      "type": { "id": 43, "name": "Carry" },
+      "team": { "id": 1, "name": "Home Sample" },
+      "player": { "id": 102, "name": "Sample Winger" },
+      "location": [55, 42],
+      "carry": { "end_location": [68, 28] }
+    },
+    {
+      "id": "e3",
+      "index": 3,
+      "period": 1,
+      "minute": 12,
+      "second": 11,
+      "type": { "id": 30, "name": "Pass" },
+      "team": { "id": 1, "name": "Home Sample" },
+      "player": { "id": 102, "name": "Sample Winger" },
+      "location": [68, 28],
+      "pass": {
+        "end_location": [88, 36],
+        "cross": true,
+        "body_part": { "id": 40, "name": "Right Foot" }
+      }
+    },
+    {
+      "id": "e4",
+      "index": 4,
+      "period": 1,
+      "minute": 12,
+      "second": 13,
+      "type": { "id": 16, "name": "Shot" },
+      "team": { "id": 1, "name": "Home Sample" },
+      "player": { "id": 103, "name": "Sample Striker" },
+      "location": [88, 36],
+      "shot": {
+        "end_location": [118, 40],
+        "outcome": { "id": 97, "name": "Off T" },
+        "body_part": { "id": 40, "name": "Right Foot" },
+        "type": { "id": 87, "name": "Open Play" }
+      }
+    },
+    {
+      "id": "e5",
+      "index": 5,
+      "period": 1,
+      "minute": 12,
+      "second": 20,
+      "type": { "id": 30, "name": "Pass" },
+      "team": { "id": 2, "name": "Away Sample" },
+      "player": { "id": 201, "name": "Away Keeper" },
+      "location": [5, 40],
+      "pass": {
+        "end_location": [25, 50],
+        "outcome": { "id": 9, "name": "Incomplete" },
+        "body_part": { "id": 40, "name": "Right Foot" }
+      }
+    },
+    {
+      "id": "e6",
+      "index": 6,
+      "period": 1,
+      "minute": 12,
+      "second": 24,
+      "type": { "id": 4, "name": "Duel" },
+      "team": { "id": 1, "name": "Home Sample" },
+      "player": { "id": 104, "name": "Sample Defender" },
+      "location": [30, 48],
+      "duel": {
+        "type": { "id": 11, "name": "Tackle" },
+        "outcome": { "id": 4, "name": "Won" }
+      }
+    },
+    {
+      "id": "e7",
+      "index": 7,
+      "period": 1,
+      "minute": 12,
+      "second": 26,
+      "type": { "id": 30, "name": "Pass" },
+      "team": { "id": 1, "name": "Home Sample" },
+      "player": { "id": 104, "name": "Sample Defender" },
+      "location": [30, 48],
+      "pass": {
+        "end_location": [48, 44],
+        "body_part": { "id": 38, "name": "Left Foot" }
+      }
+    },
+    {
+      "id": "e8",
+      "index": 8,
+      "period": 1,
+      "minute": 13,
+      "second": 2,
+      "type": { "id": 9, "name": "Clearance" },
+      "team": { "id": 2, "name": "Away Sample" },
+      "player": { "id": 202, "name": "Away Centre Back" },
+      "location": [18, 40],
+      "clearance": {
+        "body_part": { "id": 37, "name": "Head" }
+      }
+    }
+  ]
+}
