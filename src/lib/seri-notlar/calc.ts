@@ -1430,12 +1430,33 @@ export function calcKart(ctx: SideCtx, preferred = 10): SeriCategoryBlock {
       }),
     );
   }
+
+  // 1H / 2H card rates from Neon match events only (no invented splits).
+  const eventSamples = samples.filter((s) => s.cardEvents.length > 0);
+  let htHits = 0;
+  let h2Hits = 0;
+  for (const s of eventSamples) {
+    const own = s.cardEvents.filter((ev) => ev.teamId === ctx.teamId);
+    if (own.some((ev) => ev.elapsed <= 45)) htHits += 1;
+    if (own.some((ev) => ev.elapsed > 45)) h2Hits += 1;
+  }
+  const eventN = eventSamples.length;
   stats.push(
     makeStat({
-      key: "ht_cards",
-      labelEn: "HT / 2H cards",
-      value: null,
-      sampleSize: 0,
+      key: "ht_cards_rate",
+      labelEn: "First-half card rate",
+      value: eventN ? pctLabel(rate(htHits, eventN)) : null,
+      rate: eventN ? rate(htHits, eventN) : null,
+      sampleSize: eventN,
+      period,
+      scope: ctx.scope,
+    }),
+    makeStat({
+      key: "h2_cards_rate",
+      labelEn: "Second-half card rate",
+      value: eventN ? pctLabel(rate(h2Hits, eventN)) : null,
+      rate: eventN ? rate(h2Hits, eventN) : null,
+      sampleSize: eventN,
       period,
       scope: ctx.scope,
     }),

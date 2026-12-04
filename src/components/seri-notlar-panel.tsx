@@ -13,6 +13,8 @@ import type {
   SeriTeamBundle,
 } from "@/lib/seri-notlar/types";
 
+import { SeriNotlarKartTab } from "@/components/seri-notlar-kart-tab";
+
 import styles from "./seri-notlar-panel.module.css";
 
 type Props = {
@@ -429,7 +431,17 @@ export function SeriNotlarPanel({
         </div>
       ) : null}
 
-      {sharedOnly ? (
+      {activeTab === "kart" ? (
+        <SeriNotlarKartTab
+          homeTeam={report.homeTeam}
+          awayTeam={report.awayTeam}
+          homeLogoUrl={homeLogoUrl}
+          awayLogoUrl={awayLogoUrl}
+          homeBlock={homeBlock}
+          awayBlock={awayBlock}
+          t={t}
+        />
+      ) : sharedOnly ? (
         <div className={styles.sharedBlock}>
           {homeBlock ? (
             <StatRows block={homeBlock} t={t} expanded={expanded} />
@@ -465,7 +477,7 @@ export function SeriNotlarPanel({
       )}
 
       <footer className={styles.footer}>
-        {(homeBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ||
+        {activeTab === "kart" ? null : (homeBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ||
         (awayBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ? (
           <button type="button" className={styles.moreLink} onClick={() => setExpanded((v) => !v)}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>

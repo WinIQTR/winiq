@@ -6,6 +6,7 @@ import {
   calcGolDakikalari,
   calcH2H,
   calcIlkYari,
+  calcKart,
   calcKorner,
   calcSaha,
   calcSkorDagilimi,
@@ -222,6 +223,31 @@ function run() {
   const korner = calcKorner(ctx, 5);
   assert.equal(korner.available, true);
   assert.ok(korner.stats.some((s) => s.key === "corners_for"));
+
+  const kart = calcKart(
+    {
+      ...ctx,
+      samples: homeSamples.map((s, index) => ({
+        ...s,
+        fouls: 10 + index,
+        cardEvents: [
+          {
+            elapsed: index % 2 === 0 ? 22 : 67,
+            extra: null,
+            teamId: 1,
+            detail: "Yellow Card",
+          },
+        ],
+      })),
+    },
+    5,
+  );
+  assert.equal(kart.available, true);
+  assert.ok(kart.stats.some((s) => s.key === "yellow_avg" && s.available));
+  assert.ok(kart.stats.some((s) => s.key === "cards_o2.5"));
+  assert.ok(kart.stats.some((s) => s.key === "ht_cards_rate" && s.available));
+  assert.ok(kart.stats.some((s) => s.key === "h2_cards_rate" && s.available));
+  assert.ok(kart.notes[0]?.sourceEn.includes("yellow cards"));
 
   // Low sample label
   const thin = calcGenelForm(
