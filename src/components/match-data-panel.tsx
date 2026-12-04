@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import type { MatchCompareSignals } from "@/lib/match-compare-signals";
 import type { MatchDataPanelBundle } from "@/lib/match-data-panel";
 import {
-  MATCH_DATA_UNAVAILABLE,
   normalizeDisplayProbabilities,
   pickFormWindow,
 } from "@/lib/match-data-panel-shared";
@@ -11,6 +10,8 @@ import type { MatchContextSummary } from "@/lib/match-context-summary";
 import type { DashboardPrediction } from "@/lib/prediction-dashboard-shared";
 
 import styles from "./match-data-panel.module.css";
+
+const UNAVAILABLE = "This information is not available right now.";
 
 type Props = {
   panel: MatchDataPanelBundle;
@@ -36,10 +37,8 @@ function fmtTime(value: Date | null, locale: "tr" | "en") {
   }).format(value);
 }
 
-function FormDots({ results }: { results: Array<"W" | "D" | "L"> }) {
-  if (!results.length) {
-    return <span className={styles.muted}>{MATCH_DATA_UNAVAILABLE}</span>;
-  }
+function FormSquares({ results }: { results: Array<"W" | "D" | "L"> }) {
+  if (!results.length) return null;
   return (
     <span className={styles.formDots} aria-label="Recent results">
       {results.slice(-5).map((result, index) => (
@@ -75,6 +74,10 @@ function ProbBar({
   );
 }
 
+function Empty({ tr }: { tr: (source: string) => string }) {
+  return <p className={styles.unavailable}>{tr(UNAVAILABLE)}</p>;
+}
+
 function Metric({
   title,
   hint,
@@ -92,6 +95,17 @@ function Metric({
       </header>
       <div className={styles.cardBody}>{children}</div>
     </article>
+  );
+}
+
+function WinIqMark() {
+  return (
+    <div className={styles.brand} data-no-translate aria-hidden>
+      <span className={styles.brandGlyph}>W</span>
+      <span className={styles.brandText}>
+        Win<em>IQ</em>
+      </span>
+    </div>
   );
 }
 
@@ -123,24 +137,42 @@ export function MatchDataPanel({
 
   const homeInj = panel.injuries.filter((row) => row.teamId === panel.homeTeamId);
   const awayInj = panel.injuries.filter((row) => row.teamId === panel.awayTeamId);
-  const homeLineup = panel.lineups.find((row) => row.teamId === panel.homeTeamId);
-  const awayLineup = panel.lineups.find((row) => row.teamId === panel.awayTeamId);
+
+  const latestSourceAt =
+    panel.sources
+      .map((source) => source.fetchedAt)
+      .filter((value): value is Date => value != null)
+      .sort((a, b) => b.getTime() - a.getTime())[0] ?? panel.generatedAt;
+
+  const sourceLabel = panel.sources
+    .map((source) => source.label.split("·")[0]?.trim())
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(" · ");
 
   return (
     <section className={styles.root} aria-label={tr("Match data")}>
       <header className={styles.head}>
-        <div>
-          <h2>{tr("Match data")}</h2>
-          <p>
-            {tr("Model estimates only — not a guarantee.")}{" "}
-            {isFinished
-              ? tr("Probabilities shown are based on pre-match models.")
-              : tr("Missing fields stay empty when the source did not provide them.")}
-          </p>
+        <div className={styles.headLeft}>
+          <WinIqMark />
+          <div>
+            <h2>{tr("Match data")}</h2>
+            <p>
+              {tr("Model estimates only — not a guarantee.")}{" "}
+              {tr("Missing fields stay empty when the source did not provide them.")}
+            </p>
+          </div>
         </div>
-        <span className={styles.stamp}>
-          {tr("Panel built")}: {fmtTime(panel.generatedAt, locale) ?? MATCH_DATA_UNAVAILABLE}
-        </span>
+        <div className={styles.headRight}>
+          <span>
+            <strong>{tr("Source")}</strong>
+            {sourceLabel || "API-Football"}
+          </span>
+          <span>
+            <strong>{tr("Last update")}</strong>
+            {fmtTime(latestSourceAt, locale) ?? tr(UNAVAILABLE)}
+          </span>
+        </div>
       </header>
 
       <div className={styles.grid}>
@@ -151,38 +183,46 @@ export function MatchDataPanel({
           <div className={styles.twoCol}>
             <div>
               <strong>{panel.homeTeamName}</strong>
-              <FormDots results={homeRecent} />
+              {homeRecent.length ? (
+                <FormSquares results={homeRecent} />
+              ) : (
+                <Empty tr={tr} />
+              )}
               <p className={styles.meta}>
                 L5:{" "}
                 {homeForm5?.goalsForPerGame != null
                   ? `${homeForm5.goalsForPerGame.toFixed(2)} GF / ${
                       homeForm5.goalsAgainstPerGame?.toFixed(2) ?? "—"
                     } GA`
-                  : tr(MATCH_DATA_UNAVAILABLE)}
+                  : tr(UNAVAILABLE)}
               </p>
               <p className={styles.meta}>
-                L10:{" "}
+                L10 PPG:{" "}
                 {homeForm10?.pointsPerGame != null
-                  ? `${homeForm10.pointsPerGame.toFixed(2)} PPG`
-                  : tr(MATCH_DATA_UNAVAILABLE)}
+                  ? homeForm10.pointsPerGame.toFixed(2)
+                  : tr(UNAVAILABLE)}
               </p>
             </div>
             <div>
               <strong>{panel.awayTeamName}</strong>
-              <FormDots results={awayRecent} />
+              {awayRecent.length ? (
+                <FormSquares results={awayRecent} />
+              ) : (
+                <Empty tr={tr} />
+              )}
               <p className={styles.meta}>
                 L5:{" "}
                 {awayForm5?.goalsForPerGame != null
                   ? `${awayForm5.goalsForPerGame.toFixed(2)} GF / ${
                       awayForm5.goalsAgainstPerGame?.toFixed(2) ?? "—"
                     } GA`
-                  : tr(MATCH_DATA_UNAVAILABLE)}
+                  : tr(UNAVAILABLE)}
               </p>
               <p className={styles.meta}>
-                L10:{" "}
+                L10 PPG:{" "}
                 {awayForm10?.pointsPerGame != null
-                  ? `${awayForm10.pointsPerGame.toFixed(2)} PPG`
-                  : tr(MATCH_DATA_UNAVAILABLE)}
+                  ? awayForm10.pointsPerGame.toFixed(2)
+                  : tr(UNAVAILABLE)}
               </p>
             </div>
           </div>
@@ -212,24 +252,17 @@ export function MatchDataPanel({
               ))}
             </div>
           ) : (
-            <p className={styles.muted}>{tr(MATCH_DATA_UNAVAILABLE)}</p>
+            <Empty tr={tr} />
           )}
         </Metric>
 
         <Metric
-          title={tr("Squad & absences")}
-          hint={tr("Injuries and predicted/confirmed lineups from API-Football when stored.")}
+          title={tr("Squad status")}
+          hint={tr("Injuries from Neon / API-Football when stored — no invented XI.")}
         >
           <div className={styles.twoCol}>
             <div>
               <strong>{panel.homeTeamName}</strong>
-              <p className={styles.meta}>
-                {homeLineup
-                  ? `${homeLineup.isConfirmed ? tr("Confirmed lineup") : tr("Predicted lineup")}${
-                      homeLineup.formation ? ` · ${homeLineup.formation}` : ""
-                    } · ${homeLineup.starterCount} ${tr("starters")}`
-                  : tr(MATCH_DATA_UNAVAILABLE)}
-              </p>
               {homeInj.length ? (
                 <ul className={styles.list}>
                   {homeInj.slice(0, 6).map((row) => (
@@ -240,18 +273,11 @@ export function MatchDataPanel({
                   ))}
                 </ul>
               ) : (
-                <p className={styles.muted}>{tr(MATCH_DATA_UNAVAILABLE)}</p>
+                <Empty tr={tr} />
               )}
             </div>
             <div>
               <strong>{panel.awayTeamName}</strong>
-              <p className={styles.meta}>
-                {awayLineup
-                  ? `${awayLineup.isConfirmed ? tr("Confirmed lineup") : tr("Predicted lineup")}${
-                      awayLineup.formation ? ` · ${awayLineup.formation}` : ""
-                    } · ${awayLineup.starterCount} ${tr("starters")}`
-                  : tr(MATCH_DATA_UNAVAILABLE)}
-              </p>
               {awayInj.length ? (
                 <ul className={styles.list}>
                   {awayInj.slice(0, 6).map((row) => (
@@ -262,33 +288,33 @@ export function MatchDataPanel({
                   ))}
                 </ul>
               ) : (
-                <p className={styles.muted}>{tr(MATCH_DATA_UNAVAILABLE)}</p>
+                <Empty tr={tr} />
               )}
             </div>
           </div>
         </Metric>
 
         <Metric
-          title={tr("Rest days")}
+          title={tr("Rest")}
           hint={tr("Days since each team's previous finished match.")}
         >
           <div className={styles.twoCol}>
-            <p>
+            <div>
               <strong>{panel.homeTeamName}</strong>
-              <span className={styles.meta}>
+              <p className={styles.bigStat}>
                 {panel.homeRestDays != null
                   ? `${panel.homeRestDays} ${tr("days")}`
-                  : tr(MATCH_DATA_UNAVAILABLE)}
-              </span>
-            </p>
-            <p>
+                  : tr(UNAVAILABLE)}
+              </p>
+            </div>
+            <div>
               <strong>{panel.awayTeamName}</strong>
-              <span className={styles.meta}>
+              <p className={styles.bigStat}>
                 {panel.awayRestDays != null
                   ? `${panel.awayRestDays} ${tr("days")}`
-                  : tr(MATCH_DATA_UNAVAILABLE)}
-              </span>
-            </p>
+                  : tr(UNAVAILABLE)}
+              </p>
+            </div>
           </div>
         </Metric>
 
@@ -296,9 +322,11 @@ export function MatchDataPanel({
           title={tr("Weather & venue")}
           hint={tr("Open-Meteo forecast for the venue city near kickoff.")}
         >
-          <p className={styles.meta}>
-            {panel.weather?.text ? panel.weather.text : tr(MATCH_DATA_UNAVAILABLE)}
-          </p>
+          {panel.weather?.text ? (
+            <p className={styles.meta}>{panel.weather.text}</p>
+          ) : (
+            <Empty tr={tr} />
+          )}
         </Metric>
 
         <Metric
@@ -312,7 +340,7 @@ export function MatchDataPanel({
               <ProbBar label={tr("Away")} value={probs.away} tone="away" />
               {prediction ? (
                 <p className={styles.meta}>
-                  {tr("Expected goals")}: {prediction.expectedHomeGoals.toFixed(2)} –{" "}
+                  λ ≈ {prediction.expectedHomeGoals.toFixed(2)} –{" "}
                   {prediction.expectedAwayGoals.toFixed(2)}
                   {" · "}
                   {tr("Model confidence")}: %{prediction.confidenceScore.toFixed(0)}
@@ -325,38 +353,10 @@ export function MatchDataPanel({
               ) : null}
             </div>
           ) : (
-            <p className={styles.muted}>
-              {showProbabilities
-                ? tr(MATCH_DATA_UNAVAILABLE)
-                : tr("Upgrade plan to see match probabilities.")}
-            </p>
+            <Empty tr={tr} />
           )}
         </Metric>
-
-        <Metric
-          title={tr("Data quality")}
-          hint={tr("Higher score means more complete pre-match inputs for this fixture.")}
-        >
-          <p className={styles.quality}>
-            {panel.dataQualityScore != null
-              ? `${panel.dataQualityScore.toFixed(0)} / 100`
-              : tr(MATCH_DATA_UNAVAILABLE)}
-          </p>
-          {panel.dataQualityNote ? <p className={styles.meta}>{panel.dataQualityNote}</p> : null}
-        </Metric>
       </div>
-
-      <footer className={styles.sources}>
-        <h3>{tr("Sources & freshness")}</h3>
-        <ul>
-          {panel.sources.map((source) => (
-            <li key={source.label}>
-              <span>{source.label}</span>
-              <time>{fmtTime(source.fetchedAt, locale) ?? tr(MATCH_DATA_UNAVAILABLE)}</time>
-            </li>
-          ))}
-        </ul>
-      </footer>
     </section>
   );
 }

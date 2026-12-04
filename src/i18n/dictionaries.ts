@@ -1769,6 +1769,17 @@ entries.push(
   { en: "Special List filters", tr: "Özel Liste filtreleri" },
   { en: "Hide other picks", tr: "Diğer seçimleri gizle" },
   { en: "Match data", tr: "Maç verileri" },
+  {
+    en: "This information is not available right now.",
+    tr: "Bu bilgi şu an sağlanmıyor",
+  },
+  { en: "Squad status", tr: "Kadro durumu" },
+  { en: "Rest", tr: "Dinlenme" },
+  { en: "Source", tr: "Kaynak" },
+  {
+    en: "Injuries from Neon / API-Football when stored — no invented XI.",
+    tr: "Neon / API-Football sakatlıkları (varsa) — uydurma XI yok.",
+  },
   { en: "Model estimates only — not a guarantee.", tr: "Yalnız model tahminidir; garanti değildir." },
   { en: "Missing fields stay empty when the source did not provide them.", tr: "Kaynak vermediği alanlar boş bırakılır." },
   { en: "Panel built", tr: "Panel oluşturulma" },

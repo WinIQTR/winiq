@@ -1,37 +1,102 @@
 .root {
+  --md-ink: #0b1f3a;
+  --md-muted: #64748b;
+  --md-line: #dbe7f5;
+  --md-soft: #f4f8fd;
+  --md-card: #ffffff;
+  --md-navy: #12325c;
+  --md-blue: #1d6fe8;
+
   display: grid;
-  gap: 16px;
+  gap: 14px;
   margin-top: 12px;
   padding: 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  background: #fff;
+  border: 1px solid var(--md-line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f7fbff 0%, var(--md-card) 40%);
+  box-shadow: 0 10px 28px rgba(15, 35, 70, 0.05);
+  color: var(--md-ink);
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px 16px;
+  gap: 12px 18px;
+  align-items: flex-start;
+}
+
+.headLeft {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.brandGlyph {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--md-blue);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.brandText {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--md-ink);
+  letter-spacing: -0.02em;
+}
+
+.brandText em {
+  font-style: normal;
+  color: var(--md-blue);
 }
 
 .head h2 {
   margin: 0;
-  color: #0f172a;
-  font-size: 1.15rem;
+  color: var(--md-navy);
+  font-size: 1.12rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
 }
 
 .head p {
   margin: 4px 0 0;
-  color: #475569;
-  font-size: 0.86rem;
-  max-width: 52rem;
+  color: var(--md-muted);
+  font-size: 0.82rem;
+  max-width: 42rem;
+  line-height: 1.4;
 }
 
-.stamp {
-  color: #64748b;
-  font-size: 0.75rem;
-  font-weight: 600;
+.headRight {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  text-align: right;
+  color: var(--md-muted);
+  font-size: 0.74rem;
+}
+
+.headRight strong {
+  display: block;
+  color: var(--md-navy);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .grid {
@@ -43,27 +108,39 @@
 .card {
   display: grid;
   gap: 10px;
-  padding: 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #f8fafc;
+  min-height: 168px;
+  padding: 0;
+  border: 1px solid var(--md-line);
+  border-radius: 14px;
+  background: var(--md-card);
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 35, 70, 0.03);
+}
+
+.card header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid #e8eef7;
+  background: #eef4fb;
 }
 
 .card header h3 {
   margin: 0;
-  color: #0f172a;
-  font-size: 0.95rem;
+  color: var(--md-navy);
+  font-size: 0.9rem;
+  font-weight: 850;
 }
 
 .card header p {
   margin: 4px 0 0;
-  color: #64748b;
-  font-size: 0.78rem;
+  color: var(--md-muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
 }
 
 .cardBody {
   display: grid;
   gap: 8px;
+  padding: 12px 14px 14px;
 }
 
 .twoCol {
@@ -75,8 +152,9 @@
 .twoCol strong,
 .cardBody strong {
   display: block;
-  color: #0f172a;
-  font-size: 0.88rem;
+  color: var(--md-ink);
+  font-size: 0.86rem;
+  font-weight: 800;
 }
 
 .meta {
@@ -86,15 +164,28 @@
   line-height: 1.4;
 }
 
-.muted {
+.unavailable {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f1f5f9;
   color: #64748b;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.bigStat {
+  margin: 8px 0 0;
+  color: var(--md-navy);
+  font-size: 1.25rem;
+  font-weight: 850;
 }
 
 .formDots {
   display: inline-flex;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .formDot {
@@ -105,22 +196,20 @@
   border-radius: 4px;
   font-size: 0.65rem;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 850;
+  color: #fff;
 }
 
 .formDot[data-result="W"] {
-  background: #d1fae5;
-  color: #047857;
+  background: #22c55e;
 }
 
 .formDot[data-result="D"] {
-  background: #fef3c7;
-  color: #b45309;
+  background: #3b82f6;
 }
 
 .formDot[data-result="L"] {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #ef4444;
 }
 
 .list {
@@ -145,7 +234,7 @@
 .probLabel {
   color: #334155;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .probTrack {
@@ -175,16 +264,9 @@
 }
 
 .probValue {
-  color: #0f172a;
+  color: var(--md-ink);
   font-size: 0.82rem;
   text-align: right;
-}
-
-.quality {
-  margin: 0;
-  color: #0f172a;
-  font-size: 1.35rem;
-  font-weight: 800;
 }
 
 .finishedNote {
@@ -194,45 +276,15 @@
   font-weight: 600;
 }
 
-.sources {
-  display: grid;
-  gap: 8px;
-  padding-top: 4px;
-  border-top: 1px dashed #cbd5e1;
-}
-
-.sources h3 {
-  margin: 0;
-  color: #0f172a;
-  font-size: 0.9rem;
-}
-
-.sources ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 6px;
-}
-
-.sources li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 12px;
-  color: #475569;
-  font-size: 0.78rem;
-}
-
-.sources time {
-  color: #64748b;
-  font-weight: 600;
-}
-
 @media (max-width: 900px) {
   .grid,
   .twoCol {
     grid-template-columns: 1fr;
+  }
+
+  .headRight {
+    justify-items: start;
+    text-align: left;
   }
 
   .probRow {
@@ -241,30 +293,25 @@
 }
 
 :global(html[data-theme="dark"]) .root {
-  border-color: #1e3348;
-  background: #0b1724;
+  --md-ink: #e2e8f0;
+  --md-muted: #94a3b8;
+  --md-line: #1e3348;
+  --md-soft: #102033;
+  --md-card: #0b1724;
+  --md-navy: #dbe7f5;
+  --md-blue: #4da3ff;
+
+  background: linear-gradient(180deg, #102033 0%, var(--md-card) 42%);
+  box-shadow: none;
 }
 
-:global(html[data-theme="dark"]) .card {
-  border-color: #1e3348;
-  background: #102033;
+:global(html[data-theme="dark"]) .card header {
+  background: #12263a;
+  border-bottom-color: #1e3348;
 }
 
-:global(html[data-theme="dark"]) .head h2,
-:global(html[data-theme="dark"]) .card header h3,
-:global(html[data-theme="dark"]) .twoCol strong,
-:global(html[data-theme="dark"]) .probValue,
-:global(html[data-theme="dark"]) .quality,
-:global(html[data-theme="dark"]) .sources h3 {
-  color: #e2e8f0;
-}
-
-:global(html[data-theme="dark"]) .head p,
-:global(html[data-theme="dark"]) .card header p,
-:global(html[data-theme="dark"]) .meta,
-:global(html[data-theme="dark"]) .muted,
-:global(html[data-theme="dark"]) .sources li,
-:global(html[data-theme="dark"]) .sources time {
+:global(html[data-theme="dark"]) .unavailable {
+  background: #12263a;
   color: #94a3b8;
 }
 
