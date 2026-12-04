@@ -5,6 +5,7 @@ import {
 import {
   prisma,
 } from "@/lib/prisma";
+import { findNeonTeamIdForApiFootballTeam } from "@/modules/importer/football/find-team";
 
 type ApiFootballFixturePlayer = {
   team: {
@@ -451,28 +452,21 @@ export async function importPlayerMatchPerformances(
         const teamData
         of response.response
       ) {
-        const databaseTeam =
-          await prisma.team.findUnique({
-            where: {
-              apiId:
-                teamData.team.id,
-            },
-
-            select: {
-              id:
-                true,
-            },
+        const databaseTeamId =
+          await findNeonTeamIdForApiFootballTeam({
+            apiId: teamData.team.id,
+            name: teamData.team.name,
           });
 
-        if (
-          !databaseTeam
-        ) {
+        if (!databaseTeamId) {
           console.log(
             `  Takım bulunamadı: ${teamData.team.name}`,
           );
 
           continue;
         }
+
+        const databaseTeam = { id: databaseTeamId };
 
         for (
           const sourcePlayer

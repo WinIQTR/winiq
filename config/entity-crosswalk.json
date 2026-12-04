@@ -1,0 +1,15 @@
+{
+  "version": "local-overlay",
+  "entities": [
+    {
+      "id": "winiq_team_galatasaray",
+      "kind": "team",
+      "name": "Galatasaray",
+      "aliases": ["Galatasaray AŞ", "Galatasaray AS"],
+      "externalIds": {
+        "api_football": "645",
+        "fotmob": "8636"
+      }
+    }
+  ]
+}

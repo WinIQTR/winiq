@@ -5,6 +5,7 @@ import {
 import {
   prisma,
 } from "@/lib/prisma";
+import { findNeonTeamIdForApiFootballTeam } from "@/modules/importer/football/find-team";
 
 type ApiLineupPlayer = {
   player: {
@@ -134,25 +135,21 @@ export async function importMatchLineupsFromApiFootball(
     const source
     of response.response
   ) {
-    const databaseTeam =
-      await prisma.team.findUnique({
-        where: {
-          apiId:
-            source.team.id,
-        },
-
-        select: {
-          id: true,
-        },
+    const databaseTeamId =
+      await findNeonTeamIdForApiFootballTeam({
+        apiId: source.team.id,
+        name: source.team.name,
       });
 
-    if (!databaseTeam) {
+    if (!databaseTeamId) {
       console.warn(
         `Takım DB'de bulunamadı: ${source.team.name} (${source.team.id})`,
       );
 
       continue;
     }
+
+    const databaseTeam = { id: databaseTeamId };
 
     /*
      * Confirmed lineup.

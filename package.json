@@ -36,6 +36,7 @@
     "test:strength-ratings-v4": "tsx src/modules/rating-engine/strength-ratings.selftest.ts",
     "test:rps-v4": "tsx src/modules/prediction-audit/rps.selftest.ts",
     "test:member-honesty-v4": "tsx src/modules/member-track-record/honesty.selftest.ts",
+    "test:entity-crosswalk-v4": "tsx src/modules/entity-crosswalk/crosswalk.selftest.ts",
     "test:track-record-v1": "tsx scripts/test-track-record-v1.ts",
     "test:archive": "tsx scripts/test-prediction-archive.ts",
     "verify:v1": "tsx scripts/verify-production-v1.ts",

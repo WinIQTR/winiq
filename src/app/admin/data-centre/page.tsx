@@ -9,6 +9,11 @@ const links = [
   { href: "/players", title: "Oyuncular", desc: "Kadro ve oyuncu istatistikleri." },
   { href: "/top-scorers", title: "Gol krallığı", desc: "Sezon golcüleri." },
   { href: "/admin/data-coverage", title: "Veri kapsamı", desc: "Import ve lig kapsama durumu." },
+  {
+    href: "/admin/data-centre/crosswalk",
+    title: "Entity crosswalk",
+    desc: "API-Football kimlik köprüsü / alias (Reep tarzı, yerel).",
+  },
 ] as const;
 
 export default async function AdminDataCentrePage() {
