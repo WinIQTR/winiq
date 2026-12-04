@@ -1279,6 +1279,11 @@ entries.push(
     en: "N under 5 — treat corner and shot rates carefully (small sample).",
     tr: "N<5 — korner ve şut oranlarını dikkatli okuyun (küçük örneklem).",
   },
+  { en: "Total goal bands", tr: "Toplam gol bantları" },
+  {
+    en: "N under 5 — treat score distribution rates carefully (small sample).",
+    tr: "N<5 — skor dağılımı oranlarını dikkatli okuyun (küçük örneklem).",
+  },
   { en: "Matches with a penalty", tr: "Penaltılı maç oranı" },
   { en: "Penalties scored", tr: "Gol olan penaltı" },
   { en: "Penalties taken / scored", tr: "Kullanılan / gol olan penaltı" },

@@ -918,6 +918,7 @@ export function calcSkorDagilimi(ctx: SideCtx, preferred = 10): SeriCategoryBloc
   let team1 = 0;
   let team2 = 0;
   let team3p = 0;
+  let btts = 0;
   const htMap = new Map<string, number>();
 
   for (const s of samples) {
@@ -933,6 +934,7 @@ export function calcSkorDagilimi(ctx: SideCtx, preferred = 10): SeriCategoryBloc
     if (total > 1.5) o15 += 1;
     if (total > 2.5) o25 += 1;
     if (total > 3.5) o35 += 1;
+    if (s.gf > 0 && s.ga > 0) btts += 1;
     if (s.gf === 0) team0 += 1;
     else if (s.gf === 1) team1 += 1;
     else if (s.gf === 2) team2 += 1;
@@ -1036,6 +1038,15 @@ export function calcSkorDagilimi(ctx: SideCtx, preferred = 10): SeriCategoryBloc
       labelEn: "Over 3.5",
       value: pctLabel(rate(o35, n)),
       rate: rate(o35, n),
+      sampleSize: n,
+      period,
+      scope: ctx.scope,
+    }),
+    makeStat({
+      key: "btts",
+      labelEn: "BTTS rate",
+      value: pctLabel(rate(btts, n)),
+      rate: rate(btts, n),
       sampleSize: n,
       period,
       scope: ctx.scope,

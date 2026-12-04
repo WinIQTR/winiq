@@ -217,6 +217,94 @@
   width: fit-content;
 }
 
+.cardTitle {
+  padding: 12px 14px 0;
+}
+
+.cardTitle h4 {
+  margin: 0;
+  color: #0b1f3a;
+  font-size: 0.92rem;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+}
+
+.scoreRow {
+  align-items: start;
+}
+
+.scoreCols,
+.meterCols,
+.teamGoalRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: min(100%, 280px);
+  justify-self: end;
+}
+
+.pillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-start;
+}
+
+.scorePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #eef3f9;
+  color: #0b1f3a;
+  font-size: 0.72rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.meterTrack {
+  height: 8px;
+  border-radius: 999px;
+  background: #e8eef7;
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #93c5fd;
+}
+
+.meterFill[data-tone="high"] {
+  background: #34d399;
+}
+
+.meterValue {
+  min-width: 40px;
+  color: #1d4ed8;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.meterValue[data-tone="high"] {
+  color: #15803d;
+}
+
+.meter[data-available="false"] .meterValue {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
 @media (max-width: 720px) {
   .team strong {
     font-size: 0.78rem;

@@ -219,6 +219,9 @@ function run() {
 
   const scores = calcSkorDagilimi(ctx, 5);
   assert.ok(scores.stats.some((s) => s.key === "o25" && s.available));
+  assert.ok(scores.stats.some((s) => s.key === "btts" && s.available));
+  assert.ok(scores.stats.some((s) => s.key === "top_scores" && s.available));
+  assert.ok(scores.notes[0]?.sourceEn.includes("Over 2.5"));
 
   const korner = calcKorner(ctx, 5);
   assert.equal(korner.available, true);
