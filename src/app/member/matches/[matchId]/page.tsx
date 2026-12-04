@@ -40,7 +40,6 @@ import { loadSeriNotlarWithCache } from "@/lib/seri-notlar";
 import { loadMatchSquadSignals } from "@/lib/squad-signals";
 import { buildTeamStreakFacts, type StreakFact } from "@/lib/team-streak-facts-shared";
 import { buildTeamSampleMaps } from "@/lib/team-streak-history";
-import { labelGoalLineMarket } from "@/modules/match-context-engine";
 import styles from "./member-match.module.css";
 
 export const dynamic = "force-dynamic";
@@ -374,6 +373,32 @@ export default async function MemberMatchDetailPage({
     ...(events.length ? [{ id: "events", label: tr("Events") }] : []),
   ];
 
+  const goalLine25 = matchContext?.goalLines?.find((line) => line.line === 2.5) ?? null;
+  const goalTendencyBadge = goalLine25
+    ? (() => {
+        const overPct = Math.round(goalLine25.overProb * 100);
+        const lean =
+          goalLine25.overProb < 0.48
+            ? ` → ${tr("Lean under 2.5")}`
+            : goalLine25.overProb > 0.55
+              ? ` → ${tr("Lean over 2.5")}`
+              : "";
+        return `${tr("Goal tendency")} · 2.5 · ${overPct}% ${tr("Over")}${lean}`;
+      })()
+    : null;
+  const eloSpread =
+    matchContext?.homeElo != null && matchContext.awayElo != null
+      ? Math.abs(matchContext.homeElo - matchContext.awayElo)
+      : null;
+  const eloFavouriteLabel =
+    matchContext?.homeElo != null && matchContext.awayElo != null
+      ? eloSpread != null && eloSpread < 40
+        ? tr("Even matchup")
+        : matchContext.homeElo > matchContext.awayElo
+          ? tr("Home favourite")
+          : tr("Away favourite")
+      : null;
+
   return (
     <main className={`${member.shell} member-plan-${user.plan.toLowerCase()}`}>
       <MemberPortalHeader plan={user.plan} active="home" memberName={user.name} />
@@ -408,7 +433,7 @@ export default async function MemberMatchDetailPage({
               <p className={styles.finishedStatus}>{tr("Match completed")}</p>
               <div className={`${styles.matchup} ${styles.matchupFinished}`}>
                 <div className={`${styles.team} ${styles.teamHome}`}>
-                  <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={36} />
+                  <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={40} />
                   <strong>{prediction.homeTeam}</strong>
                 </div>
                 <strong className={styles.finalScore} aria-label={tr("Final score")}>
@@ -416,7 +441,7 @@ export default async function MemberMatchDetailPage({
                 </strong>
                 <div className={`${styles.team} ${styles.teamAway}`}>
                   <strong>{prediction.awayTeam}</strong>
-                  <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={36} />
+                  <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={40} />
                 </div>
               </div>
               {winnerName ? (
@@ -447,114 +472,84 @@ export default async function MemberMatchDetailPage({
             </>
           ) : (
             <>
-              <div className={styles.matchup}>
-                <div className={`${styles.team} ${styles.teamHome}`}>
-                  <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={36} />
-                  <strong>{prediction.homeTeam}</strong>
+              <div className={styles.vsCard}>
+                <div className={styles.matchup}>
+                  <div className={`${styles.team} ${styles.teamHome}`}>
+                    <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={40} />
+                    <strong>{prediction.homeTeam}</strong>
+                  </div>
+                  <span className={styles.vsLine} aria-hidden />
+                  <MemberMatchLiveScore board={liveBoard} locale={locale} />
+                  {!liveBoard ||
+                  (liveBoard.homeScore == null &&
+                    liveBoard.status !== "LIVE" &&
+                    liveBoard.status !== "FINISHED") ? (
+                    <span className={styles.vs}>vs</span>
+                  ) : null}
+                  <span className={styles.vsLine} aria-hidden />
+                  <div className={`${styles.team} ${styles.teamAway}`}>
+                    <strong>{prediction.awayTeam}</strong>
+                    <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={40} />
+                  </div>
                 </div>
-                <span className={styles.vsLine} aria-hidden />
-                <MemberMatchLiveScore board={liveBoard} locale={locale} />
-                {!liveBoard ||
-                (liveBoard.homeScore == null &&
-                  liveBoard.status !== "LIVE" &&
-                  liveBoard.status !== "FINISHED") ? (
-                  <span className={styles.vs}>vs</span>
-                ) : null}
-                <span className={styles.vsLine} aria-hidden />
-                <div className={`${styles.team} ${styles.teamAway}`}>
-                  <strong>{prediction.awayTeam}</strong>
-                  <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={36} />
+
+                <div className={styles.metaRow}>
+                  <div className={styles.leagueRow}>
+                    {league?.logoUrl ? (
+                      <Image
+                        className={styles.leagueLogo}
+                        src={league.logoUrl}
+                        alt=""
+                        width={16}
+                        height={16}
+                      />
+                    ) : null}
+                    <span>
+                      {prediction.leagueName}
+                      {ACTIVE_SEASON_YEAR ? ` · ${ACTIVE_SEASON_YEAR}` : ""}
+                    </span>
+                  </div>
+                  <span className={styles.metaSep} aria-hidden>
+                    |
+                  </span>
+                  <div className={styles.kick}>
+                    <span>{kickoffLabel}</span>
+                  </div>
                 </div>
               </div>
 
-              <div className={styles.metaRow}>
-                <div className={styles.leagueRow}>
-                  {league?.logoUrl ? (
-                    <Image
-                      className={styles.leagueLogo}
-                      src={league.logoUrl}
-                      alt=""
-                      width={16}
-                      height={16}
-                    />
-                  ) : null}
-                  <span>
-                    {prediction.leagueName}
-                    {ACTIVE_SEASON_YEAR ? ` · ${ACTIVE_SEASON_YEAR}` : ""}
-                  </span>
-                </div>
-                <span className={styles.metaSep} aria-hidden>
-                  ·
-                </span>
-                <div className={styles.kick}>
-                  <span>{kickoffLabel}</span>
-                </div>
-              </div>
               {matchContext ? (
-                <div className={styles.chipRow}>
-                  <span className={styles.metaChip}>
-                    {matchContext.predictionMode === "lineup_known_prediction"
-                      ? tr("Lineup-known mode")
-                      : tr("Early prediction mode")}
-                  </span>
-                  {matchContext.venue.isNeutral ? (
-                    <span className={styles.metaChip}>{tr("Neutral venue")}</span>
-                  ) : null}
-                  {matchContext.venue.hostCountry ? (
-                    <span className={styles.metaChip}>
-                      {tr("Host")}: {matchContext.venue.hostCountry}
+                <section className={styles.infoSection} aria-labelledby="match-info-heading">
+                  <h2 id="match-info-heading" className={styles.infoHeading}>
+                    {tr("Match info")}
+                  </h2>
+                  <div className={styles.badgeRow}>
+                    <span className={styles.infoBadge}>
+                      {matchContext.predictionMode === "lineup_known_prediction"
+                        ? tr("Lineup-known mode")
+                        : tr("Early prediction mode")}
                     </span>
-                  ) : null}
-                  {matchContext.homeElo != null && matchContext.awayElo != null ? (
-                    <span className={styles.metaChip}>
-                      Elo {Math.round(matchContext.homeElo)}–{Math.round(matchContext.awayElo)}
-                      {" · "}
-                      {Math.abs(matchContext.homeElo - matchContext.awayElo) < 40
-                        ? tr("Even matchup")
-                        : matchContext.homeElo > matchContext.awayElo
-                          ? tr("Home favourite")
-                          : tr("Away favourite")}
-                    </span>
-                  ) : null}
-                  {matchContext.goalLines?.find((line) => line.line === 2.5) ? (
-                    <span className={styles.metaChip}>
-                      {tr("Goals 2.5")} ·{" "}
-                      {(
-                        (matchContext.goalLines.find((line) => line.line === 2.5)?.overProb ??
-                          0) * 100
-                      ).toFixed(0)}
-                      % {tr("Over")}
-                      {(matchContext.goalLines.find((line) => line.line === 2.5)?.overProb ??
-                        0) < 0.48
-                        ? ` → ${tr("Lean under 2.5")}`
-                        : (matchContext.goalLines.find((line) => line.line === 2.5)
-                              ?.overProb ?? 0) > 0.55
-                          ? ` → ${tr("Lean over 2.5")}`
-                          : ""}
-                    </span>
-                  ) : null}
-                  {matchContext.goalLines
-                    ?.filter(
-                      (line) =>
-                        line.highlighted &&
-                        /* Dedicated Goals 2.5 lean pill above already covers this line. */
-                        line.line !== 2.5,
-                    )
-                    .map((line) => (
-                      <span className={styles.metaChip} key={line.line}>
-                        {labelGoalLineMarket(line.line, "over")}{" "}
-                        {(line.overProb * 100).toFixed(0)}%
+                    {matchContext.venue.isNeutral ? (
+                      <span className={styles.infoBadge}>{tr("Neutral venue")}</span>
+                    ) : matchContext.venue.homeAdvantageFactor > 0 ? (
+                      <span className={styles.infoBadge}>{tr("Home advantage")}</span>
+                    ) : null}
+                    {matchContext.homeElo != null &&
+                    matchContext.awayElo != null &&
+                    eloFavouriteLabel ? (
+                      <span className={styles.infoBadge}>
+                        {tr("Elo favourite")} · {Math.round(matchContext.homeElo)}–
+                        {Math.round(matchContext.awayElo)} · {eloFavouriteLabel}
                       </span>
-                    ))}
-                  {matchContext.monteCarloCheck ? (
-                    <span className={styles.metaChip}>
-                      MC{" "}
-                      {matchContext.monteCarloCheck.withinTolerance
-                        ? tr("aligned")
-                        : tr("check")}
-                    </span>
-                  ) : null}
-                </div>
+                    ) : null}
+                    {goalTendencyBadge ? (
+                      <span className={styles.infoBadge}>{goalTendencyBadge}</span>
+                    ) : null}
+                    {matchContext.monteCarloCheck?.withinTolerance ? (
+                      <span className={styles.infoBadge}>{tr("Model aligned")}</span>
+                    ) : null}
+                  </div>
+                </section>
               ) : null}
             </>
           )}
