@@ -329,21 +329,19 @@ export function calcGenelForm(ctx: SideCtx, preferred = 10): SeriCategoryBlock {
       scope: ctx.scope,
     }),
   );
-  if (c.btts / c.n >= 0.6) {
-    notes.push(
-      makeNote({
-        sourceEn: "BTTS in {k} of last {n} matches ({pct}).",
-        vars: {
-          k: String(c.btts),
-          n: String(c.n),
-          pct: pctLabel(rate(c.btts, c.n)) ?? "",
-        },
-        sampleSize: c.n,
-        period,
-        scope: ctx.scope,
-      }),
-    );
-  }
+  notes.push(
+    makeNote({
+      sourceEn: "BTTS in {k} of last {n} matches ({pct}).",
+      vars: {
+        k: String(c.btts),
+        n: String(c.n),
+        pct: pctLabel(rate(c.btts, c.n)) ?? "",
+      },
+      sampleSize: c.n,
+      period,
+      scope: ctx.scope,
+    }),
+  );
   if (c.clean / c.n >= 0.4) {
     notes.push(
       makeNote({

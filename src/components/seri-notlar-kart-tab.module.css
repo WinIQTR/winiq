@@ -305,6 +305,95 @@
   font-weight: 600;
 }
 
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 2px 2px 0;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 850;
+  color: #fff;
+}
+
+.legend [data-result="G"] i {
+  background: #22c55e;
+}
+
+.legend [data-result="B"] i {
+  background: #3b82f6;
+}
+
+.legend [data-result="M"] i {
+  background: #ef4444;
+}
+
+.formCell {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.formSquares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.formSquare {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.formSquare[data-result="G"] {
+  background: #22c55e;
+}
+
+.formSquare[data-result="B"] {
+  background: #3b82f6;
+}
+
+.formSquare[data-result="M"] {
+  background: #ef4444;
+}
+
+.formSummary {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #eef3f9;
+  color: #0b1f3a;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
 @media (max-width: 720px) {
   .team strong {
     font-size: 0.78rem;

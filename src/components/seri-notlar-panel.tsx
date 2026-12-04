@@ -13,6 +13,7 @@ import type {
   SeriTeamBundle,
 } from "@/lib/seri-notlar/types";
 
+import { SeriNotlarGenelTab } from "@/components/seri-notlar-genel-tab";
 import { SeriNotlarKartTab } from "@/components/seri-notlar-kart-tab";
 import { SeriNotlarKornerSutTab } from "@/components/seri-notlar-korner-sut-tab";
 import { SeriNotlarSkorDagilimiTab } from "@/components/seri-notlar-skor-dagilimi-tab";
@@ -433,7 +434,17 @@ export function SeriNotlarPanel({
         </div>
       ) : null}
 
-      {activeTab === "kart" ? (
+      {activeTab === "genel" ? (
+        <SeriNotlarGenelTab
+          homeTeam={report.homeTeam}
+          awayTeam={report.awayTeam}
+          homeLogoUrl={homeLogoUrl}
+          awayLogoUrl={awayLogoUrl}
+          homeBlock={homeBlock}
+          awayBlock={awayBlock}
+          t={t}
+        />
+      ) : activeTab === "kart" ? (
         <SeriNotlarKartTab
           homeTeam={report.homeTeam}
           awayTeam={report.awayTeam}
@@ -499,7 +510,7 @@ export function SeriNotlarPanel({
       )}
 
       <footer className={styles.footer}>
-        {activeTab === "kart" || activeTab === "korner" || activeTab === "skor_dagilimi" ? null : (homeBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ||
+        {activeTab === "genel" || activeTab === "kart" || activeTab === "korner" || activeTab === "skor_dagilimi" ? null : (homeBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ||
         (awayBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ? (
           <button type="button" className={styles.moreLink} onClick={() => setExpanded((v) => !v)}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>

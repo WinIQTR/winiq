@@ -1284,6 +1284,13 @@ entries.push(
     en: "N under 5 — treat score distribution rates carefully (small sample).",
     tr: "N<5 — skor dağılımı oranlarını dikkatli okuyun (küçük örneklem).",
   },
+  {
+    en: "N under 5 — treat general form rates carefully (small sample).",
+    tr: "N<5 — genel form oranlarını dikkatli okuyun (küçük örneklem).",
+  },
+  { en: "Win", tr: "Galibiyet" },
+  { en: "Draw", tr: "Beraberlik" },
+  { en: "Loss", tr: "Mağlubiyet" },
   { en: "Matches with a penalty", tr: "Penaltılı maç oranı" },
   { en: "Penalties scored", tr: "Gol olan penaltı" },
   { en: "Penalties taken / scored", tr: "Kullanılan / gol olan penaltı" },

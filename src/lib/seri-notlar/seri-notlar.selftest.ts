@@ -191,8 +191,9 @@ function run() {
   assert.equal(genel.available, true);
   assert.equal(genel.meta.sampleSize, 5);
   assert.ok(genel.stats.some((s) => s.key === "form" && s.available));
-  assert.ok(genel.notes.length >= 1);
+  assert.ok(genel.notes.length >= 2);
   assert.ok(formatNote(genel.notes[0]!).includes("Galatasaray"));
+  assert.ok(genel.notes.some((note) => note.sourceEn.includes("BTTS")));
 
   const saha = calcSaha(ctx, 5);
   assert.equal(saha.available, true);
