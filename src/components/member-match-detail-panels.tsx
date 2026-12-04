@@ -73,6 +73,23 @@ export function MemberMatchLiveScore({
 
 type TabMeta = { id: string; label: string };
 
+const MARKETS_HASH = "#match-prediction-markets";
+
+function openMarketsAnchor() {
+  if (typeof window === "undefined") return false;
+  return window.location.hash === MARKETS_HASH;
+}
+
+function scrollToMarketsAnchor() {
+  if (typeof window === "undefined") return;
+  window.requestAnimationFrame(() => {
+    document.getElementById("match-prediction-markets")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  });
+}
+
 export function MemberMatchDetailTabs({
   tabs,
   children,
@@ -80,13 +97,31 @@ export function MemberMatchDetailTabs({
   tabs: TabMeta[];
   children: ReactNode;
 }) {
-  const [active, setActive] = useState(tabs[0]?.id ?? "summary");
+  const [active, setActive] = useState(() =>
+    openMarketsAnchor() && tabs.some((tab) => tab.id === "summary")
+      ? "summary"
+      : (tabs[0]?.id ?? "summary"),
+  );
 
   useEffect(() => {
     if (!tabs.some((tab) => tab.id === active) && tabs[0]) {
       setActive(tabs[0].id);
     }
   }, [active, tabs]);
+
+  useEffect(() => {
+    const focusMarkets = () => {
+      if (!openMarketsAnchor()) return;
+      if (tabs.some((tab) => tab.id === "summary")) {
+        setActive("summary");
+      }
+      scrollToMarketsAnchor();
+    };
+
+    focusMarkets();
+    window.addEventListener("hashchange", focusMarkets);
+    return () => window.removeEventListener("hashchange", focusMarkets);
+  }, [tabs]);
 
   if (!tabs.length) return null;
 

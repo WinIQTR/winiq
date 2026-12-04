@@ -287,7 +287,11 @@ export function MemberMatchMarkets({
   const modelProbHint = t("Model probability (%) and fair odds for this match.");
 
   return (
-    <section className={styles.wrap} aria-label={t("Match prediction markets")}>
+    <section
+      id="match-prediction-markets"
+      className={styles.wrap}
+      aria-label={t("Match prediction markets")}
+    >
       <header className={styles.head}>
         <div className={styles.headCopy}>
           <h2 className={styles.title}>{t("Match prediction markets")}</h2>

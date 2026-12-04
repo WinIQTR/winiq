@@ -850,6 +850,25 @@
   font-weight: 600;
 }
 
+.marketsJump {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f8fbff;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.marketsJump a {
+  color: #0f3d6e;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* —— Recommended top 3 —— */
 .recCard {
   border: 1px solid #e5e7eb;
@@ -1176,6 +1195,7 @@
 }
 
 :global(html[data-theme="dark"]) .notice,
+:global(html[data-theme="dark"]) .marketsJump,
 :global(html[data-theme="dark"]) .pickBox,
 :global(html[data-theme="dark"]) .recHeadIcon,
 :global(html[data-theme="dark"]) .recRank,
@@ -1185,6 +1205,10 @@
   background: #121f34;
   border-color: rgba(70, 110, 170, 0.35);
   color: #c5d5ea;
+}
+
+:global(html[data-theme="dark"]) .marketsJump a {
+  color: #93c5fd;
 }
 
 :global(html[data-theme="dark"]) .h2hRow {

@@ -1591,6 +1591,11 @@ entries.push(
   { en: "Night", tr: "Gece" },
   { en: "Match prediction markets", tr: "Maç Tahmin Pazarları" },
   { en: "Model probability (%) and fair odds for this match.", tr: "Bu maç için model olasılığı (%) ve adil oranlar." },
+  {
+    en: "Model markets with fair odds are on the Summary tab.",
+    tr: "Model olasılığı ve adil oranlar Özet sekmesinde.",
+  },
+  { en: "Open match prediction markets", tr: "Maç tahmin pazarlarını aç" },
   { en: "Market filters", tr: "Pazar filtreleri" },
   { en: "Model probability", tr: "Model olasılığı" },
   { en: "Pre-match probability", tr: "Maç öncesi olasılık" },

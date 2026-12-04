@@ -982,11 +982,12 @@ export default async function MemberMatchDetailPage({
 
           <div data-tab="odds" className={styles.tabStack}>
             {showOdds ? (
-              <MemberMatchMarkets
-                groups={groups}
-                finalHomeScore={finalHomeScore}
-                finalAwayScore={finalAwayScore}
-              />
+              <p className={styles.marketsJump}>
+                {tr("Model markets with fair odds are on the Summary tab.")}{" "}
+                <a href="#match-prediction-markets">
+                  {tr("Open match prediction markets")}
+                </a>
+              </p>
             ) : null}
             <OddsResearchMatchSection matchId={matchId} />
             <details className={styles.catalogWrap} open>
