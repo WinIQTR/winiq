@@ -525,6 +525,21 @@ export async function runPredictionArchiveAutomation(): Promise<
     );
   }
 
+  // Seri Notlar: rebuild descriptive streak/stat cache after results settle.
+  // Failures keep last good cache; never blocks archive publication.
+  try {
+    const { refreshSeriNotlarCache } = await import("@/lib/seri-notlar/refresh");
+    const seriLog = await refreshSeriNotlarCache();
+    console.log(
+      `[seri-notlar] cache refresh processed=${seriLog.processed} missing=${seriLog.missing} errors=${seriLog.errors.length}`,
+    );
+  } catch (error) {
+    console.error(
+      "[seri-notlar] cache refresh skipped:",
+      error instanceof Error ? error.message : error,
+    );
+  }
+
   return {
     publication,
     settlement,

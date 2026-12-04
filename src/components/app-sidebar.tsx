@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { useLanguage } from "@/components/language-provider";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -31,7 +32,7 @@ const groups: NavGroup[] = [
       { href: "/operations", label: "Operations" },
       { href: "/admin/coupon-success", label: "Coupon success %" },
       { href: "/admin/data-centre", label: "Data centre" },
-      { href: "/admin/odds-research", label: "Oran Araştırması" },
+      { href: "/admin/odds-research", label: "Odds Research" },
     ],
   },
   {
@@ -49,12 +50,13 @@ const groups: NavGroup[] = [
 
 function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   return (
-    <nav className="nav admin-nav-groups">
+    <nav className="nav admin-nav-groups" aria-label={t("Admin navigation")}>
       {groups.map((group) => (
         <div className="nav-group" key={group.title}>
-          <p className="nav-group-title">{group.title}</p>
+          <p className="nav-group-title">{t(group.title)}</p>
           {group.items.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -65,7 +67,7 @@ function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
                 className={active ? "nav-item nav-item-active" : "nav-item"}
                 onClick={onNavigate}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
@@ -76,6 +78,7 @@ function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function BrandBlock() {
+  const { t } = useLanguage();
   return (
     <div className="brand">
       <div className="brand-mark" data-no-translate>
@@ -83,13 +86,14 @@ function BrandBlock() {
       </div>
       <div>
         <strong data-no-translate>WINIQ</strong>
-        <span>Admin centre</span>
+        <span>{t("Admin centre")}</span>
       </div>
     </div>
   );
 }
 
 export function AppSidebar() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const drawerId = useId();
   const pathname = usePathname();
@@ -115,7 +119,7 @@ export function AppSidebar() {
   return (
     <>
       {/* Desktop sticky sidebar */}
-      <aside className="sidebar sidebar-desktop" aria-label="Admin navigation">
+      <aside className="sidebar sidebar-desktop" aria-label={t("Admin navigation")}>
         <div>
           <BrandBlock />
           <NavGroups />
@@ -149,7 +153,7 @@ export function AppSidebar() {
             className="admin-mobile-menu-btn"
             aria-expanded={open}
             aria-controls={drawerId}
-            aria-label="Open admin menu"
+            aria-label={t("Open admin menu")}
             onClick={() => setOpen(true)}
           >
             <span aria-hidden>☰</span>
@@ -162,13 +166,13 @@ export function AppSidebar() {
           <button
             type="button"
             className="admin-mobile-drawer-backdrop"
-            aria-label="Close admin menu"
+            aria-label={t("Close admin menu")}
             onClick={() => setOpen(false)}
           />
           <aside
             className="admin-mobile-drawer"
             id={drawerId}
-            aria-label="Admin menu"
+            aria-label={t("Admin menu")}
           >
             <div className="admin-mobile-drawer-head">
               <BrandBlock />
@@ -177,7 +181,7 @@ export function AppSidebar() {
                 className="admin-mobile-drawer-close"
                 onClick={() => setOpen(false)}
               >
-                Close
+                {t("Close")}
               </button>
             </div>
             <NavGroups onNavigate={() => setOpen(false)} />

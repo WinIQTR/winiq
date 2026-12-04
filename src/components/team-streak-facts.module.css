@@ -1,9 +1,80 @@
 .root {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--border, #2a3344) 80%, transparent);
   background: color-mix(in srgb, var(--panel, #121826) 88%, transparent);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.strip {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.stripLabel {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: #7eb6ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stripLabel svg {
+  flex: 0 0 auto;
+  color: inherit;
+}
+
+.stripSep {
+  flex: 0 0 auto;
+  width: 1px;
+  align-self: stretch;
+  min-height: 18px;
+  background: rgba(126, 182, 255, 0.28);
+}
+
+.stripBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.strip .marqueeItem {
+  font-size: 0.8rem;
+  color: #d7e7ff;
+}
+
+.strip .empty {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+:global(html[data-theme="light"]) .stripLabel,
+:global(html:not([data-theme])) .stripLabel {
+  color: #1d4ed8;
+}
+
+:global(html[data-theme="light"]) .stripSep,
+:global(html:not([data-theme])) .stripSep {
+  background: #bfdbfe;
+}
+
+:global(html[data-theme="light"]) .strip .marqueeItem,
+:global(html:not([data-theme])) .strip .marqueeItem {
+  color: #1e293b;
 }
 
 .head {
@@ -29,19 +100,80 @@
   white-space: nowrap;
 }
 
-.list {
-  margin: 0;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 4px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.list li {
-  margin: 0;
+.marquee {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.marqueeViewport {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+}
+
+.marqueeTrack {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: max-content;
+  max-width: none;
+  gap: 0;
+  animation: streak-marquee var(--marquee-duration, 28s) linear infinite;
+  will-change: transform;
+}
+
+.marqueeSequence {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.marqueeItem {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
   font-size: 0.84rem;
   line-height: 1.35;
   color: var(--text, #e8eef6);
+}
+
+.marqueeSep {
+  display: inline-block;
+  margin: 0 0.7em;
+  color: color-mix(in srgb, var(--muted, #9aa6b2) 85%, transparent);
+  font-weight: 600;
+}
+
+.marqueeText {
+  display: inline;
 }
 
 .empty {
@@ -57,12 +189,61 @@
   color: var(--muted, #9aa6b2);
 }
 
+@keyframes streak-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marqueeViewport:hover .marqueeTrack {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeViewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    mask-image: none;
+    scrollbar-width: thin;
+  }
+
+  .marqueeTrack {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+
+  .marqueeSequence[data-copy="dup"] {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .root {
     padding: 9px 10px;
   }
 
-  .list li {
+  .marqueeItem {
     font-size: 0.8rem;
+  }
+
+  .marqueeSep {
+    margin: 0 0.55em;
+  }
+
+  /* Keep SON MAÇLARDAN | facts on one row (marquee clips); do not stack title over facts */
+  .strip {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .stripLabel {
+    font-size: 10px;
   }
 }

@@ -384,7 +384,8 @@ export function MemberPredictionsBoard({
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [kickWindow, setKickWindow] = useState<"all" | "2h" | "30m">("all");
-  const [sortByPct, setSortByPct] = useState(false);
+  /** Default: model probability high → low; toggle off for kickoff order. */
+  const [sortByPct, setSortByPct] = useState(true);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const [prophitFilter, setProphitFilter] =
@@ -890,9 +891,10 @@ export function MemberPredictionsBoard({
                         <div className={styles.cardHead}>
                           <div className={styles.league}>
                             <span className={styles.leagueFlag}>{leagueFlagCode(item.leagueName)}</span>
-                            <span>{item.leagueName}</span>
+                            <span className={styles.leagueName}>{item.leagueName}</span>
                           </div>
                           <div className={styles.headActions}>
+                            <span className={styles.headMetaSep} aria-hidden="true" />
                             {status || score ? (
                               <span
                                 className={styles.liveBadge}
@@ -931,7 +933,7 @@ export function MemberPredictionsBoard({
                               <TeamLogo src={item.homeTeamLogo} name={item.homeTeam} />
                               <strong>{item.homeTeam}</strong>
                             </div>
-                            <span className={styles.versus}>
+                            <span className={styles.versus} data-score={score ? "true" : "false"}>
                               {score ? score : "VS"}
                             </span>
                             <div className={styles.team}>
@@ -940,9 +942,10 @@ export function MemberPredictionsBoard({
                             </div>
                           </div>
 
-                          <div className={styles.pickChip}>
-                            <span>{chip.market}</span>
-                            <strong>{chip.tip}</strong>
+                          <div className={styles.pickBlock}>
+                            <span className={styles.pickBlockLabel}>{t("Prediction (market)")}</span>
+                            <span className={styles.pickMarket}>{chip.market}</span>
+                            <span className={styles.pickSelection}>{chip.tip}</span>
                           </div>
 
                           <MemberProphitWhy drivers={whyDrivers} />
@@ -986,12 +989,15 @@ export function MemberPredictionsBoard({
                             </div>
                           </div>
 
-                          <MarketLineMoveBlock locked={!showOdds} move={lineMove} />
+                          <div className={styles.lineCol}>
+                            <MarketLineMoveBlock locked={!showOdds} move={lineMove} />
+                          </div>
                         </div>
 
                         <div className={styles.cardFoot}>
                           {item.streakFacts?.length || item.streakFactsInsufficient ? (
                             <TeamStreakFacts
+                              variant="strip"
                               facts={(item.streakFacts ?? []) as StreakFact[]}
                               insufficient={Boolean(
                                 item.streakFactsInsufficient &&
@@ -1004,9 +1010,13 @@ export function MemberPredictionsBoard({
                           ) : insight ? (
                             <p className={styles.analysis}>
                               <IconChart />
+                              <span className={styles.analysisLabel}>{t("Recent form notes")}</span>
+                              <span className={styles.analysisSep} aria-hidden="true" />
                               <span>{insight}</span>
                             </p>
-                          ) : null}
+                          ) : (
+                            <span className={styles.footGrow} aria-hidden="true" />
+                          )}
                           <Link className={styles.analysisLink} href={matchHref(item.matchId)}>
                             {t("View match analysis")} →
                           </Link>

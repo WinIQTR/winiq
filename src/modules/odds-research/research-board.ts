@@ -1,7 +1,12 @@
+import { sortOddsResearchRowsByDeviation } from "./board-view";
 import {
-  filterOddsResearchRowsByTimeScope,
-  sortOddsResearchRowsByDeviation,
-} from "./board-view";
+  DEFAULT_ODDS_RESEARCH_DAYS_AHEAD,
+  DEFAULT_ODDS_RESEARCH_DAYS_BACK,
+  filterOddsResearchRows,
+  resolveOddsResearchDaysAhead,
+  resolveOddsResearchDaysBack,
+  resolveOddsResearchTimeScope,
+} from "./board-filters";
 import {
   INSUFFICIENT_BOOKS_MESSAGE,
   NO_COVERAGE_MESSAGE,
@@ -29,20 +34,16 @@ import type {
   OddsResearchBoardFilters,
   OddsResearchConfig,
   OddsResearchRow,
-  OddsResearchTimeScope,
 } from "./types";
 
-/** Default: all upcoming kickoffs with stored odds (not “this week only”). */
-export const DEFAULT_ODDS_RESEARCH_DAYS_AHEAD = 60;
-
-function istanbulDateKey(date: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Istanbul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
-}
+export {
+  DEFAULT_ODDS_RESEARCH_DAYS_AHEAD,
+  DEFAULT_ODDS_RESEARCH_DAYS_BACK,
+  filterOddsResearchRows,
+  resolveOddsResearchDaysAhead,
+  resolveOddsResearchDaysBack,
+  resolveOddsResearchTimeScope,
+} from "./board-filters";
 
 function buildRowFromBucket(options: {
   key: string;
@@ -290,83 +291,27 @@ export function buildOddsResearchRows(options: {
   return sortOddsResearchRowsByDeviation(rows);
 }
 
-export function resolveOddsResearchDaysAhead(raw?: number | null): number {
-  if (raw != null && Number.isFinite(raw) && raw > 0) {
-    return Math.min(Math.floor(raw), 120);
-  }
-  const fromEnv = Number.parseInt(process.env.ODDS_RESEARCH_DAYS_AHEAD ?? "", 10);
-  if (Number.isInteger(fromEnv) && fromEnv > 0) {
-    return Math.min(fromEnv, 120);
-  }
-  return DEFAULT_ODDS_RESEARCH_DAYS_AHEAD;
-}
-
-export function filterOddsResearchRows(
-  rows: readonly OddsResearchRow[],
-  filters: OddsResearchBoardFilters,
-  now: Date = new Date(),
-): OddsResearchRow[] {
-  const team = filters.teamQuery?.trim().toLowerCase() ?? "";
-  const book = filters.bookmakerQuery?.trim().toLowerCase() ?? "";
-  const timeScope: OddsResearchTimeScope =
-    filters.timeScope === "past" || filters.timeScope === "all"
-      ? filters.timeScope
-      : "future";
-
-  const scoped = filterOddsResearchRowsByTimeScope(rows, timeScope, now);
-
-  return sortOddsResearchRowsByDeviation(
-    scoped.filter((row) => {
-      if (filters.matchId != null && row.matchId !== filters.matchId) return false;
-      if (
-        filters.leagueApiId != null &&
-        row.leagueApiId !== filters.leagueApiId
-      ) {
-        return false;
-      }
-      if (filters.marketKey && row.marketKey !== filters.marketKey) return false;
-      if (filters.dateKey && istanbulDateKey(row.kickoffAt) !== filters.dateKey) {
-        return false;
-      }
-      if (team) {
-        const hay = `${row.homeTeam} ${row.awayTeam}`.toLowerCase();
-        if (!hay.includes(team)) return false;
-      }
-      if (book) {
-        const names = [
-          row.bestBookmakerName ?? "",
-          ...row.quotes.map((quote) => quote.bookmakerName),
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!names.includes(book)) return false;
-      }
-      return true;
-    }),
-  );
-}
-
 export async function loadOddsResearchBoard(options?: {
   filters?: OddsResearchBoardFilters;
   config?: Partial<OddsResearchConfig>;
   now?: Date;
   /**
    * Days ahead for kickoff upper bound when matchIds not set.
-   * Default covers all typical upcoming odds (future-all), not “this week only”.
-   * Pass a large value or rely on env; past matches stay out unless timeScope=past|all.
+   * Default ~30 days upcoming (month window), not “this week only”.
    */
   daysAhead?: number;
+  /** Days of recent past included in the default month window. */
+  daysBack?: number;
 }): Promise<OddsResearchBoard> {
   const now = options?.now ?? new Date();
   const config = resolveOddsResearchConfig(options?.config);
   const daysAhead = resolveOddsResearchDaysAhead(options?.daysAhead);
+  const daysBack = resolveOddsResearchDaysBack(options?.daysBack);
   const windowEnd = new Date(now.getTime() + daysAhead * 24 * 60 * 60 * 1000);
+  const windowStart = new Date(now.getTime() - daysBack * 24 * 60 * 60 * 1000);
 
   const matchIdFilter = options?.filters?.matchId;
-  const timeScope: OddsResearchTimeScope =
-    options?.filters?.timeScope === "past" || options?.filters?.timeScope === "all"
-      ? options.filters.timeScope
-      : "future";
+  const timeScope = resolveOddsResearchTimeScope(options?.filters?.timeScope);
 
   let fromKickoff: Date | undefined;
   let toKickoff: Date | undefined;
@@ -374,14 +319,14 @@ export async function loadOddsResearchBoard(options?: {
     fromKickoff = undefined;
     toKickoff = undefined;
   } else if (timeScope === "past") {
-    fromKickoff = undefined;
+    fromKickoff = windowStart;
     toKickoff = now;
-  } else if (timeScope === "all") {
-    fromKickoff = undefined;
+  } else if (timeScope === "future") {
+    fromKickoff = now;
     toKickoff = windowEnd;
   } else {
-    // future-all upcoming (default): not limited to “this week”.
-    fromKickoff = now;
+    // Default month window: recent past + upcoming ~30 days.
+    fromKickoff = windowStart;
     toKickoff = windowEnd;
   }
 
@@ -409,6 +354,7 @@ export async function loadOddsResearchBoard(options?: {
     }),
     options?.filters ?? {},
     now,
+    { daysAhead, daysBack },
   );
 
   return {

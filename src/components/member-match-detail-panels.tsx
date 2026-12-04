@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Children,
   isValidElement,
@@ -22,6 +24,13 @@ import {
 
 import styles from "../app/member/matches/[matchId]/member-match.module.css";
 
+/** Client-safe href helper (keep out of server-only member-match-nav). */
+function matchNavHref(matchId: number, keepQuery: string): string {
+  return keepQuery
+    ? `/member/matches/${matchId}?${keepQuery}`
+    : `/member/matches/${matchId}`;
+}
+
 export function MemberMatchFavoriteButton({ matchId }: { matchId: number }) {
   const { t } = useLanguage();
   const [on, setOn] = useState(false);
@@ -41,6 +50,75 @@ export function MemberMatchFavoriteButton({ matchId }: { matchId: number }) {
     >
       {on ? "★" : "☆"}
     </button>
+  );
+}
+
+function isTypingTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return target.isContentEditable;
+}
+
+/** Prev / next match links + ← / → keyboard shortcuts (ignores form fields). */
+export function MemberMatchPrevNext({
+  prevId,
+  nextId,
+  keepQuery = "",
+}: {
+  prevId: number | null;
+  nextId: number | null;
+  keepQuery?: string;
+}) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const prevHref = prevId != null ? matchNavHref(prevId, keepQuery) : null;
+  const nextHref = nextId != null ? matchNavHref(nextId, keepQuery) : null;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      if (isTypingTarget(event.target)) return;
+      if (event.key === "ArrowLeft" && prevHref) {
+        event.preventDefault();
+        router.push(prevHref);
+      } else if (event.key === "ArrowRight" && nextHref) {
+        event.preventDefault();
+        router.push(nextHref);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router, prevHref, nextHref]);
+
+  if (!prevHref && !nextHref) return null;
+
+  return (
+    <nav className={styles.matchNav} aria-label={t("Match navigation")}>
+      {prevHref ? (
+        <Link className={styles.matchNavLink} href={prevHref} prefetch={false}>
+          ← {t("Previous")}
+        </Link>
+      ) : (
+        <span className={styles.matchNavDisabled} aria-disabled="true">
+          ← {t("Previous")}
+        </span>
+      )}
+      <span className={styles.matchNavSep} aria-hidden>
+        |
+      </span>
+      {nextHref ? (
+        <Link className={styles.matchNavLink} href={nextHref} prefetch={false}>
+          {t("Next")} →
+        </Link>
+      ) : (
+        <span className={styles.matchNavDisabled} aria-disabled="true">
+          {t("Next")} →
+        </span>
+      )}
+    </nav>
   );
 }
 
@@ -73,6 +151,23 @@ export function MemberMatchLiveScore({
 
 type TabMeta = { id: string; label: string };
 
+const MARKETS_HASH = "#match-prediction-markets";
+
+function openMarketsAnchor() {
+  if (typeof window === "undefined") return false;
+  return window.location.hash === MARKETS_HASH;
+}
+
+function scrollToMarketsAnchor() {
+  if (typeof window === "undefined") return;
+  window.requestAnimationFrame(() => {
+    document.getElementById("match-prediction-markets")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  });
+}
+
 export function MemberMatchDetailTabs({
   tabs,
   children,
@@ -80,13 +175,31 @@ export function MemberMatchDetailTabs({
   tabs: TabMeta[];
   children: ReactNode;
 }) {
-  const [active, setActive] = useState(tabs[0]?.id ?? "summary");
+  const [active, setActive] = useState(() =>
+    openMarketsAnchor() && tabs.some((tab) => tab.id === "summary")
+      ? "summary"
+      : (tabs[0]?.id ?? "summary"),
+  );
 
   useEffect(() => {
     if (!tabs.some((tab) => tab.id === active) && tabs[0]) {
       setActive(tabs[0].id);
     }
   }, [active, tabs]);
+
+  useEffect(() => {
+    const focusMarkets = () => {
+      if (!openMarketsAnchor()) return;
+      if (tabs.some((tab) => tab.id === "summary")) {
+        setActive("summary");
+      }
+      scrollToMarketsAnchor();
+    };
+
+    focusMarkets();
+    window.addEventListener("hashchange", focusMarkets);
+    return () => window.removeEventListener("hashchange", focusMarkets);
+  }, [tabs]);
 
   if (!tabs.length) return null;
 
@@ -112,14 +225,16 @@ export function MemberMatchDetailTabs({
         const el = child as ReactElement<{ "data-tab"?: string }>;
         const id = el.props["data-tab"];
         if (!id) return child;
+        const isActive = id === active;
         return (
           <div
             key={id}
             role="tabpanel"
-            hidden={id !== active}
+            hidden={!isActive}
             className={styles.tabPanel}
           >
-            {child}
+            {/* Mount only the active tab so a CSS display override cannot leak Özet markets into Oran. */}
+            {isActive ? child : null}
           </div>
         );
       })}

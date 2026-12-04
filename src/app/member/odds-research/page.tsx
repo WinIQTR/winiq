@@ -55,7 +55,11 @@ export default async function MemberOddsResearchPage({
 
   return (
     <main className={member.shell}>
-      <MemberPortalHeader plan={user.plan} active="value" memberName={user.name} />
+      <MemberPortalHeader
+        plan={user.plan}
+        active="odds-research"
+        memberName={user.name}
+      />
       <div className={member.page}>
         <OddsResearchBoardView
           board={board}
@@ -71,7 +75,7 @@ export default async function MemberOddsResearchPage({
             team: filters.teamQuery ?? "",
             bookmaker: filters.bookmakerQuery ?? "",
             market: filters.marketKey ?? "",
-            scope: filters.timeScope ?? "future",
+            scope: filters.timeScope ?? "all",
             watch: oneParam(params, "watch") ?? "kacirma",
             hold: oneParam(params, "hold") ?? "all",
           }}

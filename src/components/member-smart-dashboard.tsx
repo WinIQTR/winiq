@@ -125,6 +125,15 @@ function IconTicket() {
     </svg>
   );
 }
+function IconOddsResearch() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M8.5 11h5M11 8.5v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
 function IconBell() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -158,6 +167,7 @@ export type MemberNavActive =
   | "messages"
   | "value"
   | "special"
+  | "odds-research"
   | "fixtures"
   | "players"
   | "scorers"
@@ -171,12 +181,14 @@ function navActive(
   | "home"
   | "shortlists"
   | "analyses"
+  | "odds-research"
   | "coupons"
   | "results"
   | "messages"
   | "plans" {
   if (active === "home") return "home";
   if (active === "value" || active === "special") return "shortlists";
+  if (active === "odds-research") return "odds-research";
   if (active === "coupons" || active === "predictions") return "coupons";
   if (active === "results") return "results";
   if (active === "messages") return "messages";
@@ -208,6 +220,8 @@ export function MemberPortalHeader({
   const messagesHref = preview ? homeHref : "/member/messages";
   const current = navActive(active);
 
+  const oddsResearchHref = preview ? homeHref : "/member/odds-research";
+  // Oran Araştırması is always in member center nav + drawer (not plan-gated/hidden).
   const primaryNav: Array<{
     href: string;
     label: string;
@@ -233,6 +247,12 @@ export function MemberPortalHeader({
         ]
       : []),
     {
+      href: oddsResearchHref,
+      label: "Odds Research",
+      active: current === "odds-research",
+      icon: <IconOddsResearch />,
+    },
+    {
       href: couponsHref,
       label: "Coupons",
       active: current === "coupons",
@@ -242,15 +262,17 @@ export function MemberPortalHeader({
     { href: resultsHref, label: "Results", active: current === "results", icon: <IconUsers /> },
   ];
 
-  const oddsResearchHref = preview ? homeHref : "/member/odds-research";
   const drawerItems = [
-    ...primaryNav.map(({ href, label, active: isActive }) => ({ href, label, active: isActive })),
+    ...primaryNav.map(({ href, label, active: isActive }) => ({
+      href,
+      label,
+      active: isActive,
+    })),
     {
       href: scoresHref,
       label: "Scores",
       active: active === "scores",
     },
-    { href: oddsResearchHref, label: "Oran Araştırması", active: false },
     { href: messagesHref, label: "Messages", active: current === "messages" },
     { href: planLink, label: "Settings", active: current === "plans" },
   ];
@@ -302,7 +324,7 @@ export function MemberPortalHeader({
         </nav>
 
         <div className={shell.topActions}>
-          <ThemeToggle labeled />
+          <ThemeToggle />
           <LanguageSwitcher hideLabel />
           <Link
             className={shell.iconBtn}

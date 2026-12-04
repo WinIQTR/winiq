@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { MemberPortalHeader } from "@/components/member-smart-dashboard";
 import member from "@/components/member-smart-dashboard.module.css";
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
+import { translateUiText } from "@/i18n/dictionaries";
 import { readAppLocale } from "@/lib/app-locale-server";
 import { requireMember } from "@/lib/auth-session";
 import { prisma } from "@/lib/prisma";
@@ -45,6 +46,7 @@ export default async function MemberRefereePage({
 }) {
   const user = await requireMember();
   const locale = await readAppLocale();
+  const t = (source: string) => translateUiText(source, locale);
 
   const { slug: rawSlug } = await params;
   const slug = decodeURIComponent(rawSlug);
@@ -116,12 +118,12 @@ export default async function MemberRefereePage({
       <MemberPortalHeader plan={user.plan} active="fixtures" />
       <div className={member.page}>
         <nav className={styles.back}>
-          <Link href="/member/professional">← Analyses / This week&apos;s matches</Link>
+          <Link href="/member/professional">← {t("Analyses / This week's matches")}</Link>
         </nav>
 
         <section className={styles.hero}>
           <div>
-            <p>Referee profile</p>
+            <p>{t("Referee profile")}</p>
             <h1>{profile.name}</h1>
             <span>
               Season {ACTIVE_SEASON_YEAR} · card and foul totals from finished matches (API-Football

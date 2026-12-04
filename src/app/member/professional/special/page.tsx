@@ -94,7 +94,14 @@ export default async function ProfessionalSpecialPage({
           rows={rows}
           tipsByKey={tipsByKey}
           source={source}
-          matchHrefTemplate="/member/matches/{id}"
+          matchHrefTemplate={(() => {
+            const params = new URLSearchParams({ from: "special" });
+            if (range === "week") params.set("range", "week");
+            if (market !== "ALL") params.set("market", market);
+            if (probMin != null) params.set("pMin", String(probMin));
+            if (oddsBand) params.set("odds", oddsBand);
+            return `/member/matches/{id}?${params.toString()}`;
+          })()}
           labels={labels}
           locale={locale}
           probMin={probMin}

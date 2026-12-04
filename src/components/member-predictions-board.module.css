@@ -252,6 +252,11 @@
   min-width: 0;
 }
 
+/* Keep list/marquees inside the main column so they never paint under the coupon aside. */
+.mainCol {
+  overflow-x: hidden;
+}
+
 .filters {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
@@ -335,6 +340,9 @@
 .card {
   display: grid;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   border: 1px solid rgba(70, 110, 170, 0.42);
   border-radius: 16px;
   padding: 14px 16px 12px;
@@ -352,22 +360,30 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   color: #eef4ff;
   font-size: 12px;
   font-weight: 700;
 }
 
+.leagueName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .leagueFlag {
   display: grid;
-  width: 20px;
-  height: 14px;
+  width: 28px;
+  height: 22px;
+  flex: 0 0 auto;
   place-items: center;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #1d4ed8, #0f766e);
-  color: #f8fbff;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  border-radius: 6px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .kick {
@@ -387,8 +403,14 @@
 .headActions {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
+}
+
+.headMetaSep {
+  width: 1px;
+  height: 16px;
+  background: rgba(126, 182, 255, 0.32);
 }
 
 .liveBadge {
@@ -433,18 +455,19 @@
 .favBtn {
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(70, 100, 145, 0.45);
-  border-radius: 10px;
-  background: #0a1526;
-  color: #94a3b8;
-  font-size: 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
 }
 
 .favBtn[data-on="true"] {
   color: #fbbf24;
-  border-color: rgba(251, 191, 36, 0.55);
+  background: #1e40af;
+  border-color: rgba(251, 191, 36, 0.45);
 }
 
 .leagueGroup {
@@ -474,20 +497,40 @@
 .cardBody {
   display: grid;
   grid-template-columns:
-    minmax(150px, 1.15fr)
-    minmax(120px, 0.95fr)
-    minmax(90px, 0.7fr)
-    minmax(70px, 0.55fr)
-    minmax(120px, 0.95fr)
-    minmax(100px, 0.75fr);
-  gap: 14px;
-  align-items: center;
+    minmax(118px, 1.15fr)
+    minmax(118px, 1fr)
+    minmax(68px, 0.55fr)
+    minmax(68px, 0.55fr)
+    minmax(72px, 0.55fr)
+    minmax(96px, 0.85fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+/* Vertical dividers between mockup columns (teams | tahmin | % | oran | güven | hat) */
+.cardBody > * {
+  min-width: 0;
+  padding: 2px 12px;
+  display: grid;
+  align-content: center;
+}
+
+.cardBody > * + * {
+  border-left: 1px solid rgba(126, 182, 255, 0.22);
+}
+
+.cardBody > .matchup {
+  padding-left: 2px;
+}
+
+.cardBody > .lineCol {
+  padding-right: 2px;
 }
 
 .matchup {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 10px;
+  gap: 8px;
   align-items: start;
 }
 
@@ -504,7 +547,7 @@
   max-width: 100%;
   color: #f4f8ff;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -528,13 +571,75 @@
 }
 
 .versus {
-  margin-top: 12px;
-  color: #7eb6ff;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
 }
 
+.versus[data-score="true"] {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: #e0f2fe;
+  background: rgba(59, 130, 246, 0.22);
+}
+
+.pickBlock {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgba(59, 130, 246, 0.14);
+}
+
+.pickBlockLabel {
+  color: #93c5fd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pickMarket {
+  color: #eef4ff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pickSelection {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: rgba(191, 219, 254, 0.18);
+  color: #f8fbff;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Legacy alias kept for light-theme selectors / older refs */
 .pickChip {
   display: grid;
   gap: 4px;
@@ -624,9 +729,7 @@
 }
 
 .metricRowCompact {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  display: contents;
 }
 
 .metric {
@@ -634,6 +737,10 @@
   gap: 6px;
   min-width: 0;
   align-content: start;
+}
+
+.lineCol {
+  min-width: 0;
 }
 
 .resultsLinkRow {
@@ -695,7 +802,7 @@
 
 .confHigh {
   background: #22c55e;
-  color: #04140a;
+  color: #ffffff;
 }
 
 .confMed {
@@ -726,43 +833,79 @@
 
 .cardFoot {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   border-top: 1px solid rgba(56, 90, 140, 0.28);
   padding-top: 12px;
 }
 
+.footGrow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .analysis {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 8px;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 auto;
   margin: 0;
   color: #e8eef8;
   font-size: 12.5px;
-  line-height: 1.45;
+  line-height: 1.4;
+  overflow: hidden;
+}
+
+.analysis > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .analysis svg {
   flex: 0 0 auto;
-  margin-top: 1px;
   color: #7eb6ff;
+}
+
+.analysisLabel {
+  flex: 0 0 auto;
+  color: #7eb6ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.analysisSep {
+  flex: 0 0 auto;
+  width: 1px;
+  align-self: stretch;
+  min-height: 16px;
+  background: rgba(126, 182, 255, 0.28);
 }
 
 .analysisLink {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 0 0 auto;
   min-height: 34px;
   border: 1px solid rgba(126, 182, 255, 0.65);
   border-radius: 10px;
   padding: 0 12px;
+  background: rgba(8, 18, 34, 0.55);
   color: #9ec9ff;
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1123,13 +1266,9 @@
     grid-column: span 1;
   }
 
-  .cardBody {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .cardBody .matchup,
-  .cardBody .pickChip {
-    grid-column: 1 / -1;
+  /* Keep card body side-by-side on tablet; only tighten padding */
+  .cardBody > * {
+    padding: 2px 8px;
   }
 
   .marketsStrip {
@@ -1177,17 +1316,8 @@
   }
 
   .versus {
-    font-size: 14px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
-  }
-
-  .metricRowCompact {
-    grid-column: 1 / -1;
-  }
-
-  .cardBody {
-    grid-template-columns: 1fr;
-    overflow-x: hidden;
   }
 
   .filters[data-open="false"] .field:not([data-keep="true"]),
@@ -1213,8 +1343,42 @@
     cursor: pointer;
   }
 
+  .headMetaSep {
+    display: none;
+  }
+
+  /* Still one horizontal strip: label | facts | CTA — wrap CTA only if needed */
+  .cardFoot {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .analysisLink {
+    justify-content: center;
+    min-height: 36px;
+  }
+
+  .bottomNav {
+    display: grid;
+  }
+}
+
+/* Narrow phones only: stack body columns */
+@media (max-width: 560px) {
   .cardBody {
     grid-template-columns: 1fr 1fr;
+    gap: 10px 8px;
+  }
+
+  .cardBody > * {
+    padding: 0;
+    border-left: none !important;
+  }
+
+  .cardBody .matchup,
+  .cardBody .pickBlock,
+  .cardBody .lineCol {
+    grid-column: 1 / -1;
   }
 
   .cardFoot {
@@ -1223,12 +1387,8 @@
   }
 
   .analysisLink {
-    justify-content: center;
+    width: 100%;
     min-height: 40px;
-  }
-
-  .bottomNav {
-    display: grid;
   }
 }
 
@@ -1297,6 +1457,8 @@
 :global(html:not([data-theme])) .titleRow h1,
 :global(html[data-theme="light"]) .pickChip strong,
 :global(html:not([data-theme])) .pickChip strong,
+:global(html[data-theme="light"]) .pickMarket,
+:global(html:not([data-theme])) .pickMarket,
 :global(html[data-theme="light"]) .probValue,
 :global(html:not([data-theme])) .probValue,
 :global(html[data-theme="light"]) .oddsValue,
@@ -1312,6 +1474,64 @@
   background: #fff;
   border-color: #e2e8f0;
   box-shadow: 0 4px 16px rgba(15, 35, 70, 0.06);
+}
+
+:global(html[data-theme="light"]) .cardBody > * + *,
+:global(html:not([data-theme])) .cardBody > * + * {
+  border-left-color: #e2e8f0;
+}
+
+:global(html[data-theme="light"]) .leagueFlag,
+:global(html:not([data-theme])) .leagueFlag {
+  background: #1e3a8a;
+  color: #ffffff;
+}
+
+:global(html[data-theme="light"]) .headMetaSep,
+:global(html:not([data-theme])) .headMetaSep {
+  background: #cbd5e1;
+}
+
+:global(html[data-theme="light"]) .favBtn,
+:global(html:not([data-theme])) .favBtn {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+:global(html[data-theme="light"]) .favBtn[data-on="true"],
+:global(html:not([data-theme])) .favBtn[data-on="true"] {
+  color: #fbbf24;
+  background: #1e40af;
+}
+
+:global(html[data-theme="light"]) .versus,
+:global(html:not([data-theme])) .versus {
+  background: #e2e8f0;
+  color: #475569 !important;
+}
+
+:global(html[data-theme="light"]) .versus[data-score="true"],
+:global(html:not([data-theme])) .versus[data-score="true"] {
+  background: #dbeafe;
+  color: #1e3a8a !important;
+}
+
+:global(html[data-theme="light"]) .pickBlock,
+:global(html:not([data-theme])) .pickBlock {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+:global(html[data-theme="light"]) .pickBlockLabel,
+:global(html:not([data-theme])) .pickBlockLabel {
+  color: #1d4ed8;
+}
+
+:global(html[data-theme="light"]) .pickSelection,
+:global(html:not([data-theme])) .pickSelection {
+  background: #dbeafe;
+  color: #0f172a;
 }
 
 :global(html[data-theme="light"]) .pickChip,
@@ -1342,23 +1562,24 @@
 
 :global(html[data-theme="light"]) .league,
 :global(html:not([data-theme])) .league,
+:global(html[data-theme="light"]) .leagueName,
+:global(html:not([data-theme])) .leagueName,
 :global(html[data-theme="light"]) .team strong,
 :global(html:not([data-theme])) .team strong,
 :global(html[data-theme="light"]) .kick,
 :global(html:not([data-theme])) .kick {
   color: #1e293b !important;
+  font-weight: 700;
+}
+
+:global(html[data-theme="light"]) .kick,
+:global(html:not([data-theme])) .kick {
   font-weight: 500;
 }
 
 :global(html[data-theme="light"]) .kick svg,
 :global(html:not([data-theme])) .kick svg {
   color: #2563eb;
-}
-
-:global(html[data-theme="light"]) .versus,
-:global(html:not([data-theme])) .versus {
-  color: #475569 !important;
-  font-weight: 500;
 }
 
 :global(html[data-theme="light"]) .clearBtn,
@@ -1417,6 +1638,17 @@
   font-weight: 500;
 }
 
+:global(html[data-theme="light"]) .analysisLabel,
+:global(html:not([data-theme])) .analysisLabel {
+  color: #1d4ed8 !important;
+  font-weight: 800;
+}
+
+:global(html[data-theme="light"]) .analysisSep,
+:global(html:not([data-theme])) .analysisSep {
+  background: #bfdbfe;
+}
+
 :global(html[data-theme="light"]) .analysis svg,
 :global(html:not([data-theme])) .analysis svg {
   color: #2563eb;
@@ -1426,7 +1658,7 @@
 :global(html:not([data-theme])) .analysisLink {
   border-color: #2563eb;
   color: #1d4ed8 !important;
-  font-weight: 500;
+  font-weight: 600;
   background: #ffffff;
 }
 
@@ -1435,6 +1667,12 @@
   border-color: #1d4ed8;
   color: #1e3a8a !important;
   background: #eff6ff;
+}
+
+:global(html[data-theme="light"]) .confHigh,
+:global(html:not([data-theme])) .confHigh {
+  background: #22c55e;
+  color: #ffffff;
 }
 
 :global(html[data-theme="light"]) .cardFoot,
