@@ -19,7 +19,8 @@ type MarketMeta = {
   icon: "trophy" | "shield" | "clock" | "split" | "goals" | "btts" | "generic";
 };
 
-type OddsBadge = "favorite" | "high" | "medium" | "low";
+/** Mockup v4 pills: Favori / Yüksek / Düşük only (no Orta). */
+type OddsBadge = "favorite" | "high" | "low";
 
 const MARKET_META: Record<string, MarketMeta> = {
   "Maç Sonucu": {
@@ -133,21 +134,21 @@ function oddsBadgeFor(
   option: BetMarketOption,
   topKey: string | null,
 ): OddsBadge {
-  // Mockup: 1X2 top pick → Favori (crown); other markets use Yüksek/Orta/Düşük.
+  // Mockup v4: 1X2 top pick → Favori (crown); high tone → Yüksek; else Düşük.
   if (group.number === 1 && topKey !== null && option.key === topKey) {
     return "favorite";
   }
-  const tone = probabilityTone(option.probability);
-  if (tone === "high") return "high";
-  if (tone === "medium") return "medium";
-  return "low";
+  return probabilityTone(option.probability) === "high" ? "high" : "low";
 }
 
 function badgeLabel(badge: OddsBadge, t: (key: string) => string): string {
   if (badge === "favorite") return t("Favourite");
   if (badge === "high") return t("High");
-  if (badge === "medium") return t("Medium");
   return t("Low");
+}
+
+function rowTone(badge: OddsBadge): "high" | "low" {
+  return badge === "favorite" || badge === "high" ? "high" : "low";
 }
 
 function MarketIcon({ kind }: { kind: MarketMeta["icon"] }) {
@@ -355,15 +356,16 @@ export function MemberMatchMarkets({
                 {rows.map((option) => {
                   const pct = Math.max(0, Math.min(100, option.probability));
                   const badge = oddsBadgeFor(group, option, topKey);
+                  const tone = rowTone(badge);
                   const outcome = settled
                     ? settleBetMarketOption(option.key, finalHomeScore, finalAwayScore)
                     : null;
                   return (
-                    <li key={option.key} data-badge={badge}>
+                    <li key={option.key} data-badge={badge} data-tone={tone}>
                       <strong className={styles.pick}>
                         {selectionLabel(option.selection)}
                       </strong>
-                      <span className={styles.prob}>
+                      <span className={styles.prob} data-tone={tone}>
                         <span className={styles.bar} aria-hidden>
                           <i style={{ width: `${Math.max(4, pct)}%` }} />
                         </span>
