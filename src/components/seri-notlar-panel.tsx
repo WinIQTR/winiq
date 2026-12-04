@@ -121,6 +121,33 @@ function categoryAvailable(
   return Boolean(home?.available || away?.available);
 }
 
+/** On the Home/Away tab, each column shows that side's venue split for this fixture. */
+function filterSahaForFixtureSide(
+  block: SeriCategoryBlock | null,
+  side: "home" | "away",
+): SeriCategoryBlock | null {
+  if (!block || block.id !== "saha") return block;
+  const stats = block.stats.filter((stat) => stat.venue === side);
+  const notes = block.notes.filter((note) =>
+    side === "home"
+      ? note.sourceEn.includes("home last")
+      : note.sourceEn.includes("away last"),
+  );
+  const available = stats.some((stat) => stat.available) || notes.length > 0;
+  return {
+    ...block,
+    stats,
+    notes,
+    available,
+    emptyReasonEn: available ? null : block.emptyReasonEn ?? "Data not available",
+    meta: {
+      ...block.meta,
+      sampleSize: Math.max(0, ...stats.map((stat) => stat.sampleSize)),
+      lowSample: stats.some((stat) => stat.lowSample),
+    },
+  };
+}
+
 function isFormLike(stat: SeriStatValue) {
   return stat.key === "form" || /form/i.test(stat.key);
 }
@@ -311,22 +338,32 @@ export function SeriNotlarPanel({
   }, [report]);
 
   const activeTab = tabs.some((item) => item.id === tab) ? tab : (tabs[0]?.id ?? "genel");
-  const homeBlock = pickCategory(report.home, report.shared, activeTab);
-  const awayBlock = pickCategory(report.away, report.shared, activeTab);
+  const homeRaw = pickCategory(report.home, report.shared, activeTab);
+  const awayRaw = pickCategory(report.away, report.shared, activeTab);
+  const homeBlock = filterSahaForFixtureSide(homeRaw, "home");
+  const awayBlock = filterSahaForFixtureSide(awayRaw, "away");
   const sharedOnly = activeTab === "h2h" || activeTab === "hakem";
-  const bannerBlock = homeBlock?.available
-    ? homeBlock
-    : awayBlock?.available
-      ? awayBlock
-      : homeBlock;
 
   const bannerText = useMemo(() => {
+    if (activeTab === "saha") {
+      const notes = [
+        ...(homeRaw?.notes.filter((note) => note.sourceEn.includes("home last")) ?? []),
+        ...(awayRaw?.notes.filter((note) => note.sourceEn.includes("away last")) ?? []),
+      ].slice(0, 2);
+      if (!notes.length) return null;
+      return notes.map((note) => formatNote(note, t)).join(" ");
+    }
+    const bannerBlock = homeBlock?.available
+      ? homeBlock
+      : awayBlock?.available
+        ? awayBlock
+        : homeBlock;
     if (!bannerBlock?.notes.length) return null;
     return bannerBlock.notes
       .slice(0, 2)
       .map((note) => formatNote(note, t))
       .join(" ");
-  }, [bannerBlock, t]);
+  }, [activeTab, homeRaw, awayRaw, homeBlock, awayBlock, t]);
 
   const metaBlock = homeBlock ?? awayBlock ?? report.shared.h2h;
 

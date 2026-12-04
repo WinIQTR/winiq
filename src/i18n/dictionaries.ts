@@ -1177,6 +1177,105 @@ entries.push(
   { en: "Points after conceding first", tr: "İlk golü yiyince puan" },
   { en: "Win when leading at HT", tr: "İY öndeyken kazanma" },
   { en: "Points when trailing at HT", tr: "İY gerideyken puan" },
+  // Seri Notlar — venue-prefixed + category metric labels (exact keys)
+  { en: "Home form", tr: "Ev sahibi form" },
+  { en: "Away form", tr: "Deplasman form" },
+  { en: "Home form (W-D-L)", tr: "Ev sahibi form (G-B-M)" },
+  { en: "Away form (W-D-L)", tr: "Deplasman form (G-B-M)" },
+  { en: "Home points per game", tr: "Ev sahibi maç başı puan" },
+  { en: "Away points per game", tr: "Deplasman maç başı puan" },
+  { en: "Home goals for (avg)", tr: "Ev sahibi attığı gol (ort.)" },
+  { en: "Away goals for (avg)", tr: "Deplasman attığı gol (ort.)" },
+  { en: "Home goals against (avg)", tr: "Ev sahibi yediği gol (ort.)" },
+  { en: "Away goals against (avg)", tr: "Deplasman yediği gol (ort.)" },
+  { en: "Home corners (avg)", tr: "Ev sahibi korner (ort.)" },
+  { en: "Away corners (avg)", tr: "Deplasman korner (ort.)" },
+  { en: "Home shots (avg)", tr: "Ev sahibi şut (ort.)" },
+  { en: "Away shots (avg)", tr: "Deplasman şut (ort.)" },
+  { en: "Home yellow cards (avg)", tr: "Ev sahibi sarı kart (ort.)" },
+  { en: "Away yellow cards (avg)", tr: "Deplasman sarı kart (ort.)" },
+  { en: "Home yellows (avg)", tr: "Ev sahibi sarı (ort.)" },
+  { en: "Away yellows (avg)", tr: "Deplasman sarı (ort.)" },
+  { en: "Home HT W-D-L", tr: "Ev sahibi İY G-B-M" },
+  { en: "Away HT W-D-L", tr: "Deplasman İY G-B-M" },
+  { en: "Half W-D-L", tr: "Yarı G-B-M" },
+  { en: "Half goals for (avg)", tr: "Yarı attığı gol (ort.)" },
+  { en: "Half goals against (avg)", tr: "Yarı yediği gol (ort.)" },
+  { en: "Scored in half", tr: "Yarıda gol attığı oran" },
+  { en: "Conceded in half", tr: "Yarıda gol yediği oran" },
+  { en: "Half over 0.5", tr: "Yarı 0.5 Üst" },
+  { en: "Half over 1.5", tr: "Yarı 1.5 Üst" },
+  { en: "Half BTTS", tr: "Yarı KG Var" },
+  { en: "Most common half scores", tr: "En sık yarı skorları" },
+  { en: "Scored in minutes 1–15", tr: "1–15 dk gol oranı" },
+  { en: "Scored in minutes 1–30", tr: "1–30 dk gol oranı" },
+  { en: "Scored after 60'", tr: "60' sonrası gol oranı" },
+  { en: "Hold HT lead to FT win", tr: "İY önde bitirince MS galibiyet" },
+  { en: "1H goals for / against", tr: "1Y attığı / yediği gol" },
+  { en: "2H goals for / against", tr: "2Y attığı / yediği gol" },
+  { en: "Most common FT scores", tr: "En sık MS skorları" },
+  { en: "Most common HT scores", tr: "En sık İY skorları" },
+  { en: "Common scores (home games)", tr: "Sık skorlar (iç saha)" },
+  { en: "Common scores (away games)", tr: "Sık skorlar (deplasman)" },
+  { en: "Total goals 0–1", tr: "Toplam gol 0–1" },
+  { en: "Total goals 2–3", tr: "Toplam gol 2–3" },
+  { en: "Total goals 4–6", tr: "Toplam gol 4–6" },
+  { en: "Total goals 7+", tr: "Toplam gol 7+" },
+  { en: "Team goals 0 / 1 / 2 / 3+", tr: "Takım golü 0 / 1 / 2 / 3+" },
+  { en: "Corners for (avg)", tr: "Korner (ort.)" },
+  { en: "Corners against (avg)", tr: "Rakip korner (ort.)" },
+  { en: "Match corners (avg)", tr: "Maç korneri (ort.)" },
+  { en: "HT corners", tr: "İY korner" },
+  { en: "First corner", tr: "İlk korner" },
+  { en: "Shots (avg)", tr: "Şut (ort.)" },
+  { en: "Shots on target (avg)", tr: "İsabetli şut (ort.)" },
+  { en: "Shot conversion (goals / SoT)", tr: "Şut dönüşümü (gol / isabetli)" },
+  { en: "Opponent shots (avg)", tr: "Rakip şut (ort.)" },
+  { en: "Possession (avg)", tr: "Top hakimiyeti (ort.)" },
+  { en: "Shots inside box", tr: "Ceza sahası içi şut" },
+  { en: "Big chances", tr: "Net gol pozisyonu" },
+  { en: "HT / 2H shots", tr: "İY / 2Y şut" },
+  { en: "Yellow cards (avg)", tr: "Sarı kart (ort.)" },
+  { en: "Fouls (avg)", tr: "Faul (ort.)" },
+  { en: "Red cards (avg)", tr: "Kırmızı kart (ort.)" },
+  { en: "HT / 2H cards", tr: "İY / 2Y kart" },
+  { en: "Matches with a penalty", tr: "Penaltılı maç oranı" },
+  { en: "Penalties scored", tr: "Gol olan penaltı" },
+  { en: "Penalties taken / scored", tr: "Kullanılan / gol olan penaltı" },
+  { en: "Penalties conceded", tr: "Yenilen penaltı" },
+  { en: "Set-piece / corner goals", tr: "Duran top / korner golü" },
+  { en: "HT / 2H player contribution", tr: "İY / 2Y oyuncu katkısı" },
+  { en: "Yellow cards (avg / match)", tr: "Sarı kart (ort. / maç)" },
+  { en: "Red cards (avg / match)", tr: "Kırmızı kart (ort. / maç)" },
+  { en: "Fouls (avg / match)", tr: "Faul (ort. / maç)" },
+  { en: "H2H BTTS", tr: "H2H KG Var" },
+  { en: "H2H goals for / against (avg)", tr: "H2H attığı / yediği gol (ort.)" },
+  { en: "H2H over 2.5", tr: "H2H 2.5 Üst" },
+  { en: "Goals scored", tr: "Attığı goller" },
+  { en: "Goals conceded", tr: "Yediği goller" },
+  { en: "Total corners over", tr: "Toplam korner üst" },
+  { en: "Team corners ≥", tr: "Takım korneri ≥" },
+  { en: "Total cards over", tr: "Toplam kart üst" },
+  { en: "Team cards ≥", tr: "Takım kartı ≥" },
+  { en: "Injury / absence:", tr: "Sakatlık / eksik:" },
+  { en: "H2H W-D-L", tr: "H2H G-B-M" },
+  { en: "Next week", tr: "Sonraki hafta" },
+  { en: "All teams", tr: "Tüm takımlar" },
+  { en: "Match views", tr: "Maç görünümleri" },
+  { en: "Green row: Published prediction", tr: "Yeşil satır: Yayımlanmış tahmin" },
+  { en: "Amber row: Model guidance only (unpublished)", tr: "Turuncu satır: Yalnızca model danışmanlığı (yayımlanmamış)" },
+  { en: "Official picks that passed every quality check.", tr: "Tüm kalite kontrollerini geçen resmi seçimler." },
+  { en: "Completed fixtures and published prediction results.", tr: "Tamamlanan maçlar ve yayımlanmış tahmin sonuçları." },
+  { en: "Published picks first, followed by other results; newest matches appear first.", tr: "Önce yayımlanmış seçimler, ardından diğer sonuçlar; en yeni maçlar üstte." },
+  { en: "Fixture date range", tr: "Maç tarih aralığı" },
+  { en: "Search team", tr: "Takım ara" },
+  { en: "Type a team name...", tr: "Takım adı yazın..." },
+  { en: "Clear filters", tr: "Filtreleri temizle" },
+  { en: "Highest odds", tr: "En yüksek oran" },
+  { en: "Nearest match day", tr: "En yakın maç günü" },
+  { en: "No matches found", tr: "Maç bulunamadı" },
+  { en: "Best available recommendations", tr: "En iyi mevcut öneriler" },
+  { en: "Analyses / This week's matches", tr: "Analizler / Bu haftanın maçları" },
   {
     en: "{team} form in last {n}: {form} ({w}-{d}-{l}).",
     tr: "{team} son {n} formu: {form} ({w}-{d}-{l}).",
@@ -1587,11 +1686,31 @@ entries.push(
   { en: "Top scorers", tr: "Gol Krallığı" },
   { en: "Professional data centre", tr: "Profesyonel Veri Merkezi" },
   { en: "PROFESSIONAL DATA CENTRE", tr: "PROFESYONEL VERİ MERKEZİ" },
+  {
+    en: "Matches from the previous, current and upcoming week.",
+    tr: "Önceki, güncel ve gelecek haftanın maçları.",
+  },
+  {
+    en: "Season performance for active squad players.",
+    tr: "Aktif kadro oyuncularının sezon performansı.",
+  },
+  {
+    en: "Attack leaders by goals, assists and minutes.",
+    tr: "Gol, asist ve dakikaya göre hücum liderleri.",
+  },
+  {
+    en: "Standings for the selected league from verified results.",
+    tr: "Seçili ligin doğrulanmış sonuçlara göre puan durumu.",
+  },
+  { en: "Standings view", tr: "Puan durumu görünümü" },
+  { en: "Table view", tr: "Tablo görünümü" },
+  { en: "Home ground", tr: "İç saha" },
   { en: "Fetch list", tr: "Listeyi getir" },
   { en: "Clear", tr: "Temizle" },
   { en: "All leagues", tr: "Tüm ligler" },
   { en: "All teams", tr: "Tüm takımlar" },
   { en: "This week", tr: "Bu Hafta" },
+  { en: "Referee profile", tr: "Hakem profili" },
   { en: "Administrator preview", tr: "Yönetici önizleme" },
   { en: "Exit preview", tr: "Önizlemeden çık" },
   { en: "member preview", tr: "üye önizlemesi" },
@@ -1899,7 +2018,11 @@ export function translateUiText(source: string, locale: AppLocale): string {
       .replace(/^(\d+) teams? stored in the database\.$/i, "$1 takım veritabanında kayıtlı.")
       .replace(/^(\d+) matches displayed$/i, "$1 maç gösteriliyor")
       .replace(/^(\d{4}) active player squad$/i, "$1 aktif oyuncu kadrosu")
-      .replace(/^(.+) player photo$/i, "$1 oyuncu fotoğrafı");
+      .replace(/^(.+) player photo$/i, "$1 oyuncu fotoğrafı")
+      .replace(/^H2H (?:W-D-L|G-B-M) \((.+) view\)$/i, "H2H G-B-M ($1 bakışı)")
+      .replace(/^(.+) at home vs (.+)$/i, "$1 iç sahada $2 karşısında")
+      .replace(/^(.+) away vs (.+)$/i, "$1 deplasmanda $2 karşısında")
+      .replace(/^Injury \/ absence:\s*(.+)$/i, "Sakatlık / eksik: $1");
 
     translated = translated
       .replace(/^(.+) to win$/i, "$1 kazanır")
@@ -1936,7 +2059,11 @@ export function translateUiText(source: string, locale: AppLocale): string {
       .replace(/^(\d+) maç gösteriliyor$/i, "$1 matches displayed")
       .replace(/^(\d{4}) aktif oyuncu kadrosu$/i, "$1 active player squad")
       .replace(/^(.+) oyuncu fotoğrafı$/i, "$1 player photo")
-      .replace(/^(.+) fotoğrafı$/i, "$1 player photo");
+      .replace(/^(.+) fotoğrafı$/i, "$1 player photo")
+      .replace(/^H2H (?:G-B-M|W-D-L) \((.+) bakışı\)$/i, "H2H W-D-L ($1 view)")
+      .replace(/^(.+) iç sahada (.+) karşısında$/i, "$1 at home vs $2")
+      .replace(/^(.+) deplasmanda (.+) karşısında$/i, "$1 away vs $2")
+      .replace(/^Sakatlık \/ eksik:\s*(.+)$/i, "Injury / absence: $1");
 
     translated = translated
       .replace(/^(.+) kazanır$/i, "$1 to win")

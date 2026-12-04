@@ -184,7 +184,7 @@ export function PredictionsWorkspace({
   europeCupContext = null,
   workspaceMode = "PREDICTIONS",
 }: PredictionsWorkspaceProps) {
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
   const europeByTeamId = europeCupContext?.byTeamId ?? {};
 
   const [
@@ -802,7 +802,7 @@ export function PredictionsWorkspace({
     <div className={workspaceMode === "FINISHED_RESULTS" ? styles.finishedWorkspace : undefined}>
       {workspaceMode === "PREDICTIONS" ? (
       <section className={styles.smartNavigation}>
-        <div className={styles.viewSwitch} role="tablist" aria-label="Match views">
+        <div className={styles.viewSwitch} role="tablist" aria-label={t("Match views")}>
           <button
             type="button"
             role="tab"
