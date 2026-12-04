@@ -27,7 +27,20 @@ const EXTRA_KEYS = [
   "ht_trail_ppg",
 ] as const;
 
-const HIGH_RATE = 0.6;
+const HIGHER_BETTER = new Set([
+  "ppg",
+  "gf_avg",
+  "gd",
+  "scored_rate",
+  "clean_sheet",
+  "btts",
+  "first_goal_win",
+  "trail_ppg",
+  "ht_lead_win",
+  "ht_trail_ppg",
+]);
+
+const LOWER_BETTER = new Set(["ga_avg", "conceded_rate"]);
 
 type Props = {
   homeTeam: string;
@@ -37,12 +50,14 @@ type Props = {
   homeBlock: SeriCategoryBlock | null;
   awayBlock: SeriCategoryBlock | null;
   t: (source: string) => string;
+  provider?: string | null;
+  updatedStamp?: string | null;
 };
 
 function TeamMark({
   src,
   name,
-  size = 28,
+  size = 32,
 }: {
   src: string | null | undefined;
   name: string;
@@ -90,12 +105,54 @@ function parseForm(value: string | null | undefined): {
   return { letters, summary: match[2] ?? null };
 }
 
+function formPoints(letters: string[]): number {
+  return letters.reduce((sum, letter) => {
+    if (letter === "G") return sum + 3;
+    if (letter === "B") return sum + 1;
+    return sum;
+  }, 0);
+}
+
+function parseComparable(stat: SeriStatValue | null): number | null {
+  if (!stat?.available || stat.value == null) return null;
+  if (stat.rate != null && Number.isFinite(stat.rate)) return stat.rate;
+  const cleaned = stat.value.replace("%", "").replace(",", ".").replace(/[^\d.+-]/g, "");
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+function betterSide(
+  key: string,
+  home: SeriStatValue | null,
+  away: SeriStatValue | null,
+): "home" | "away" | "tie" | null {
+  if (key === "form") {
+    const homeForm = parseForm(home?.value);
+    const awayForm = parseForm(away?.value);
+    if (!homeForm.letters.length || !awayForm.letters.length) return null;
+    const hp = formPoints(homeForm.letters);
+    const ap = formPoints(awayForm.letters);
+    if (hp === ap) return "tie";
+    return hp > ap ? "home" : "away";
+  }
+
+  const h = parseComparable(home);
+  const a = parseComparable(away);
+  if (h == null || a == null) return null;
+  if (h === a) return "tie";
+  if (LOWER_BETTER.has(key)) return h < a ? "home" : "away";
+  if (HIGHER_BETTER.has(key)) return h > a ? "home" : "away";
+  return h > a ? "home" : "away";
+}
+
 function FormCell({
   stat,
   insufficientLabel,
+  win,
 }: {
   stat: SeriStatValue | null;
   insufficientLabel: string;
+  win?: boolean;
 }) {
   if (!stat?.available || !stat.value) {
     return (
@@ -113,10 +170,14 @@ function FormCell({
     );
   }
   return (
-    <div className={styles.formCell}>
+    <div className={styles.formCell} data-win={win ? "true" : undefined}>
       <div className={styles.formSquares} aria-label={stat.value}>
         {letters.map((letter, index) => (
-          <span key={`${letter}-${index}`} className={styles.formSquare} data-result={letter}>
+          <span
+            key={`${letter}-${index}`}
+            className={`${styles.formSquare} ${styles.formCircle}`}
+            data-result={letter}
+          >
             {letter}
           </span>
         ))}
@@ -129,11 +190,11 @@ function FormCell({
 function CapsuleChip({
   stat,
   insufficientLabel,
-  highlightPositiveGd = false,
+  win = false,
 }: {
   stat: SeriStatValue | null;
   insufficientLabel: string;
-  highlightPositiveGd?: boolean;
+  win?: boolean;
 }) {
   const available = Boolean(stat?.available && stat.value != null);
   if (!available) {
@@ -143,14 +204,10 @@ function CapsuleChip({
       </span>
     );
   }
-  const highRate =
-    stat!.rate != null && Number.isFinite(stat!.rate) && stat!.rate >= HIGH_RATE;
-  const positiveGd =
-    highlightPositiveGd && typeof stat!.value === "string" && stat!.value.startsWith("+");
   return (
     <span
       className={styles.chip}
-      data-tone={highRate || positiveGd ? "high" : "grey"}
+      data-tone={win ? "better" : "grey"}
       data-available="true"
     >
       {stat!.value}
@@ -166,6 +223,8 @@ export function SeriNotlarGenelTab({
   homeBlock,
   awayBlock,
   t,
+  provider = null,
+  updatedStamp = null,
 }: Props) {
   const [expanded, setExpanded] = useState(true);
   const insufficientLabel = t("Insufficient data");
@@ -184,8 +243,14 @@ export function SeriNotlarGenelTab({
     [expanded],
   );
 
+  const source =
+    provider ??
+    homeBlock?.meta.provider ??
+    awayBlock?.meta.provider ??
+    "API_FOOTBALL";
+
   return (
-    <div className={styles.root}>
+    <div className={`${styles.root} ${styles.genel}`}>
       <div className={styles.legend} aria-label="G B M">
         <span data-result="G">
           <i>G</i> {t("Win")}
@@ -200,13 +265,13 @@ export function SeriNotlarGenelTab({
 
       <article className={styles.card}>
         <header className={styles.cardHead}>
+          <span className={styles.vs} aria-hidden>
+            vs
+          </span>
           <div className={styles.team}>
             <TeamMark src={homeLogoUrl} name={homeTeam} />
             <strong>{homeTeam}</strong>
           </div>
-          <span className={styles.vs} aria-hidden>
-            vs
-          </span>
           <div className={styles.team} data-side="away">
             <TeamMark src={awayLogoUrl} name={awayTeam} />
             <strong>{awayTeam}</strong>
@@ -222,6 +287,7 @@ export function SeriNotlarGenelTab({
               if (!labelEn && !home && !away) return null;
               const resolvedLabel = labelEn ?? key;
               const sample = Math.max(home?.sampleSize ?? 0, away?.sampleSize ?? 0);
+              const better = betterSide(key, home, away);
               return (
                 <li key={key} className={key === "form" ? styles.scoreRow : undefined}>
                   <div className={styles.rowCopy}>
@@ -235,20 +301,28 @@ export function SeriNotlarGenelTab({
                   </div>
                   {key === "form" ? (
                     <div className={styles.scoreCols}>
-                      <FormCell stat={home} insufficientLabel={insufficientLabel} />
-                      <FormCell stat={away} insufficientLabel={insufficientLabel} />
+                      <FormCell
+                        stat={home}
+                        insufficientLabel={insufficientLabel}
+                        win={better === "home"}
+                      />
+                      <FormCell
+                        stat={away}
+                        insufficientLabel={insufficientLabel}
+                        win={better === "away"}
+                      />
                     </div>
                   ) : (
                     <div className={styles.rowValues}>
                       <CapsuleChip
                         stat={home}
                         insufficientLabel={insufficientLabel}
-                        highlightPositiveGd={key === "gd"}
+                        win={better === "home"}
                       />
                       <CapsuleChip
                         stat={away}
                         insufficientLabel={insufficientLabel}
-                        highlightPositiveGd={key === "gd"}
+                        win={better === "away"}
                       />
                     </div>
                   )}
@@ -272,13 +346,39 @@ export function SeriNotlarGenelTab({
         </div>
       ) : null}
 
-      <button
-        type="button"
-        className={styles.toggle}
-        onClick={() => setExpanded((value) => !value)}
-      >
-        {expanded ? t("Show less") : `${t("All statistics")} >`}
-      </button>
+      <footer className={styles.genelFoot}>
+        <dl className={styles.glossary}>
+          <div>
+            <dt>{t("Points per game")}</dt>
+            <dd>
+              {t(
+                "Average points taken per finished match in the sample (3 for a win).",
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("BTTS rate")}</dt>
+            <dd>
+              {t(
+                "Share of sample matches where both teams scored (KG Var).",
+              )}
+            </dd>
+          </div>
+        </dl>
+
+        <button
+          type="button"
+          className={styles.toggle}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? t("Show less") : `${t("All statistics")} >`}
+        </button>
+
+        <p className={styles.metaLine}>
+          {t("Provider")}: {source}
+          {updatedStamp ? ` · ${t("Updated")}: ${updatedStamp}` : ""}
+        </p>
+      </footer>
     </div>
   );
 }

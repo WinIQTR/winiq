@@ -1199,6 +1199,15 @@ entries.push(
   { en: "Conceded in match", tr: "Gol yediği maç oranı" },
   { en: "Clean sheet rate", tr: "Gol yemeden oranı" },
   { en: "BTTS rate", tr: "KG Var oranı" },
+  {
+    en: "Average points taken per finished match in the sample (3 for a win).",
+    tr: "Örneklemdeki bitmiş maç başına alınan ortalama puan (galibiyet = 3).",
+  },
+  {
+    en: "Share of sample matches where both teams scored (KG Var).",
+    tr: "Örneklemde her iki takımın da gol attığı maçların payı (KG Var).",
+  },
+
   { en: "Win after scoring first", tr: "İlk golü atınca kazanma" },
   { en: "Points after conceding first", tr: "İlk golü yiyince puan" },
   { en: "Win when leading at HT", tr: "İY öndeyken kazanma" },

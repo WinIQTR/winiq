@@ -443,6 +443,8 @@ export function SeriNotlarPanel({
           homeBlock={homeBlock}
           awayBlock={awayBlock}
           t={t}
+          provider={metaBlock?.meta.provider ?? report.provider}
+          updatedStamp={updatedStamp}
         />
       ) : activeTab === "kart" ? (
         <SeriNotlarKartTab
