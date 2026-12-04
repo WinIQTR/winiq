@@ -46,7 +46,7 @@ export function loadOddsApiMockFixture(
  */
 export async function mockFetchEventOddsSnapshot(options?: {
   eventId?: string;
-  env?: NodeJS.ProcessEnv;
+  env?: { readonly [key: string]: string | undefined };
   fixturePath?: string;
 }): Promise<OddsApiMockFixtureFile> {
   const env = options?.env ?? process.env;
