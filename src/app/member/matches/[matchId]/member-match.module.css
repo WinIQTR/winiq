@@ -386,6 +386,11 @@
   gap: 14px;
 }
 
+/* Class `display` beats UA [hidden]{display:none}; without this every tab stays visible. */
+.tabPanel[hidden] {
+  display: none;
+}
+
 .tabStack {
   display: grid;
   gap: 14px;

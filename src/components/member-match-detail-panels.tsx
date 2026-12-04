@@ -147,14 +147,16 @@ export function MemberMatchDetailTabs({
         const el = child as ReactElement<{ "data-tab"?: string }>;
         const id = el.props["data-tab"];
         if (!id) return child;
+        const isActive = id === active;
         return (
           <div
             key={id}
             role="tabpanel"
-            hidden={id !== active}
+            hidden={!isActive}
             className={styles.tabPanel}
           >
-            {child}
+            {/* Mount only the active tab so a CSS display override cannot leak Özet markets into Oran. */}
+            {isActive ? child : null}
           </div>
         );
       })}

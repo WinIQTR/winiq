@@ -502,7 +502,12 @@ export default async function MemberMatchDetailPage({
                     </span>
                   ) : null}
                   {matchContext.goalLines
-                    ?.filter((line) => line.highlighted)
+                    ?.filter(
+                      (line) =>
+                        line.highlighted &&
+                        /* Dedicated Goals 2.5 lean pill above already covers this line. */
+                        line.line !== 2.5,
+                    )
                     .map((line) => (
                       <span className={styles.planPill} key={line.line}>
                         {labelGoalLineMarket(line.line, "over")}{" "}
