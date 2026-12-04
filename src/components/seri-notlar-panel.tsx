@@ -269,22 +269,17 @@ function StatIcon({ statKey }: { statKey: string }) {
 function StatRows({
   block,
   t,
-  expanded,
 }: {
   block: SeriCategoryBlock;
   t: (s: string) => string;
-  expanded: boolean;
 }) {
   if (!block.available) {
     return <p className={styles.colEmpty}>{t("Data not available")}</p>;
   }
 
-  const available = block.stats.filter((s) => s.available);
-  const visible = expanded ? block.stats : available.slice(0, 6);
-
   return (
     <ul className={styles.statList}>
-      {visible.map((stat) => {
+      {block.stats.map((stat) => {
         const tone =
           isFormLike(stat) && stat.available
             ? "form"
@@ -333,7 +328,6 @@ export function SeriNotlarPanel({
 }: Props) {
   const { locale, t } = useLanguage();
   const [tab, setTab] = useState<string>("genel");
-  const [expanded, setExpanded] = useState(false);
 
   const kickoffStamp = kickoffAt ? formatKickoffShort(kickoffAt, locale) : null;
   const updatedStamp = formatUpdatedAt(report.updatedAt, locale);
@@ -417,7 +411,6 @@ export function SeriNotlarPanel({
             data-active={activeTab === item.id}
             onClick={() => {
               setTab(item.id);
-              setExpanded(false);
             }}
           >
             {t(item.labelEn)}
@@ -479,7 +472,7 @@ export function SeriNotlarPanel({
       ) : sharedOnly ? (
         <div className={styles.sharedBlock}>
           {homeBlock ? (
-            <StatRows block={homeBlock} t={t} expanded={expanded} />
+            <StatRows block={homeBlock} t={t} />
           ) : (
             <p className={styles.colEmpty}>{t("Data not available")}</p>
           )}
@@ -492,7 +485,7 @@ export function SeriNotlarPanel({
               <strong>{report.homeTeam}</strong>
             </div>
             {homeBlock ? (
-              <StatRows block={homeBlock} t={t} expanded={expanded} />
+              <StatRows block={homeBlock} t={t} />
             ) : (
               <p className={styles.colEmpty}>{t("Data not available")}</p>
             )}
@@ -503,7 +496,7 @@ export function SeriNotlarPanel({
               <strong>{report.awayTeam}</strong>
             </div>
             {awayBlock ? (
-              <StatRows block={awayBlock} t={t} expanded={expanded} />
+              <StatRows block={awayBlock} t={t} />
             ) : (
               <p className={styles.colEmpty}>{t("Data not available")}</p>
             )}
@@ -512,28 +505,6 @@ export function SeriNotlarPanel({
       )}
 
       <footer className={styles.footer}>
-        {activeTab === "genel" || activeTab === "kart" || activeTab === "korner" || activeTab === "skor_dagilimi" ? null : (homeBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ||
-        (awayBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ? (
-          <button type="button" className={styles.moreLink} onClick={() => setExpanded((v) => !v)}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <rect x="4" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
-              <rect x="13" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
-              <rect x="4" y="13" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
-              <rect x="13" y="13" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
-            </svg>
-            {expanded ? t("Show less") : `${t("All statistics")} >`}
-          </button>
-        ) : (
-          <span className={styles.moreLinkStatic}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <rect x="4" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
-              <rect x="13" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
-              <rect x="4" y="13" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
-              <rect x="13" y="13" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
-            </svg>
-            {t("All statistics")}
-          </span>
-        )}
         <p className={styles.metaLine}>
           {t("Scope")}: {scopeLabel(metaBlock?.meta.scope ?? report.scope, t)} · {t("Provider")}:{" "}
           {metaBlock?.meta.provider ?? report.provider}
@@ -558,7 +529,7 @@ export function SeriNotlarPanel({
                     <strong>{report.homeTeam}</strong>
                   </div>
                   {homePen ? (
-                    <StatRows block={homePen} t={t} expanded />
+                    <StatRows block={homePen} t={t} />
                   ) : (
                     <p className={styles.colEmpty}>{t("Data not available")}</p>
                   )}
@@ -569,7 +540,7 @@ export function SeriNotlarPanel({
                     <strong>{report.awayTeam}</strong>
                   </div>
                   {awayPen ? (
-                    <StatRows block={awayPen} t={t} expanded />
+                    <StatRows block={awayPen} t={t} />
                   ) : (
                     <p className={styles.colEmpty}>{t("Data not available")}</p>
                   )}

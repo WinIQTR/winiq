@@ -1,14 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
 
 import type { SeriCategoryBlock, SeriStatValue } from "@/lib/seri-notlar/types";
 import { LOW_SAMPLE_THRESHOLD } from "@/lib/seri-notlar/helpers";
 
 import styles from "./seri-notlar-kart-tab.module.css";
 
-const CORE_KEYS = [
+const ALL_KEYS = [
   "form",
   "ppg",
   "gf_avg",
@@ -18,9 +17,6 @@ const CORE_KEYS = [
   "conceded_rate",
   "clean_sheet",
   "btts",
-] as const;
-
-const EXTRA_KEYS = [
   "first_goal_win",
   "trail_ppg",
   "ht_lead_win",
@@ -226,7 +222,6 @@ export function SeriNotlarGenelTab({
   provider = null,
   updatedStamp = null,
 }: Props) {
-  const [expanded, setExpanded] = useState(true);
   const insufficientLabel = t("Insufficient data");
 
   const sampleN = Math.max(
@@ -237,11 +232,6 @@ export function SeriNotlarGenelTab({
     sampleN > 0 && sampleN < LOW_SAMPLE_THRESHOLD
       ? true
       : Boolean(homeBlock?.meta.lowSample || awayBlock?.meta.lowSample);
-
-  const keys = useMemo(
-    () => (expanded ? [...CORE_KEYS, ...EXTRA_KEYS] : [...CORE_KEYS]),
-    [expanded],
-  );
 
   const source =
     provider ??
@@ -280,7 +270,7 @@ export function SeriNotlarGenelTab({
 
         <section className={styles.section} aria-label={t("General form")}>
           <ul className={styles.rows}>
-            {keys.map((key) => {
+            {ALL_KEYS.map((key) => {
               const home = pickStat(homeBlock, key);
               const away = pickStat(awayBlock, key);
               const labelEn = home?.labelEn ?? away?.labelEn;
@@ -365,14 +355,6 @@ export function SeriNotlarGenelTab({
             </dd>
           </div>
         </dl>
-
-        <button
-          type="button"
-          className={styles.toggle}
-          onClick={() => setExpanded((value) => !value)}
-        >
-          {expanded ? t("Show less") : `${t("All statistics")} >`}
-        </button>
 
         <p className={styles.metaLine}>
           {t("Provider")}: {source}

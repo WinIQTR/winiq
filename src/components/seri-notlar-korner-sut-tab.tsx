@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
 
 import type { SeriCategoryBlock, SeriStatValue } from "@/lib/seri-notlar/types";
 import { LOW_SAMPLE_THRESHOLD } from "@/lib/seri-notlar/helpers";
@@ -16,7 +15,7 @@ const CORNER_AVG_KEYS = [
   "corners_away",
 ] as const;
 
-const CORNER_THRESHOLD_KEYS_FULL = [
+const CORNER_THRESHOLD_KEYS = [
   "corners_o7.5",
   "corners_o8.5",
   "corners_o9.5",
@@ -24,12 +23,6 @@ const CORNER_THRESHOLD_KEYS_FULL = [
   "team_corners_ge_3",
   "team_corners_ge_4",
   "team_corners_ge_5",
-] as const;
-
-const CORNER_THRESHOLD_KEYS_COMPACT = [
-  "corners_o8.5",
-  "corners_o9.5",
-  "team_corners_ge_4",
 ] as const;
 
 const SHOT_KEYS = [
@@ -187,8 +180,6 @@ export function SeriNotlarKornerSutTab({
   awayBlock,
   t,
 }: Props) {
-  const [expanded, setExpanded] = useState(true);
-
   const sampleN = Math.max(
     homeBlock?.meta.sampleSize ?? 0,
     awayBlock?.meta.sampleSize ?? 0,
@@ -197,11 +188,6 @@ export function SeriNotlarKornerSutTab({
     sampleN > 0 && sampleN < LOW_SAMPLE_THRESHOLD
       ? true
       : Boolean(homeBlock?.meta.lowSample || awayBlock?.meta.lowSample);
-
-  const thresholdKeys = useMemo(
-    () => (expanded ? CORNER_THRESHOLD_KEYS_FULL : CORNER_THRESHOLD_KEYS_COMPACT),
-    [expanded],
-  );
 
   return (
     <div className={styles.root}>
@@ -230,7 +216,7 @@ export function SeriNotlarKornerSutTab({
             chipTone="grey"
           />
           <SectionRows
-            keys={thresholdKeys}
+            keys={CORNER_THRESHOLD_KEYS}
             homeBlock={homeBlock}
             awayBlock={awayBlock}
             t={t}
@@ -263,14 +249,6 @@ export function SeriNotlarKornerSutTab({
           </p>
         </div>
       ) : null}
-
-      <button
-        type="button"
-        className={styles.toggle}
-        onClick={() => setExpanded((value) => !value)}
-      >
-        {expanded ? t("Show less") : `${t("All statistics")} >`}
-      </button>
     </div>
   );
 }

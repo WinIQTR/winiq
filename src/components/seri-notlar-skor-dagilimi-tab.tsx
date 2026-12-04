@@ -1,25 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
 
 import type { SeriCategoryBlock, SeriStatValue } from "@/lib/seri-notlar/types";
 import { LOW_SAMPLE_THRESHOLD } from "@/lib/seri-notlar/helpers";
 
 import styles from "./seri-notlar-kart-tab.module.css";
 
-const SCORE_KEYS_COMPACT = ["top_scores"] as const;
-const SCORE_KEYS_FULL = ["top_scores", "home_scores", "away_scores", "ht_scores"] as const;
+const SCORE_KEYS = ["top_scores", "home_scores", "away_scores", "ht_scores"] as const;
 
-const RATE_KEYS_COMPACT = [
-  "goals_2_3",
-  "o15",
-  "o25",
-  "o35",
-  "btts",
-] as const;
-
-const RATE_KEYS_FULL = [
+const RATE_KEYS = [
   "goals_0_1",
   "goals_2_3",
   "goals_4_6",
@@ -133,8 +123,6 @@ export function SeriNotlarSkorDagilimiTab({
   awayBlock,
   t,
 }: Props) {
-  const [expanded, setExpanded] = useState(true);
-
   const sampleN = Math.max(
     homeBlock?.meta.sampleSize ?? 0,
     awayBlock?.meta.sampleSize ?? 0,
@@ -143,15 +131,6 @@ export function SeriNotlarSkorDagilimiTab({
     sampleN > 0 && sampleN < LOW_SAMPLE_THRESHOLD
       ? true
       : Boolean(homeBlock?.meta.lowSample || awayBlock?.meta.lowSample);
-
-  const scoreKeys = useMemo(
-    () => (expanded ? SCORE_KEYS_FULL : SCORE_KEYS_COMPACT),
-    [expanded],
-  );
-  const rateKeys = useMemo(
-    () => (expanded ? RATE_KEYS_FULL : RATE_KEYS_COMPACT),
-    [expanded],
-  );
 
   const teamGoalsHome = pickStat(homeBlock, "team_goals");
   const teamGoalsAway = pickStat(awayBlock, "team_goals");
@@ -178,7 +157,7 @@ export function SeriNotlarSkorDagilimiTab({
 
         <section className={styles.section} aria-label={t("Most common FT scores")}>
           <ul className={styles.rows}>
-            {scoreKeys.map((key) => {
+            {SCORE_KEYS.map((key) => {
               const home = pickStat(homeBlock, key);
               const away = pickStat(awayBlock, key);
               const labelEn = home?.labelEn ?? away?.labelEn;
@@ -204,7 +183,7 @@ export function SeriNotlarSkorDagilimiTab({
         <section className={styles.section} aria-label={t("Total goal bands")}>
           <h4>{t("Total goal bands")}</h4>
           <ul className={styles.rows}>
-            {rateKeys.map((key) => {
+            {RATE_KEYS.map((key) => {
               const home = pickStat(homeBlock, key);
               const away = pickStat(awayBlock, key);
               const labelEn = home?.labelEn ?? away?.labelEn;
@@ -227,7 +206,7 @@ export function SeriNotlarSkorDagilimiTab({
           </ul>
         </section>
 
-        {(teamGoalsHome?.available || teamGoalsAway?.available) && expanded ? (
+        {teamGoalsHome?.available || teamGoalsAway?.available ? (
           <section className={styles.section} aria-label={t("Team goals 0 / 1 / 2 / 3+")}>
             <h4>{t("Team goals 0 / 1 / 2 / 3+")}</h4>
             <div className={styles.teamGoalRow}>
@@ -254,14 +233,6 @@ export function SeriNotlarSkorDagilimiTab({
           </p>
         </div>
       ) : null}
-
-      <button
-        type="button"
-        className={styles.toggle}
-        onClick={() => setExpanded((value) => !value)}
-      >
-        {expanded ? t("Show less") : `${t("All statistics")} >`}
-      </button>
     </div>
   );
 }

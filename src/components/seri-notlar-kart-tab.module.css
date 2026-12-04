@@ -433,6 +433,12 @@
   color: #15803d;
 }
 
+.genel {
+  --seri-max: 100%;
+  width: 100%;
+  max-width: none;
+}
+
 .genel .vs {
   width: 34px;
   height: 34px;
