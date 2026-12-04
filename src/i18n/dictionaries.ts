@@ -872,6 +872,7 @@ entries.push(
   { en: "Draw", tr: "Beraberlik" },
   { en: "Over", tr: "Üst" },
   { en: "Under", tr: "Alt" },
+  { en: "Prediction (market)", tr: "Tahmin (Piyasa)" },
   { en: "Model probability", tr: "Model Olasılığı" },
   { en: "Odds", tr: "Oran" },
   { en: "Odds (decimal)", tr: "Oran (ondalık)" },

@@ -11,6 +11,72 @@
   overflow: hidden;
 }
 
+.strip {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.stripLabel {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: #7eb6ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stripLabel svg {
+  flex: 0 0 auto;
+  color: inherit;
+}
+
+.stripSep {
+  flex: 0 0 auto;
+  width: 1px;
+  align-self: stretch;
+  min-height: 18px;
+  background: rgba(126, 182, 255, 0.28);
+}
+
+.stripBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.strip .marqueeItem {
+  font-size: 0.8rem;
+  color: #d7e7ff;
+}
+
+.strip .empty {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+:global(html[data-theme="light"]) .stripLabel,
+:global(html:not([data-theme])) .stripLabel {
+  color: #1d4ed8;
+}
+
+:global(html[data-theme="light"]) .stripSep,
+:global(html:not([data-theme])) .stripSep {
+  background: #bfdbfe;
+}
+
+:global(html[data-theme="light"]) .strip .marqueeItem,
+:global(html:not([data-theme])) .strip .marqueeItem {
+  color: #1e293b;
+}
+
 .head {
   display: flex;
   align-items: baseline;
@@ -169,5 +235,18 @@
 
   .marqueeSep {
     margin: 0 0.55em;
+  }
+
+  .strip {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .stripSep {
+    display: none;
+  }
+
+  .stripBody {
+    flex: 1 1 100%;
   }
 }
