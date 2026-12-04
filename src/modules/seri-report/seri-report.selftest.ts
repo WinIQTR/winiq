@@ -51,6 +51,13 @@ function run() {
   assert.equal(report.lines[1]!.kind, "model");
   assert.equal(report.lines[2]!.kind, "edge");
   assert.equal(report.lines[3]!.kind, "risk");
+  assert.match(report.headline, /Galatasaray/);
+  assert.match(report.headline, /•/);
+  assert.match(report.modelText, /Model 1\/X\/2/);
+  assert.match(report.edgeText, /değer|fiyat|izlenebilir/i);
+  assert.match(report.riskText, /risk|garanti|güven/i);
+  assert.equal(report.formRows.length, 1);
+  assert.match(report.formRows[0]!.text, /Galatasaray/);
   assert.match(report.lines[0]!.text, /Galatasaray/);
   assert.match(report.lines[1]!.text, /Model 1\/X\/2/);
   assert.match(report.lines[2]!.text, /Edge:/);

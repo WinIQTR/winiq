@@ -2,7 +2,7 @@ import type { DashboardPrediction } from "@/lib/prediction-dashboard-shared";
 import { formatStreakFact, type StreakFact } from "@/lib/team-streak-facts-shared";
 
 import { buildSeriMatchReport } from "./build-report";
-import type { SeriMatchReport } from "./types";
+import type { SeriFormRow, SeriMatchReport } from "./types";
 
 export function buildSeriReportFromPrediction(options: {
   prediction: DashboardPrediction;
@@ -13,9 +13,22 @@ export function buildSeriReportFromPrediction(options: {
   const { prediction, hasPublishedPrediction } = options;
   const t = options.t ?? ((s: string) => s);
   const primary = prediction.topPicks[0] ?? null;
-  const streakSummaries = (options.streakFacts ?? [])
-    .slice(0, 2)
-    .map((fact) => formatStreakFact(fact, t));
+
+  const formRows: SeriFormRow[] = (options.streakFacts ?? []).slice(0, 2).map((fact) => {
+    const teamLabel =
+      fact.teamRole === "away"
+        ? prediction.awayTeam
+        : fact.teamRole === "h2h"
+          ? `${prediction.homeTeam} / ${prediction.awayTeam}`
+          : (fact.vars.team?.trim() || prediction.homeTeam);
+    return {
+      teamLabel,
+      teamRole: fact.teamRole,
+      text: formatStreakFact(fact, t),
+    };
+  });
+
+  const streakSummaries = formRows.map((row) => row.text);
 
   return buildSeriMatchReport({
     homeTeam: prediction.homeTeam,
@@ -37,6 +50,7 @@ export function buildSeriReportFromPrediction(options: {
     primaryFairOdds: primary?.fairOdds ?? null,
     primaryReliability: primary?.reliabilityScore ?? null,
     streakSummaries,
+    formRows,
     warnings: prediction.warnings,
   });
 }

@@ -1,6 +1,7 @@
 import type {
   SeriDirectionStrength,
   SeriEdgeStatus,
+  SeriFormRow,
   SeriMatchReport,
   SeriReportInput,
   SeriReportLine,
@@ -135,19 +136,18 @@ export function buildSeriMatchReport(input: SeriReportInput): SeriMatchReport {
 
   const market = (input.primaryMarket ?? "Maç sonucu").trim();
   const selection = outcomeLabel(input.primarySelection);
+  const headline = `${input.homeTeam} – ${input.awayTeam}: ${market} • ${selection}`;
 
-  // 1) Başlık
+  // 1) Başlık / highlight
   lines.push({
     kind: "title",
-    text: `${input.homeTeam} – ${input.awayTeam}: ${market} · ${selection}`,
+    text: headline,
   });
 
   // 2) Model
+  let modelText: string;
   if (!input.hasPublishedPrediction || (homeP <= 0 && drawP <= 0 && awayP <= 0)) {
-    lines.push({
-      kind: "model",
-      text: "Yayımlanmış model tahmini yok; olasılık üretilmedi.",
-    });
+    modelText = "Yayımlanmış model tahmini yok; olasılık üretilmedi.";
   } else {
     const xgHome =
       input.expectedHomeGoals != null && Number.isFinite(input.expectedHomeGoals)
@@ -161,11 +161,9 @@ export function buildSeriMatchReport(input: SeriReportInput): SeriMatchReport {
       xgHome != null && xgAway != null
         ? ` Beklenen gol ≈ ${xgHome}–${xgAway}.`
         : "";
-    lines.push({
-      kind: "model",
-      text: `Model 1/X/2: %${homeP.toFixed(0)} / %${drawP.toFixed(0)} / %${awayP.toFixed(0)}; seçim %${pickProb.toFixed(0)}, güven %${conf.toFixed(0)} (${directionTr(direction)}).${xgBit}`,
-    });
+    modelText = `Model 1/X/2: %${homeP.toFixed(0)} / %${drawP.toFixed(0)} / %${awayP.toFixed(0)}; seçim %${pickProb.toFixed(0)}, güven %${conf.toFixed(0)} (${directionTr(direction)}).${xgBit}`;
   }
+  lines.push({ kind: "model", text: modelText });
 
   // 3) Edge
   const rating = (input.ratingEdge ?? "").toUpperCase();
@@ -179,9 +177,10 @@ export function buildSeriMatchReport(input: SeriReportInput): SeriMatchReport {
           : "";
   const fairBit =
     fairOdds != null ? ` Model adil oran ≈ ${fairOdds.toFixed(2)}.` : "";
+  const edgeText = `${edgeTr(edgeStatus)}.${fairBit}${ratingBit ? ` ${ratingBit}` : ""}`;
   lines.push({
     kind: "edge",
-    text: `Edge: ${edgeTr(edgeStatus)}.${fairBit}${ratingBit ? ` ${ratingBit}` : ""}`,
+    text: `Edge: ${edgeText}`,
   });
 
   // 4) Risk
@@ -214,23 +213,47 @@ export function buildSeriMatchReport(input: SeriReportInput): SeriMatchReport {
   if (!risks.length) {
     risks.push("standart maç riski; garanti yok");
   }
+  const riskText = risks.slice(0, 3).join("; ") + ".";
   lines.push({
     kind: "risk",
-    text: `Risk: ${risks.slice(0, 3).join("; ")}.`,
+    text: `Risk: ${riskText}`,
   });
 
-  // 5–6) Optional Seri Notlar / notes (real streak lines only)
-  const notes = (input.streakSummaries ?? [])
-    .map((line) => line.trim())
-    .filter((line) => line.length >= 8)
+  // 5–6) Optional Seri Notlar / form rows (real streak lines only)
+  const formRows: SeriFormRow[] = (input.formRows ?? [])
+    .map((row) => ({
+      teamLabel: row.teamLabel.trim(),
+      teamRole: row.teamRole,
+      text: row.text.trim(),
+    }))
+    .filter((row) => row.text.length >= 8)
     .slice(0, 2);
-  for (const note of notes) {
-    lines.push({ kind: "note", text: note });
+
+  if (!formRows.length) {
+    for (const note of (input.streakSummaries ?? [])
+      .map((line) => line.trim())
+      .filter((line) => line.length >= 8)
+      .slice(0, 2)) {
+      formRows.push({
+        teamLabel: "",
+        teamRole: "h2h",
+        text: note,
+      });
+    }
+  }
+
+  for (const row of formRows) {
+    lines.push({ kind: "note", text: row.text });
   }
 
   return {
     direction,
     edgeStatus,
+    headline,
+    modelText,
+    edgeText,
+    riskText,
+    formRows,
     lines: lines.slice(0, 6),
     confidenceScore: conf,
     hasPublishedPrediction: input.hasPublishedPrediction,

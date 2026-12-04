@@ -689,7 +689,7 @@ export default async function MemberMatchDetailPage({
             </section>
             <SeriMatchReportCard
               report={seriReport}
-              title={tr("Seri notes · match report")}
+              title={tr("Seri notes • match report")}
               disclaimer={tr(
                 "Short skeleton from model / Neon facts only — not LLM prose or a guarantee.",
               )}
@@ -907,7 +907,7 @@ export default async function MemberMatchDetailPage({
           <div data-tab="stats" className={styles.tabStack}>
             <SeriMatchReportCard
               report={seriReport}
-              title={tr("Seri notes · match report")}
+              title={tr("Seri notes • match report")}
               disclaimer={tr(
                 "Short skeleton from model / Neon facts only — not LLM prose or a guarantee.",
               )}

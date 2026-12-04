@@ -25,9 +25,23 @@ export type SeriReportLine = {
   text: string;
 };
 
+/** Team form / streak row for the TAKIM FORMU card (real Seri Notlar facts only). */
+export type SeriFormRow = {
+  teamLabel: string;
+  teamRole: "home" | "away" | "h2h";
+  text: string;
+};
+
 export type SeriMatchReport = {
   direction: SeriDirectionStrength;
   edgeStatus: SeriEdgeStatus;
+  /** Highlight bar: teams + market • selection. */
+  headline: string;
+  modelText: string;
+  edgeText: string;
+  riskText: string;
+  formRows: SeriFormRow[];
+  /** Flat lines kept for tests / older callers. */
   lines: SeriReportLine[];
   /** 0 when no published model; else model confidence 0–100. */
   confidenceScore: number;
@@ -55,5 +69,7 @@ export type SeriReportInput = {
   primaryReliability?: number | null;
   /** Optional streak / form notes already computed (Seri Notlar). */
   streakSummaries?: string[];
+  /** Structured form rows (preferred over plain streakSummaries when present). */
+  formRows?: SeriFormRow[];
   warnings?: string[];
 };
