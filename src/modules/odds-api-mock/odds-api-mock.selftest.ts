@@ -11,8 +11,14 @@ import { validateMockFixture } from "./validate";
 import { ODDS_API_MOCK_CONTRACT_VERSION } from "./types";
 
 {
-  assert.equal(isOddsApiMockMode({ ODDS_API_MOCK: "1" }), true);
-  assert.equal(isOddsApiMockMode({ ODDS_API_MOCK: "0" }), false);
+  assert.equal(
+    isOddsApiMockMode({ ODDS_API_MOCK: "1" } as NodeJS.ProcessEnv),
+    true,
+  );
+  assert.equal(
+    isOddsApiMockMode({ ODDS_API_MOCK: "0" } as NodeJS.ProcessEnv),
+    false,
+  );
 }
 
 {
