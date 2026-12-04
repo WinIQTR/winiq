@@ -11,7 +11,7 @@ export async function GET(): Promise<Response> {
     JSON.stringify({
       status: "ok",
       service: "bet-project",
-      version: "v3.4",
+      version: "v4.0",
       timestamp: new Date().toISOString(),
       productionModel: "LOCKED",
     }),
