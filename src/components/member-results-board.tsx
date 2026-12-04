@@ -54,6 +54,10 @@ export type MemberResultsMatch = {
   oddsBandKey?: string | null;
   /** Published market/fair odds used for the pick — never invented. */
   odds?: number | null;
+  /** Published model probability 0–1 (null if missing). */
+  modelProbability?: number | null;
+  /** Open-model style hit/miss for settled picks. */
+  hitMiss?: "HIT" | "MISS" | "VOID" | null;
   status: "WON" | "LOST" | "VOID" | "PENDING" | "OTHER";
   statusLabel: string;
   href: string;
@@ -68,6 +72,27 @@ export type MemberResultsMatch = {
   awayRating?: number | null;
   /** Boutique team stats when MatchTeamStatistic rows exist. */
   matchStats?: MemberResultsMatchStats | null;
+};
+
+export type MemberResultsHonestyBin = {
+  label: string;
+  samples: number;
+  meanPredicted: number | null;
+  observedHitRate: number | null;
+  gapPp: number | null;
+};
+
+export type MemberResultsHonestyPanel = {
+  settled: number;
+  hits: number;
+  misses: number;
+  hitRate: number | null;
+  brier: number | null;
+  ece: number | null;
+  favouriteSamples: number;
+  favouriteHits: number;
+  favouriteHitRate: number | null;
+  calibration: MemberResultsHonestyBin[];
 };
 
 export type MemberResultsV2Panel = {
@@ -92,6 +117,11 @@ function pillClass(status: MemberResultsMatch["status"]) {
   return styles.pillPending;
 }
 
+function formatPct01(value: number | null, digits = 0): string {
+  if (value === null) return "—";
+  return `%${(value * 100).toFixed(digits)}`;
+}
+
 export function MemberResultsBoard({
   strong,
   medium,
@@ -102,6 +132,7 @@ export function MemberResultsBoard({
   oddsMissing = 0,
   matches,
   v2 = null,
+  honesty = null,
   todayHref = "/member",
 }: {
   strong: MemberResultsBand;
@@ -113,6 +144,7 @@ export function MemberResultsBoard({
   oddsMissing?: number;
   matches: MemberResultsMatch[];
   v2?: MemberResultsV2Panel | null;
+  honesty?: MemberResultsHonestyPanel | null;
   todayHref?: string;
 }) {
   const { t } = useLanguage();
@@ -388,6 +420,106 @@ export function MemberResultsBoard({
               ))}
             </div>
           ) : null}
+        </section>
+      ) : null}
+
+      {honesty && honesty.settled > 0 ? (
+        <section className={styles.honestyPanel} aria-labelledby="honesty-title">
+          <div className={styles.sectionHead}>
+            <small>{t("TRACK RECORD")}</small>
+            <h2 id="honesty-title">{t("Hit / miss & calibration")}</h2>
+            <p>
+              {t(
+                "Published picks locked before kickoff. Right and wrong both stay visible.",
+              )}
+            </p>
+          </div>
+          <div className={styles.honestyStats}>
+            <article className={styles.honestyCard}>
+              <span>{t("Top-pick hits")}</span>
+              <strong data-no-translate>
+                {honesty.hits}/{honesty.settled}
+              </strong>
+              <small>{formatPct01(honesty.hitRate)}</small>
+            </article>
+            <article className={styles.honestyCard}>
+              <span>{t("Clear favourites ≥50%")}</span>
+              <strong data-no-translate>
+                {honesty.favouriteHits}/{honesty.favouriteSamples}
+              </strong>
+              <small>{formatPct01(honesty.favouriteHitRate)}</small>
+            </article>
+            <article className={styles.honestyCard}>
+              <span>{t("Pick Brier (↓)")}</span>
+              <strong data-no-translate>
+                {honesty.brier == null ? "—" : honesty.brier.toFixed(3)}
+              </strong>
+              <small>{t("Lower is better")}</small>
+            </article>
+            <article className={styles.honestyCard}>
+              <span>{t("Calibration ECE (↓)")}</span>
+              <strong data-no-translate>
+                {honesty.ece == null ? "—" : formatPct01(honesty.ece, 1)}
+              </strong>
+              <small>{t("Predicted vs observed gap")}</small>
+            </article>
+          </div>
+          {honesty.calibration.some((bin) => bin.samples > 0) ? (
+            <div className={styles.calibList} aria-label={t("Calibration bins")}>
+              {honesty.calibration
+                .filter((bin) => bin.samples > 0)
+                .map((bin) => {
+                  const predicted = bin.meanPredicted ?? 0;
+                  const observed = bin.observedHitRate ?? 0;
+                  return (
+                    <div className={styles.calibRow} key={bin.label}>
+                      <div className={styles.calibMeta}>
+                        <strong data-no-translate>{bin.label}</strong>
+                        <small>
+                          {bin.samples} {t("Evaluated")}
+                        </small>
+                      </div>
+                      <div className={styles.calibBars} aria-hidden>
+                        <i
+                          className={styles.calibPred}
+                          style={{ width: `${Math.max(4, predicted * 100)}%` }}
+                        />
+                        <i
+                          className={styles.calibObs}
+                          style={{ width: `${Math.max(4, observed * 100)}%` }}
+                        />
+                      </div>
+                      <div className={styles.calibNums}>
+                        <span>
+                          {t("Said")} {formatPct01(bin.meanPredicted, 0)}
+                        </span>
+                        <span>
+                          {t("Happened")} {formatPct01(bin.observedHitRate, 0)}
+                        </span>
+                        <span
+                          className={
+                            bin.gapPp == null
+                              ? undefined
+                              : Math.abs(bin.gapPp) <= 5
+                                ? styles.gapGood
+                                : Math.abs(bin.gapPp) <= 10
+                                  ? styles.gapMid
+                                  : styles.gapPoor
+                          }
+                        >
+                          {bin.gapPp == null
+                            ? "—"
+                            : `${bin.gapPp >= 0 ? "+" : ""}${bin.gapPp.toFixed(1)} pp`}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          ) : null}
+          <p className={styles.honestyFoot}>
+            {t("Past results do not guarantee future accuracy.")}
+          </p>
         </section>
       ) : null}
 
@@ -702,7 +834,27 @@ export function MemberResultsBoard({
                                   : "—"}
                               </strong>
                             </div>
+                            <div className={styles.pickDivider} aria-hidden />
+                            <div className={styles.pickField}>
+                              <span className={styles.fieldLabel}>{t("Model %")}</span>
+                              <strong data-no-translate>
+                                {item.modelProbability != null
+                                  ? `%${(item.modelProbability * 100).toFixed(0)}`
+                                  : "—"}
+                              </strong>
+                            </div>
                           </div>
+                          {item.hitMiss === "HIT" || item.hitMiss === "MISS" ? (
+                            <span
+                              className={`${styles.hitMiss} ${
+                                item.hitMiss === "HIT"
+                                  ? styles.hitMissHit
+                                  : styles.hitMissMiss
+                              }`}
+                            >
+                              {item.hitMiss === "HIT" ? t("HIT") : t("MISS")}
+                            </span>
+                          ) : null}
                           <span className={`${styles.pill} ${pillClass(item.status)}`}>
                             {t(item.statusLabel)}
                           </span>

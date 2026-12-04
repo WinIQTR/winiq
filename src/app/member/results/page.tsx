@@ -17,6 +17,7 @@ export default async function MemberResultsPage() {
     oddsMissing,
     matches,
     v2,
+    honesty,
   } = await loadMemberPastPerformance({
     matchLimit: 40,
   });
@@ -56,6 +57,7 @@ export default async function MemberResultsPage() {
             streakLabel: v2.streakLabel,
             leagueChips: v2.leagueChips,
           }}
+          honesty={honesty}
           todayHref="/member"
         />
       </div>

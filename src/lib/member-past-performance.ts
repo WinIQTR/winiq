@@ -1,5 +1,6 @@
 import type { MemberPerformance } from "@/components/member-smart-dashboard";
 import type {
+  MemberResultsHonestyPanel,
   MemberResultsMatch,
   MemberResultsMatchStats,
   MemberResultsOddsBand,
@@ -14,6 +15,11 @@ import {
   marketOddsPickKey,
 } from "@/lib/member-market-odds";
 import { prisma } from "@/lib/prisma";
+import {
+  buildMemberHonestyReport,
+  normalizePickProbability,
+  type HonestyPickSample,
+} from "@/modules/member-track-record";
 
 type MatchEnrichment = {
   homeScore: number | null;
@@ -105,7 +111,8 @@ export type MemberV2Insights = {
   streakLabel: string;
   leagueChips: Array<{ label: string; rate: number; samples: number }>;
   voidsExcludedNote: true;
-  homeBaselineHitRate: number;
+  /** Empirical home-win rate from finished scores in the sample (null if none). */
+  homeBaselineHitRate: number | null;
 };
 
 export type MemberPastPerformanceBundle = {
@@ -119,6 +126,7 @@ export type MemberPastPerformanceBundle = {
   oddsMissing: number;
   matches: MemberResultsMatch[];
   v2: MemberV2Insights;
+  honesty: MemberResultsHonestyPanel;
 };
 
 function emptyBand(): MemberPerformance["strong"] {
@@ -482,6 +490,16 @@ export async function loadMemberPastPerformance(options?: {
       .join(" · ");
     const oddsMeta = oddsByRowId.get(row.id);
     const enrichment = enrichmentByMatch.get(row.matchId);
+    const modelProbability = normalizePickProbability(row.probability);
+    const hitMiss =
+      status === "WON"
+        ? ("HIT" as const)
+        : status === "LOST"
+          ? ("MISS" as const)
+          : status === "VOID"
+            ? ("VOID" as const)
+            : null;
+
     matches.push({
       matchId: row.matchId,
       rowKey: `${row.matchId}-${row.id}`,
@@ -499,6 +517,8 @@ export async function loadMemberPastPerformance(options?: {
       oddsBandKey: oddsMeta?.bandKey ?? null,
       odds:
         oddsMeta != null && oddsMeta.odds >= 1.01 ? oddsMeta.odds : null,
+      modelProbability,
+      hitMiss,
       status,
       statusLabel:
         status === "WON"
@@ -519,6 +539,31 @@ export async function loadMemberPastPerformance(options?: {
     });
     if (matches.length >= matchLimit) break;
   }
+
+  // Honesty uses the full recent settled window (up to 400), not only the UI page slice.
+  const honestyFullSamples: HonestyPickSample[] = [];
+  let homeWins = 0;
+  let scoredMatches = 0;
+  const scoredSeen = new Set<number>();
+  for (const row of recent) {
+    if (row.result !== "WON" && row.result !== "LOST") continue;
+    const p = normalizePickProbability(row.probability);
+    if (p == null) continue;
+    honestyFullSamples.push({
+      probability: p,
+      won: row.result === "WON",
+    });
+  }
+  for (const [matchId, enrichment] of enrichmentByMatch) {
+    if (scoredSeen.has(matchId)) continue;
+    if (enrichment.homeScore == null || enrichment.awayScore == null) continue;
+    scoredSeen.add(matchId);
+    scoredMatches += 1;
+    if (enrichment.homeScore > enrichment.awayScore) homeWins += 1;
+  }
+  const honestyReport = buildMemberHonestyReport(honestyFullSamples);
+  const homeBaselineHitRate =
+    scoredMatches > 0 ? (homeWins / scoredMatches) * 100 : null;
 
   const recentResults = recent
     .map((row) => row.result)
@@ -596,7 +641,25 @@ export async function loadMemberPastPerformance(options?: {
           : "No streak yet",
       leagueChips,
       voidsExcludedNote: true,
-      homeBaselineHitRate: 45,
+      homeBaselineHitRate,
+    },
+    honesty: {
+      settled: honestyReport.settled,
+      hits: honestyReport.hits,
+      misses: honestyReport.misses,
+      hitRate: honestyReport.hitRate,
+      brier: honestyReport.brier,
+      ece: honestyReport.ece,
+      favouriteSamples: honestyReport.favouriteSamples,
+      favouriteHits: honestyReport.favouriteHits,
+      favouriteHitRate: honestyReport.favouriteHitRate,
+      calibration: honestyReport.calibration.map((bin) => ({
+        label: bin.label,
+        samples: bin.samples,
+        meanPredicted: bin.meanPredicted,
+        observedHitRate: bin.observedHitRate,
+        gapPp: bin.gapPp,
+      })),
     },
   };
 }

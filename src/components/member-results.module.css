@@ -170,6 +170,162 @@
   color: white;
 }
 
+.honestyPanel {
+  display: grid;
+  gap: 14px;
+  border: 1px solid rgba(56, 90, 140, 0.4);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: linear-gradient(145deg, rgba(10, 24, 44, 0.95), rgba(8, 18, 34, 0.9));
+}
+
+.honestyStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.honestyCard {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid rgba(56, 90, 140, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(8, 18, 34, 0.65);
+}
+
+.honestyCard span {
+  color: #7f96b8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.honestyCard strong {
+  color: #f4f8ff;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.honestyCard small {
+  color: #93a9c8;
+  font-size: 12px;
+}
+
+.calibList {
+  display: grid;
+  gap: 10px;
+}
+
+.calibRow {
+  display: grid;
+  grid-template-columns: minmax(88px, 0.7fr) minmax(0, 1.4fr) minmax(160px, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.calibMeta {
+  display: grid;
+  gap: 2px;
+}
+
+.calibMeta strong {
+  color: #e8eef8;
+  font-size: 13px;
+}
+
+.calibMeta small {
+  color: #8aa3c4;
+  font-size: 11px;
+}
+
+.calibBars {
+  display: grid;
+  gap: 4px;
+}
+
+.calibPred,
+.calibObs {
+  display: block;
+  height: 8px;
+  max-width: 100%;
+  border-radius: 999px;
+}
+
+.calibPred {
+  background: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+
+.calibObs {
+  background: linear-gradient(90deg, #15803d, #3fb950);
+}
+
+.calibNums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: #93a9c8;
+  font-size: 12px;
+}
+
+.gapGood {
+  color: #3fb950;
+  font-weight: 700;
+}
+
+.gapMid {
+  color: #d97706;
+  font-weight: 700;
+}
+
+.gapPoor {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.honestyFoot {
+  margin: 0;
+  color: #8aa3c4;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.hitMiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.hitMissHit {
+  background: rgba(63, 185, 80, 0.16);
+  color: #3fb950;
+  border: 1px solid rgba(63, 185, 80, 0.45);
+}
+
+.hitMissMiss {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+@media (max-width: 900px) {
+  .honestyStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .calibRow {
+    grid-template-columns: 1fr;
+  }
+}
+
 .summaryCard {
   display: grid;
   gap: 12px;
@@ -907,11 +1063,35 @@
 :global(html[data-theme="light"]) .matchCard,
 :global(html:not([data-theme])) .matchCard,
 :global(html[data-theme="light"]) .statCard,
-:global(html:not([data-theme])) .statCard {
+:global(html:not([data-theme])) .statCard,
+:global(html[data-theme="light"]) .honestyPanel,
+:global(html:not([data-theme])) .honestyPanel,
+:global(html[data-theme="light"]) .honestyCard,
+:global(html:not([data-theme])) .honestyCard {
   background: #ffffff !important;
   border-color: #e5e7eb !important;
   color: #0b1f3a;
   box-shadow: 0 2px 10px rgba(15, 35, 70, 0.04);
+}
+
+:global(html[data-theme="light"]) .honestyCard strong,
+:global(html:not([data-theme])) .honestyCard strong,
+:global(html[data-theme="light"]) .calibMeta strong,
+:global(html:not([data-theme])) .calibMeta strong {
+  color: #0b1f3a !important;
+}
+
+:global(html[data-theme="light"]) .honestyCard span,
+:global(html:not([data-theme])) .honestyCard span,
+:global(html[data-theme="light"]) .honestyCard small,
+:global(html:not([data-theme])) .honestyCard small,
+:global(html[data-theme="light"]) .honestyFoot,
+:global(html:not([data-theme])) .honestyFoot,
+:global(html[data-theme="light"]) .calibMeta small,
+:global(html:not([data-theme])) .calibMeta small,
+:global(html[data-theme="light"]) .calibNums,
+:global(html:not([data-theme])) .calibNums {
+  color: #334155 !important;
 }
 
 :global(html[data-theme="light"]) .hero h1,
