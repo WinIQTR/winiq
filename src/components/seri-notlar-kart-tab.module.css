@@ -202,6 +202,21 @@
   line-height: 1.45;
 }
 
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #1d6fe8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  width: fit-content;
+}
+
 @media (max-width: 720px) {
   .team strong {
     font-size: 0.78rem;

@@ -14,6 +14,7 @@ import type {
 } from "@/lib/seri-notlar/types";
 
 import { SeriNotlarKartTab } from "@/components/seri-notlar-kart-tab";
+import { SeriNotlarKornerSutTab } from "@/components/seri-notlar-korner-sut-tab";
 
 import styles from "./seri-notlar-panel.module.css";
 
@@ -441,6 +442,16 @@ export function SeriNotlarPanel({
           awayBlock={awayBlock}
           t={t}
         />
+      ) : activeTab === "korner" ? (
+        <SeriNotlarKornerSutTab
+          homeTeam={report.homeTeam}
+          awayTeam={report.awayTeam}
+          homeLogoUrl={homeLogoUrl}
+          awayLogoUrl={awayLogoUrl}
+          homeBlock={homeBlock}
+          awayBlock={awayBlock}
+          t={t}
+        />
       ) : sharedOnly ? (
         <div className={styles.sharedBlock}>
           {homeBlock ? (
@@ -477,7 +488,7 @@ export function SeriNotlarPanel({
       )}
 
       <footer className={styles.footer}>
-        {activeTab === "kart" ? null : (homeBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ||
+        {activeTab === "kart" || activeTab === "korner" ? null : (homeBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ||
         (awayBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ? (
           <button type="button" className={styles.moreLink} onClick={() => setExpanded((v) => !v)}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
