@@ -62,8 +62,8 @@ function checklistForLine(
   items.push(
     item(
       "model_line",
-      "Model çizgi olasılığı",
-      "Model line probability",
+      "Model hesabı",
+      "Model calc",
       modelP >= 0.58 ? "pass" : modelP >= 0.52 ? "warn" : "fail",
       `${leanOver ? "Üst" : "Alt"} ${line.toFixed(1)} · %${(modelP * 100).toFixed(0)}`,
     ),
@@ -77,8 +77,8 @@ function checklistForLine(
     items.push(
       item(
         "xg_total",
-        "Beklenen toplam gol",
-        "Expected total goals",
+        "Beklenen gol",
+        "Expected goals",
         gap >= 0.35 ? "pass" : gap >= 0.1 ? "warn" : "fail",
         `λ≈${expectedTotal.toFixed(1)} · çizgi ${line.toFixed(1)} · fark ${gap >= 0 ? "+" : ""}${gap.toFixed(1)}`,
       ),
@@ -87,8 +87,8 @@ function checklistForLine(
     items.push(
       item(
         "xg_total",
-        "Beklenen toplam gol",
-        "Expected total goals",
+        "Beklenen gol",
+        "Expected goals",
         "unknown",
         "Beklenen gol yok",
       ),
@@ -117,8 +117,8 @@ function checklistForLine(
     items.push(
       item(
         "form_attack",
-        "Form gol temposu",
-        "Form goal tempo",
+        "Tempo",
+        "Tempo",
         gap >= 0.25 ? "pass" : gap >= 0 ? "warn" : "fail",
         `Tempo≈${combined.toFixed(1)} / çizgi ${line.toFixed(1)}`,
       ),
@@ -127,8 +127,8 @@ function checklistForLine(
     items.push(
       item(
         "form_attack",
-        "Form gol temposu",
-        "Form goal tempo",
+        "Tempo",
+        "Tempo",
         "unknown",
         "Form gol ortalaması yok",
       ),
@@ -153,8 +153,8 @@ function checklistForLine(
     items.push(
       item(
         "hist_o25",
-        "Tarihsel 2.5 Üst %",
-        "Historical Over 2.5 %",
+        "Geçmiş",
+        "History",
         status,
         `Ort. 2.5 Üst %${avg.toFixed(0)} (ev/dep form)`,
       ),
@@ -163,8 +163,8 @@ function checklistForLine(
     items.push(
       item(
         "hist_o25",
-        "Tarihsel 2.5 Üst %",
-        "Historical Over 2.5 %",
+        "Geçmiş",
+        "History",
         "unknown",
         "Tarihsel O/U oranı yok",
       ),
@@ -176,8 +176,8 @@ function checklistForLine(
   items.push(
     item(
       "separation",
-      "Yön ayrımı",
-      "Direction separation",
+      "Diğer model (pp)",
+      "Other model (pp)",
       edge >= 0.12 ? "pass" : edge >= 0.06 ? "warn" : "fail",
       `P(Üst)−0.5 = ${overProb >= 0.5 ? "+" : ""}${((overProb - 0.5) * 100).toFixed(0)} pp`,
     ),
@@ -208,8 +208,8 @@ export function buildOuFeatureChecklist(
         checklist: [
           item(
             "model_line",
-            "Model çizgi olasılığı",
-            "Model line probability",
+            "Model hesabı",
+            "Model calc",
             "unknown",
             "Bu çizgi için model olasılığı yok",
           ),

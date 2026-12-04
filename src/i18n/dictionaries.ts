@@ -1979,10 +1979,16 @@ entries.push(
     en: "O/U feature checklist · 1.5–3.5",
     tr: "O/U özellik kontrol listesi · 1.5–3.5",
   },
+  { en: "Goal line comparison", tr: "Gol çizgisi karşılaştırması" },
   {
     en: "Model + Neon form facts — no fake data or API burn. Shortlist only eligible lines.",
     tr: "Model + Neon form gerçekleri — sahte veri veya API yakımı yok. Shortlist yalnızca uygun çizgiler.",
   },
+  {
+    en: "Model + Neon inputs only. Shortlist lists eligible lines — not betting advice.",
+    tr: "Yalnızca model + Neon girdileri. Shortlist yalnızca uygun çizgileri listeler; bahis tavsiyesi değildir.",
+  },
+
   { en: "O/U shortlist signal", tr: "O/U shortlist sinyali" },
   { en: "O/U watch signal", tr: "O/U izleme sinyali" },
   { en: "VAEP/xT insight coming", tr: "VAEP/xT içgörü yakında" },

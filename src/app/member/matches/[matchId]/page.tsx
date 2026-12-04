@@ -617,9 +617,9 @@ export default async function MemberMatchDetailPage({
               <OuFeatureChecklistCard
                 report={ouChecklist}
                 locale="tr"
-                title={tr("O/U feature checklist · 1.5–3.5")}
+                title={tr("Goal line comparison")}
                 disclaimer={tr(
-                  "Model + Neon form facts — no fake data or API burn. Shortlist only eligible lines.",
+                  "Model + Neon inputs only. Shortlist lists eligible lines — not betting advice.",
                 )}
               />
             ) : null}
@@ -1099,9 +1099,9 @@ export default async function MemberMatchDetailPage({
               <OuFeatureChecklistCard
                 report={ouChecklist}
                 locale="tr"
-                title={tr("O/U feature checklist · 1.5–3.5")}
+                title={tr("Goal line comparison")}
                 disclaimer={tr(
-                  "Model + Neon form facts — no fake data or API burn. Shortlist only eligible lines.",
+                  "Model + Neon inputs only. Shortlist lists eligible lines — not betting advice.",
                 )}
               />
             ) : null}
