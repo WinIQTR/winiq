@@ -26,6 +26,7 @@ import {
   loadMatchLiveBoards,
 } from "@/lib/match-live-board";
 import { probabilityTone } from "@/lib/probability-tone";
+import { SeriMatchReportCard } from "@/components/seri-match-report";
 import { TeamStreakFacts } from "@/components/team-streak-facts";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
 import { MEMBERSHIP_PLAN_LABELS } from "@/lib/membership-access";
@@ -36,6 +37,7 @@ import { loadMatchSquadSignals } from "@/lib/squad-signals";
 import { buildTeamStreakFacts, type StreakFact } from "@/lib/team-streak-facts-shared";
 import { buildTeamSampleMaps } from "@/lib/team-streak-history";
 import { labelGoalLineMarket } from "@/modules/match-context-engine";
+import { buildSeriReportFromPrediction } from "@/modules/seri-report";
 import styles from "./member-match.module.css";
 
 export const dynamic = "force-dynamic";
@@ -248,6 +250,13 @@ export default async function MemberMatchDetailPage({
     streakFactsUpdatedAt = streak.updatedAt;
     streakFactsInsufficient = streak.insufficient;
   }
+
+  const seriReport = buildSeriReportFromPrediction({
+    prediction,
+    hasPublishedPrediction,
+    streakFacts,
+    t: tr,
+  });
 
   const [matchContext, liveBoardMap, events, standings, h2h, squadSignals, compareSignals, matchDataPanel] =
     await Promise.all([
@@ -588,6 +597,13 @@ export default async function MemberMatchDetailPage({
                 )}
               </article>
             </section>
+            <SeriMatchReportCard
+              report={seriReport}
+              title={tr("Seri notes · match report")}
+              disclaimer={tr(
+                "Short skeleton from model / Neon facts only — not LLM prose or a guarantee.",
+              )}
+            />
             {streakFacts.length || streakFactsInsufficient ? (
               <TeamStreakFacts
                 facts={streakFacts}
@@ -799,6 +815,13 @@ export default async function MemberMatchDetailPage({
           </div>
 
           <div data-tab="stats" className={styles.tabStack}>
+            <SeriMatchReportCard
+              report={seriReport}
+              title={tr("Seri notes · match report")}
+              disclaimer={tr(
+                "Short skeleton from model / Neon facts only — not LLM prose or a guarantee.",
+              )}
+            />
             {streakFacts.length || streakFactsInsufficient ? (
               <TeamStreakFacts
                 facts={streakFacts}

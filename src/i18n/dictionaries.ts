@@ -1598,6 +1598,11 @@ entries.push(
   { en: "Events", tr: "Olaylar" },
   { en: "Team", tr: "Takım" },
   { en: "No form data for this match.", tr: "Bu maç için form verisi yok." },
+  { en: "Seri notes · match report", tr: "Seri Notlar · maç raporu" },
+  {
+    en: "Short skeleton from model / Neon facts only — not LLM prose or a guarantee.",
+    tr: "Yalnızca model / Neon gerçeklerinden üretilen kısa iskelet — LLM metni veya garanti değildir.",
+  },
   { en: "Odds × probability filters", tr: "Oran × olasılık filtreleri" },
   {
     en: "Filter by odds band and model probability. Toggle 1X2 to double chance when reading match-result picks.",
