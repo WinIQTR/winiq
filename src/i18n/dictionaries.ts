@@ -1032,6 +1032,80 @@ entries.push(
     en: "{home} won {wins} of the last {n} meetings with {away}.",
     tr: "Son {n} karşılaşmanın {wins}'ünü {home} kazandı ({away} karşısında).",
   },
+  {
+    en: "{team} failed to score in their last {n} matches.",
+    tr: "{team}, son {n} maçtır gol atamıyor.",
+  },
+  {
+    en: "{team} won to nil in their last {n} matches.",
+    tr: "{team}, son {n} maçını gol yemeden kazandı.",
+  },
+  {
+    en: "{team} won by 2+ goals in their last {n} matches.",
+    tr: "{team}, son {n} maçını 2+ farkla kazandı.",
+  },
+  {
+    en: "{team} lost by 2+ goals in their last {n} matches.",
+    tr: "{team}, son {n} maçını 2+ farkla kaybetti.",
+  },
+  {
+    en: "{team} averaged {avg} goals scored over their last {n} matches.",
+    tr: "{team}, son {n} maçında maç başı {avg} gol attı.",
+  },
+  {
+    en: "{team} averaged {avg} goals conceded over their last {n} matches.",
+    tr: "{team}, son {n} maçında maç başı {avg} gol yedi.",
+  },
+  {
+    en: "{team} led at half-time in their last {n} matches.",
+    tr: "{team}, son {n} maçta ilk yarıyı önde kapattı.",
+  },
+  {
+    en: "{team} were unbeaten at half-time in their last {n} matches.",
+    tr: "{team}, son {n} maçta ilk yarıda yenilmedi.",
+  },
+  {
+    en: "{team} avoided defeat after trailing at HT in {k} of {n} such matches (last {w}).",
+    tr: "{team}, İY geride olduğu {n} maçın {k}'ünde mağlubiyetten kurtuldu (son {w}).",
+  },
+  {
+    en: "{team} dropped points after leading at HT in {k} of {n} such matches (last {w}).",
+    tr: "{team}, İY önde olduğu {n} maçın {k}'ünde puan kaybetti (son {w}).",
+  },
+  {
+    en: "{k} of {team}'s last {n} matches had a first-half goal.",
+    tr: "{team}'ın son {n} maçının {k}'ünde ilk yarıda gol oldu.",
+  },
+  {
+    en: "{k} of {team}'s last {n} matches had a goalless first half.",
+    tr: "{team}'ın son {n} maçının {k}'ünde ilk yarı golsüz bitti.",
+  },
+  { en: "Team hub", tr: "Takım merkezi" },
+  { en: "Member home", tr: "Üye ana sayfa" },
+  { en: "Profile", tr: "Profil" },
+  { en: "City", tr: "Şehir" },
+  { en: "Capacity", tr: "Kapasite" },
+  { en: "Surface", tr: "Zemin" },
+  { en: "Founded", tr: "Kuruluş" },
+  { en: "Pts", tr: "P" },
+  { en: "Pld", tr: "O" },
+  { en: "IY", tr: "IY" },
+  { en: "2.5AÜ", tr: "2.5AÜ" },
+  { en: "KG", tr: "KG" },
+  { en: "Opponent", tr: "Rakip" },
+  { en: "Competition", tr: "Organizasyon" },
+  { en: "H", tr: "İ" },
+  { en: "A", tr: "D" },
+  { en: "Not synced yet", tr: "Henüz senkron değil" },
+  { en: "Profile from WinIQ database", tr: "WinIQ veritabanı profili" },
+  {
+    en: "No standings row for this season yet.",
+    tr: "Bu sezon için henüz puan durumu satırı yok.",
+  },
+  {
+    en: "No fixtures for this team in the active season.",
+    tr: "Aktif sezonda bu takıma ait maç yok.",
+  },
   { en: "Recent form notes", tr: "Son maçlardan" },
   {
     en: "Not enough finished matches for streak notes.",

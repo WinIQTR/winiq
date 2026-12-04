@@ -434,13 +434,25 @@ export default async function MemberMatchDetailPage({
               <div className={`${styles.matchup} ${styles.matchupFinished}`}>
                 <div className={`${styles.team} ${styles.teamHome}`}>
                   <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={40} />
-                  <strong>{prediction.homeTeam}</strong>
+                  {prediction.homeTeamId ? (
+                    <Link href={`/member/teams/${prediction.homeTeamId}`}>
+                      <strong>{prediction.homeTeam}</strong>
+                    </Link>
+                  ) : (
+                    <strong>{prediction.homeTeam}</strong>
+                  )}
                 </div>
                 <strong className={styles.finalScore} aria-label={tr("Final score")}>
                   {finalScoreLabel}
                 </strong>
                 <div className={`${styles.team} ${styles.teamAway}`}>
-                  <strong>{prediction.awayTeam}</strong>
+                  {prediction.awayTeamId ? (
+                    <Link href={`/member/teams/${prediction.awayTeamId}`}>
+                      <strong>{prediction.awayTeam}</strong>
+                    </Link>
+                  ) : (
+                    <strong>{prediction.awayTeam}</strong>
+                  )}
                   <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={40} />
                 </div>
               </div>
@@ -476,7 +488,13 @@ export default async function MemberMatchDetailPage({
                 <div className={styles.matchup}>
                   <div className={`${styles.team} ${styles.teamHome}`}>
                     <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={40} />
-                    <strong>{prediction.homeTeam}</strong>
+                    {prediction.homeTeamId ? (
+                      <Link href={`/member/teams/${prediction.homeTeamId}`}>
+                        <strong>{prediction.homeTeam}</strong>
+                      </Link>
+                    ) : (
+                      <strong>{prediction.homeTeam}</strong>
+                    )}
                   </div>
                   <span className={styles.vsLine} aria-hidden />
                   <MemberMatchLiveScore board={liveBoard} locale={locale} />
@@ -488,7 +506,13 @@ export default async function MemberMatchDetailPage({
                   ) : null}
                   <span className={styles.vsLine} aria-hidden />
                   <div className={`${styles.team} ${styles.teamAway}`}>
-                    <strong>{prediction.awayTeam}</strong>
+                    {prediction.awayTeamId ? (
+                      <Link href={`/member/teams/${prediction.awayTeamId}`}>
+                        <strong>{prediction.awayTeam}</strong>
+                      </Link>
+                    ) : (
+                      <strong>{prediction.awayTeam}</strong>
+                    )}
                     <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={40} />
                   </div>
                 </div>

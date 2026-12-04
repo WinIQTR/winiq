@@ -19,6 +19,8 @@ function sample(
       ga: partial.ga,
       venue: partial.venue ?? "home",
       opponentId: partial.opponentId ?? 99,
+      htGf: partial.htGf,
+      htGa: partial.htGa,
     },
   ])[0]!;
 }
@@ -157,6 +159,89 @@ function run() {
       features: { ...features, reliability: 0.1 },
     }),
     null,
+  );
+
+  // §4.1 v2 — failed to score / HT win / draw streak
+  const blank = Array.from({ length: 4 }, (_, i) =>
+    sample({
+      gf: 0,
+      ga: 1 + (i % 2),
+      venue: "home",
+      kickoffAt: `2026-04-0${i + 1}T12:00:00.000Z`,
+      htGf: 0,
+      htGa: 0,
+    }),
+  );
+  const blankFacts = buildTeamStreakFacts({
+    homeTeam: "Blank FC",
+    awayTeam: "X",
+    homeTeamId: 11,
+    awayTeamId: 12,
+    homeSamples: blank,
+    awaySamples: away,
+    maxFacts: 8,
+  });
+  assert.ok(
+    blankFacts.facts.some(
+      (f) =>
+        f.kind === "failed_to_score_streak" &&
+        formatStreakFact(f) === "Blank FC failed to score in their last 4 matches.",
+    ),
+  );
+
+  const htLead = Array.from({ length: 4 }, (_, i) =>
+    sample({
+      gf: 2,
+      ga: 0,
+      venue: "home",
+      kickoffAt: `2026-05-0${i + 1}T12:00:00.000Z`,
+      htGf: 1,
+      htGa: 0,
+    }),
+  );
+  const htFacts = buildTeamStreakFacts({
+    homeTeam: "Lead FC",
+    awayTeam: "X",
+    homeTeamId: 21,
+    awayTeamId: 22,
+    homeSamples: htLead,
+    awaySamples: [],
+    maxFacts: 10,
+  });
+  assert.ok(
+    htFacts.facts.some(
+      (f) =>
+        f.kind === "ht_win_streak" &&
+        formatStreakFact(f) === "Lead FC led at half-time in their last 4 matches.",
+    ),
+    `ht kinds: ${htFacts.facts.map((f) => f.kind).join(",")}`,
+  );
+  assert.ok(htFacts.facts.some((f) => f.kind === "win_to_nil_streak"));
+
+  const draws = Array.from({ length: 3 }, (_, i) =>
+    sample({
+      gf: 1,
+      ga: 1,
+      venue: "away",
+      kickoffAt: `2026-06-0${i + 1}T12:00:00.000Z`,
+    }),
+  );
+  const drawFacts = buildTeamStreakFacts({
+    homeTeam: "A",
+    awayTeam: "Draw FC",
+    homeTeamId: 1,
+    awayTeamId: 31,
+    homeSamples: [],
+    awaySamples: draws,
+    maxFacts: 6,
+  });
+  assert.ok(
+    drawFacts.facts.some(
+      (f) =>
+        f.kind === "draw_streak" &&
+        formatStreakFact(f) === "Draw FC drew their last 3 matches.",
+    ),
+    `draw kinds: ${drawFacts.facts.map((f) => f.kind).join(",")}`,
   );
 
   console.log("team-streak-facts-shared.selftest: ok");
