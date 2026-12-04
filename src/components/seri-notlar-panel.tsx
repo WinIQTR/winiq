@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 
 import { useLanguage } from "@/components/language-provider";
@@ -8,6 +9,7 @@ import type {
   SeriCategoryBlock,
   SeriCategoryId,
   SeriNotlarReport,
+  SeriStatValue,
   SeriTeamBundle,
 } from "@/lib/seri-notlar/types";
 
@@ -16,6 +18,9 @@ import styles from "./seri-notlar-panel.module.css";
 type Props = {
   report: SeriNotlarReport;
   fromCache?: boolean;
+  homeLogoUrl?: string | null;
+  awayLogoUrl?: string | null;
+  kickoffAt?: string | null;
 };
 
 const TAB_ORDER: Array<{ id: SeriCategoryId | "shared_h2h" | "shared_hakem"; labelEn: string }> = [
@@ -32,11 +37,23 @@ const TAB_ORDER: Array<{ id: SeriCategoryId | "shared_h2h" | "shared_hakem"; lab
   { id: "h2h", labelEn: "Head-to-head" },
 ];
 
+function formatKickoffShort(value: string, locale: "tr" | "en") {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Istanbul",
+  }).format(date);
+}
+
 function formatUpdatedAt(value: string, locale: "tr" | "en") {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return null;
   return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
-    day: "2-digit",
+    day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
@@ -52,6 +69,13 @@ function periodLabel(period: string, t: (s: string) => string) {
   return t("Season");
 }
 
+function scopeLabel(scope: string, t: (s: string) => string) {
+  if (scope === "league") return t("League");
+  if (scope === "h2h") return t("H2H");
+  if (scope === "referee") return t("Referee");
+  return t("All");
+}
+
 function pickCategory(
   bundle: SeriTeamBundle,
   shared: SeriNotlarReport["shared"],
@@ -60,7 +84,6 @@ function pickCategory(
   if (id === "h2h") return shared.h2h;
   if (id === "hakem") return shared.hakem;
   if (id === "korner") {
-    // Merge corners + shots under one chip as per UI brief
     const corners = bundle.categories.find((c) => c.id === "korner");
     const shots = bundle.categories.find((c) => c.id === "sut");
     if (!corners && !shots) return null;
@@ -87,136 +110,258 @@ function pickCategory(
   return bundle.categories.find((c) => c.id === id) ?? null;
 }
 
-function CategoryView({
+function categoryAvailable(
+  report: SeriNotlarReport,
+  id: string,
+): boolean {
+  if (id === "h2h") return report.shared.h2h.available;
+  if (id === "hakem") return report.shared.hakem.available;
+  const home = pickCategory(report.home, report.shared, id);
+  const away = pickCategory(report.away, report.shared, id);
+  return Boolean(home?.available || away?.available);
+}
+
+function isFormLike(stat: SeriStatValue) {
+  return stat.key === "form" || /form/i.test(stat.key);
+}
+
+function isPositiveGoalDiff(stat: SeriStatValue) {
+  return stat.key === "gd" && typeof stat.value === "string" && stat.value.startsWith("+");
+}
+
+function TeamMark({
+  src,
+  name,
+  size = 28,
+}: {
+  src: string | null | undefined;
+  name: string;
+  size?: number;
+}) {
+  if (src) {
+    return (
+      <Image
+        className={styles.teamLogo}
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        unoptimized
+      />
+    );
+  }
+  return (
+    <span className={styles.teamLogoFall} style={{ width: size, height: size }} aria-hidden>
+      {name.slice(0, 2).toUpperCase()}
+    </span>
+  );
+}
+
+function StatIcon({ statKey }: { statKey: string }) {
+  const common = {
+    width: 16,
+    height: 16,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    "aria-hidden": true as const,
+  };
+  if (statKey === "form" || statKey.includes("wdl")) {
+    return (
+      <svg {...common}>
+        <path d="M4 19V10M10 19V5M16 19v-6M22 19V8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (statKey === "ppg" || statKey.includes("points")) {
+    return (
+      <svg {...common}>
+        <path
+          d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.9 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8L12 3z"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (statKey.includes("gf") || statKey.includes("scored") || statKey.includes("goal")) {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M12 4v16M4.5 9.5h15M4.5 14.5h15" stroke="currentColor" strokeWidth="1.4" />
+      </svg>
+    );
+  }
+  if (statKey.includes("ga") || statKey.includes("conceded") || statKey.includes("clean")) {
+    return (
+      <svg {...common}>
+        <path
+          d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6l7-3z"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (statKey.includes("corner")) {
+    return (
+      <svg {...common}>
+        <path d="M4 20V4h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="8" cy="16" r="2" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+  if (statKey.includes("shot") || statKey.includes("sut")) {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  if (statKey.includes("card") || statKey.includes("yellow") || statKey.includes("foul")) {
+    return (
+      <svg {...common}>
+        <rect x="7" y="4" width="10" height="16" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M5 19V10M12 19V5M19 19v-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function StatRows({
   block,
   t,
-  locale,
   expanded,
-  onToggle,
 }: {
   block: SeriCategoryBlock;
   t: (s: string) => string;
-  locale: "tr" | "en";
   expanded: boolean;
-  onToggle: () => void;
 }) {
   if (!block.available) {
-    return (
-      <div className={styles.empty}>
-        <p>{t(block.emptyReasonEn ?? "Data not available")}</p>
-      </div>
-    );
+    return <p className={styles.colEmpty}>{t("Data not available")}</p>;
   }
 
-  const visibleStats = expanded ? block.stats : block.stats.filter((s) => s.available).slice(0, 6);
+  const available = block.stats.filter((s) => s.available);
+  const visible = expanded ? block.stats : available.slice(0, 6);
 
   return (
-    <div className={styles.catBody}>
-      {block.notes.length ? (
-        <ul className={styles.notes}>
-          {block.notes.map((note, index) => (
-            <li key={`${note.sourceEn}-${index}`}>
-              {formatNote(note, t)}
-              {note.lowSample ? (
-                <span className={styles.low}>{t("Low sample")}</span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <ul className={styles.stats}>
-        {visibleStats.map((stat) => (
+    <ul className={styles.statList}>
+      {visible.map((stat) => {
+        const tone =
+          isFormLike(stat) && stat.available
+            ? "form"
+            : isPositiveGoalDiff(stat)
+              ? "positive"
+              : "default";
+        return (
           <li key={stat.key} className={styles.statRow} data-available={stat.available}>
-            <div className={styles.statLabel}>
-              <span>{t(stat.labelEn)}</span>
+            <span className={styles.statIcon} aria-hidden>
+              <StatIcon statKey={stat.key} />
+            </span>
+            <div className={styles.statCopy}>
+              <span className={styles.statLabel}>{t(stat.labelEn)}</span>
               <small>
                 {periodLabel(stat.period, t)} · N={stat.sampleSize}
                 {stat.lowSample ? ` · ${t("Low sample")}` : ""}
               </small>
             </div>
-            <div className={styles.statValue}>
-              {stat.available && stat.value != null ? stat.value : t("Data not available")}
-            </div>
-            {stat.available && stat.rate != null ? (
-              <span className={styles.bar} aria-hidden>
-                <i style={{ width: `${Math.max(4, Math.min(100, stat.rate * 100))}%` }} />
-              </span>
-            ) : null}
+            <span className={styles.statValue} data-tone={tone}>
+              {stat.available && stat.value != null ? stat.value : "—"}
+            </span>
           </li>
-        ))}
-      </ul>
+        );
+      })}
+    </ul>
+  );
+}
 
-      {block.stats.filter((s) => s.available).length > 6 ? (
-        <button type="button" className={styles.moreBtn} onClick={onToggle}>
-          {expanded ? t("Show less") : t("All statistics")}
-        </button>
-      ) : null}
-
-      <p className={styles.metaLine}>
-        {t("Scope")}: {block.meta.scope} · {t("Provider")}: {block.meta.provider}
-        {block.meta.updatedAt
-          ? ` · ${t("Updated")} ${formatUpdatedAt(block.meta.updatedAt, locale)}`
-          : ""}
-      </p>
+function WinIqMark() {
+  return (
+    <div className={styles.brand} data-no-translate aria-hidden>
+      <span className={styles.brandGlyph}>W</span>
+      <span className={styles.brandText}>
+        Win<em>IQ</em>
+      </span>
     </div>
   );
 }
 
-export function SeriNotlarPanel({ report, fromCache = false }: Props) {
+export function SeriNotlarPanel({
+  report,
+  fromCache = false,
+  homeLogoUrl = null,
+  awayLogoUrl = null,
+  kickoffAt = null,
+}: Props) {
   const { locale, t } = useLanguage();
-  const [side, setSide] = useState<"home" | "away">("home");
   const [tab, setTab] = useState<string>("genel");
   const [expanded, setExpanded] = useState(false);
 
-  const bundle = side === "home" ? report.home : report.away;
-  const stamp = formatUpdatedAt(report.updatedAt, locale);
+  const kickoffStamp = kickoffAt ? formatKickoffShort(kickoffAt, locale) : null;
+  const updatedStamp = formatUpdatedAt(report.updatedAt, locale);
 
   const tabs = useMemo(() => {
-    return TAB_ORDER.filter((item) => {
-      if (item.id === "hakem") return report.shared.hakem.available;
-      return true;
-    });
-  }, [report.shared.hakem.available]);
+    return TAB_ORDER.filter((item) => categoryAvailable(report, item.id));
+  }, [report]);
 
-  const active = pickCategory(bundle, report.shared, tab) ?? pickCategory(bundle, report.shared, "genel");
+  const activeTab = tabs.some((item) => item.id === tab) ? tab : (tabs[0]?.id ?? "genel");
+  const homeBlock = pickCategory(report.home, report.shared, activeTab);
+  const awayBlock = pickCategory(report.away, report.shared, activeTab);
+  const sharedOnly = activeTab === "h2h" || activeTab === "hakem";
+  const bannerBlock = homeBlock?.available
+    ? homeBlock
+    : awayBlock?.available
+      ? awayBlock
+      : homeBlock;
+
+  const bannerText = useMemo(() => {
+    if (!bannerBlock?.notes.length) return null;
+    return bannerBlock.notes
+      .slice(0, 2)
+      .map((note) => formatNote(note, t))
+      .join(" ");
+  }, [bannerBlock, t]);
+
+  const metaBlock = homeBlock ?? awayBlock ?? report.shared.h2h;
 
   return (
     <section className={styles.root} aria-label={t("Series notes")}>
       <header className={styles.head}>
-        <div>
+        <WinIqMark />
+        <div className={styles.headCenter}>
           <h3>{t("Series notes")}</h3>
-          <p className={styles.sub}>
-            {t("Past-performance descriptive stats only — not a prediction guarantee.")}
-          </p>
+          <p>{t("Past match performance")}</p>
         </div>
-        <div className={styles.headMeta}>
-          {stamp ? <time dateTime={report.updatedAt}>{stamp}</time> : null}
+        <div className={styles.headRight}>
+          {kickoffStamp ? (
+            <time className={styles.kickoffBadge} dateTime={kickoffAt ?? undefined}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+              {kickoffStamp}
+            </time>
+          ) : null}
           {fromCache ? <span className={styles.cache}>{t("Cached")}</span> : null}
         </div>
       </header>
 
-      <div className={styles.sideSwitch} role="group" aria-label={t("Team")}>
-        <button
-          type="button"
-          data-active={side === "home"}
-          onClick={() => {
-            setSide("home");
-            setExpanded(false);
-          }}
-        >
-          {report.homeTeam}
-        </button>
-        <button
-          type="button"
-          data-active={side === "away"}
-          onClick={() => {
-            setSide("away");
-            setExpanded(false);
-          }}
-        >
-          {report.awayTeam}
-        </button>
+      <div className={styles.matchup} aria-label={`${report.homeTeam} vs ${report.awayTeam}`}>
+        <div className={styles.teamCard}>
+          <TeamMark src={homeLogoUrl} name={report.homeTeam} size={32} />
+          <strong>{report.homeTeam}</strong>
+        </div>
+        <span className={styles.vs}>vs</span>
+        <div className={styles.teamCard}>
+          <TeamMark src={awayLogoUrl} name={report.awayTeam} size={32} />
+          <strong>{report.awayTeam}</strong>
+        </div>
       </div>
 
       <div className={styles.chipScroll} role="tablist" aria-label={t("Series notes")}>
@@ -226,8 +371,8 @@ export function SeriNotlarPanel({ report, fromCache = false }: Props) {
             type="button"
             role="tab"
             className={styles.chip}
-            aria-selected={tab === item.id}
-            data-active={tab === item.id}
+            aria-selected={activeTab === item.id}
+            data-active={activeTab === item.id}
             onClick={() => {
               setTab(item.id);
               setExpanded(false);
@@ -238,33 +383,114 @@ export function SeriNotlarPanel({ report, fromCache = false }: Props) {
         ))}
       </div>
 
-      {active ? (
-        <CategoryView
-          block={active}
-          t={t}
-          locale={locale}
-          expanded={expanded}
-          onToggle={() => setExpanded((v) => !v)}
-        />
+      {bannerText ? (
+        <div className={styles.infoBanner} role="status">
+          <span className={styles.infoIcon} aria-hidden>
+            i
+          </span>
+          <p>{bannerText}</p>
+        </div>
+      ) : null}
+
+      {sharedOnly ? (
+        <div className={styles.sharedBlock}>
+          {homeBlock ? (
+            <StatRows block={homeBlock} t={t} expanded={expanded} />
+          ) : (
+            <p className={styles.colEmpty}>{t("Data not available")}</p>
+          )}
+        </div>
       ) : (
-        <p className={styles.empty}>{t("Data not available")}</p>
+        <div className={styles.compare}>
+          <div className={styles.col}>
+            <div className={styles.colHead}>
+              <TeamMark src={homeLogoUrl} name={report.homeTeam} size={24} />
+              <strong>{report.homeTeam}</strong>
+            </div>
+            {homeBlock ? (
+              <StatRows block={homeBlock} t={t} expanded={expanded} />
+            ) : (
+              <p className={styles.colEmpty}>{t("Data not available")}</p>
+            )}
+          </div>
+          <div className={styles.col}>
+            <div className={styles.colHead}>
+              <TeamMark src={awayLogoUrl} name={report.awayTeam} size={24} />
+              <strong>{report.awayTeam}</strong>
+            </div>
+            {awayBlock ? (
+              <StatRows block={awayBlock} t={t} expanded={expanded} />
+            ) : (
+              <p className={styles.colEmpty}>{t("Data not available")}</p>
+            )}
+          </div>
+        </div>
       )}
 
-      {/* Penalties sit under Genel/Kart flow — still reachable via skor when needed */}
-      {tab === "genel" ? (
+      <footer className={styles.footer}>
+        {(homeBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ||
+        (awayBlock?.stats.filter((s) => s.available).length ?? 0) > 6 ? (
+          <button type="button" className={styles.moreLink} onClick={() => setExpanded((v) => !v)}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <rect x="4" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
+              <rect x="13" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
+              <rect x="4" y="13" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
+              <rect x="13" y="13" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
+            </svg>
+            {expanded ? t("Show less") : `${t("All statistics")} >`}
+          </button>
+        ) : (
+          <span className={styles.moreLinkStatic}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <rect x="4" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
+              <rect x="13" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
+              <rect x="4" y="13" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
+              <rect x="13" y="13" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.7" />
+            </svg>
+            {t("All statistics")}
+          </span>
+        )}
+        <p className={styles.metaLine}>
+          {t("Scope")}: {scopeLabel(metaBlock?.meta.scope ?? report.scope, t)} · {t("Provider")}:{" "}
+          {metaBlock?.meta.provider ?? report.provider}
+          {updatedStamp ? ` · ${t("Updated")}: ${updatedStamp}` : ""}
+        </p>
+      </footer>
+
+      {activeTab === "genel" ? (
         <details className={styles.extra}>
           <summary>{t("Penalties & set pieces")}</summary>
           {(() => {
-            const pen = bundle.categories.find((c) => c.id === "penalti");
-            if (!pen) return <p className={styles.empty}>{t("Data not available")}</p>;
+            const homePen = report.home.categories.find((c) => c.id === "penalti");
+            const awayPen = report.away.categories.find((c) => c.id === "penalti");
+            if (!homePen?.available && !awayPen?.available) {
+              return <p className={styles.colEmpty}>{t("Data not available")}</p>;
+            }
             return (
-              <CategoryView
-                block={pen}
-                t={t}
-                locale={locale}
-                expanded
-                onToggle={() => undefined}
-              />
+              <div className={styles.compare}>
+                <div className={styles.col}>
+                  <div className={styles.colHead}>
+                    <TeamMark src={homeLogoUrl} name={report.homeTeam} size={24} />
+                    <strong>{report.homeTeam}</strong>
+                  </div>
+                  {homePen ? (
+                    <StatRows block={homePen} t={t} expanded />
+                  ) : (
+                    <p className={styles.colEmpty}>{t("Data not available")}</p>
+                  )}
+                </div>
+                <div className={styles.col}>
+                  <div className={styles.colHead}>
+                    <TeamMark src={awayLogoUrl} name={report.awayTeam} size={24} />
+                    <strong>{report.awayTeam}</strong>
+                  </div>
+                  {awayPen ? (
+                    <StatRows block={awayPen} t={t} expanded />
+                  ) : (
+                    <p className={styles.colEmpty}>{t("Data not available")}</p>
+                  )}
+                </div>
+              </div>
             );
           })()}
         </details>

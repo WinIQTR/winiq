@@ -871,6 +871,13 @@ export default async function MemberMatchDetailPage({
               <SeriNotlarPanel
                 report={seriNotlarReport}
                 fromCache={seriNotlarFromCache}
+                homeLogoUrl={prediction.homeTeamLogo}
+                awayLogoUrl={prediction.awayTeamLogo}
+                kickoffAt={
+                  prediction.kickoffAt instanceof Date
+                    ? prediction.kickoffAt.toISOString()
+                    : String(prediction.kickoffAt)
+                }
               />
             ) : (
               <p className={styles.emptyPad}>{tr("Data not available")}</p>
