@@ -88,7 +88,11 @@ function parseScoreChips(value: string | null | undefined): string[] {
 function ScorePills({ value }: { value: string | null | undefined }) {
   const chips = parseScoreChips(value);
   if (!chips.length) {
-    return <span className={styles.chip} data-available="false">—</span>;
+    return (
+      <span className={styles.chip} data-available="false">
+        —
+      </span>
+    );
   }
   return (
     <div className={styles.pillRow}>
@@ -101,27 +105,22 @@ function ScorePills({ value }: { value: string | null | undefined }) {
   );
 }
 
-function RateMeter({
-  stat,
-}: {
-  stat: SeriStatValue | null;
-}) {
-  const available = Boolean(stat?.available && stat.rate != null);
-  const pct = available ? Math.round(Math.max(0, Math.min(1, stat!.rate!)) * 100) : 0;
-  const high = available && (stat!.rate ?? 0) >= HIGH_RATE;
+/** Kart/Korner-style capsule — light grey-blue; green when rate ≥ 60%. */
+function CapsuleChip({ stat }: { stat: SeriStatValue | null }) {
+  const available = Boolean(stat?.available && stat.value != null);
+  const high =
+    available &&
+    stat?.rate != null &&
+    Number.isFinite(stat.rate) &&
+    stat.rate >= HIGH_RATE;
   return (
-    <div className={styles.meter} data-available={available}>
-      <div className={styles.meterTrack} aria-hidden>
-        <span
-          className={styles.meterFill}
-          data-tone={high ? "high" : "base"}
-          style={{ width: available ? `${pct}%` : "0%" }}
-        />
-      </div>
-      <span className={styles.meterValue} data-tone={high ? "high" : "base"}>
-        {available ? `%${pct}` : "—"}
-      </span>
-    </div>
+    <span
+      className={styles.chip}
+      data-tone={high ? "high" : "grey"}
+      data-available={available}
+    >
+      {available ? stat!.value : "—"}
+    </span>
   );
 }
 
@@ -218,9 +217,9 @@ export function SeriNotlarSkorDagilimiTab({
                       N={Math.max(home?.sampleSize ?? 0, away?.sampleSize ?? 0)}
                     </small>
                   </div>
-                  <div className={styles.meterCols}>
-                    <RateMeter stat={home} />
-                    <RateMeter stat={away} />
+                  <div className={styles.rowValues}>
+                    <CapsuleChip stat={home} />
+                    <CapsuleChip stat={away} />
                   </div>
                 </li>
               );
@@ -232,10 +231,10 @@ export function SeriNotlarSkorDagilimiTab({
           <section className={styles.section} aria-label={t("Team goals 0 / 1 / 2 / 3+")}>
             <h4>{t("Team goals 0 / 1 / 2 / 3+")}</h4>
             <div className={styles.teamGoalRow}>
-              <span className={styles.chip} data-tone="grey">
+              <span className={styles.chip} data-tone="grey" data-available={Boolean(teamGoalsHome?.value)}>
                 {teamGoalsHome?.value ?? "—"}
               </span>
-              <span className={styles.chip} data-tone="grey">
+              <span className={styles.chip} data-tone="grey" data-available={Boolean(teamGoalsAway?.value)}>
                 {teamGoalsAway?.value ?? "—"}
               </span>
             </div>
