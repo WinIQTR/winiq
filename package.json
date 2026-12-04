@@ -43,6 +43,8 @@
     "test:ou-checklist-v4": "tsx src/modules/ou-checklist/ou-checklist.selftest.ts",
     "test:socceraction-vaep-v4": "tsx src/modules/socceraction-vaep/socceraction-vaep.selftest.ts",
     "test:golazo-scores-v4": "tsx src/modules/golazo-scores/golazo-scores.selftest.ts",
+    "test:odds-api-mock-v4": "tsx src/modules/odds-api-mock/odds-api-mock.selftest.ts",
+
     "test:track-record-v1": "tsx scripts/test-track-record-v1.ts",
     "test:archive": "tsx scripts/test-prediction-archive.ts",
     "verify:v1": "tsx scripts/verify-production-v1.ts",

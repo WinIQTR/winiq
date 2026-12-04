@@ -1,5 +1,6 @@
 export {
   API_FOOTBALL_PROVIDER_ID,
+  ODDS_API_MOCK_PROVIDER_ID,
   resolveExtraProviderEnv,
   type OddsProviderAdapter,
 } from "./adapters";

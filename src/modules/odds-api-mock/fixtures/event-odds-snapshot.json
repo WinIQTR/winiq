@@ -1,0 +1,217 @@
+{
+  "meta": {
+    "contractVersion": "winiq-odds-api-mock-v1",
+    "mode": "mock",
+    "winiqMatchId": 900001,
+    "homeTeam": "Mock Home FC",
+    "awayTeam": "Mock Away United",
+    "leagueName": "Mock Super League",
+    "kickoffAt": "2026-12-04T18:00:00.000Z",
+    "notes": "Hand-authored OpenAPI-shaped odds snapshot for contract/harness tests. Not a live feed. Not a paid odds vendor."
+  },
+  "snapshot": {
+    "event_id": "mock-event-900001",
+    "as_of_ts_ms": 1764864000000,
+    "snapshot_capture_ts_ms": 1764863999000,
+    "items": [
+      {
+        "id": "bet365::moneyline::home",
+        "event_id": "mock-event-900001",
+        "bookmaker": "bet365",
+        "market_key": "moneyline",
+        "bet_type": "moneyline",
+        "period": "full time",
+        "side": "home",
+        "selection_name": "Home",
+        "odds": 2.1,
+        "fair_odds": 2.05,
+        "is_available": true
+      },
+      {
+        "id": "pinnacle::moneyline::home",
+        "event_id": "mock-event-900001",
+        "bookmaker": "pinnacle",
+        "market_key": "moneyline",
+        "side": "home",
+        "selection_name": "Home",
+        "odds": 2.08,
+        "fair_odds": 2.05,
+        "is_available": true
+      },
+      {
+        "id": "unibet::moneyline::home",
+        "event_id": "mock-event-900001",
+        "bookmaker": "unibet",
+        "market_key": "moneyline",
+        "side": "home",
+        "selection_name": "Home",
+        "odds": 2.05,
+        "is_available": true
+      },
+      {
+        "id": "williamhill::moneyline::home",
+        "event_id": "mock-event-900001",
+        "bookmaker": "williamhill",
+        "market_key": "moneyline",
+        "side": "home",
+        "selection_name": "Home",
+        "odds": 2.0,
+        "is_available": true
+      },
+      {
+        "id": "betfair::moneyline::home",
+        "event_id": "mock-event-900001",
+        "bookmaker": "betfair",
+        "market_key": "moneyline",
+        "side": "home",
+        "selection_name": "Home",
+        "odds": 2.12,
+        "is_available": true
+      },
+      {
+        "id": "outlierbk::moneyline::home",
+        "event_id": "mock-event-900001",
+        "bookmaker": "outlierbk",
+        "market_key": "moneyline",
+        "side": "home",
+        "selection_name": "Home",
+        "odds": 2.45,
+        "is_available": true
+      },
+      {
+        "id": "bet365::moneyline::draw",
+        "event_id": "mock-event-900001",
+        "bookmaker": "bet365",
+        "market_key": "moneyline",
+        "side": "draw",
+        "selection_name": "Draw",
+        "odds": 3.4,
+        "is_available": true
+      },
+      {
+        "id": "pinnacle::moneyline::draw",
+        "event_id": "mock-event-900001",
+        "bookmaker": "pinnacle",
+        "market_key": "moneyline",
+        "side": "draw",
+        "selection_name": "Draw",
+        "odds": 3.35,
+        "is_available": true
+      },
+      {
+        "id": "unibet::moneyline::draw",
+        "event_id": "mock-event-900001",
+        "bookmaker": "unibet",
+        "market_key": "moneyline",
+        "side": "draw",
+        "selection_name": "Draw",
+        "odds": 3.3,
+        "is_available": true
+      },
+      {
+        "id": "williamhill::moneyline::draw",
+        "event_id": "mock-event-900001",
+        "bookmaker": "williamhill",
+        "market_key": "moneyline",
+        "side": "draw",
+        "selection_name": "Draw",
+        "odds": 3.25,
+        "is_available": true
+      },
+      {
+        "id": "betfair::moneyline::draw",
+        "event_id": "mock-event-900001",
+        "bookmaker": "betfair",
+        "market_key": "moneyline",
+        "side": "draw",
+        "selection_name": "Draw",
+        "odds": 3.45,
+        "is_available": true
+      },
+      {
+        "id": "bet365::total::over",
+        "event_id": "mock-event-900001",
+        "bookmaker": "bet365",
+        "market_key": "total",
+        "side": "over",
+        "selection_name": "Over 2.5",
+        "odds": 1.9,
+        "line": 2.5,
+        "is_available": true
+      },
+      {
+        "id": "pinnacle::total::over",
+        "event_id": "mock-event-900001",
+        "bookmaker": "pinnacle",
+        "market_key": "total",
+        "side": "over",
+        "selection_name": "Over 2.5",
+        "odds": 1.92,
+        "line": 2.5,
+        "is_available": true
+      },
+      {
+        "id": "unibet::total::over",
+        "event_id": "mock-event-900001",
+        "bookmaker": "unibet",
+        "market_key": "total",
+        "side": "over",
+        "selection_name": "Over 2.5",
+        "odds": 1.88,
+        "line": 2.5,
+        "is_available": true
+      },
+      {
+        "id": "williamhill::total::over",
+        "event_id": "mock-event-900001",
+        "bookmaker": "williamhill",
+        "market_key": "total",
+        "side": "over",
+        "selection_name": "Over 2.5",
+        "odds": 1.91,
+        "line": 2.5,
+        "is_available": true
+      },
+      {
+        "id": "betfair::total::over",
+        "event_id": "mock-event-900001",
+        "bookmaker": "betfair",
+        "market_key": "total",
+        "side": "over",
+        "selection_name": "Over 2.5",
+        "odds": 1.95,
+        "line": 2.5,
+        "is_available": true
+      },
+      {
+        "id": "suspended::total::over",
+        "event_id": "mock-event-900001",
+        "bookmaker": "suspendedbk",
+        "market_key": "total",
+        "side": "over",
+        "selection_name": "Over 2.5",
+        "odds": 1.99,
+        "line": 2.5,
+        "is_available": false
+      }
+    ],
+    "next_cursor": null,
+    "complete": true,
+    "bookmakers_included": [
+      "bet365",
+      "pinnacle",
+      "unibet",
+      "williamhill",
+      "betfair",
+      "outlierbk"
+    ],
+    "bookmaker_counts": {
+      "bet365": 3,
+      "pinnacle": 3,
+      "unibet": 3,
+      "williamhill": 3,
+      "betfair": 3,
+      "outlierbk": 1
+    }
+  }
+}

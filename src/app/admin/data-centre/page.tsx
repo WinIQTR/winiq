@@ -19,6 +19,11 @@ const links = [
     title: "VAEP / xT foundation",
     desc: "socceraction offline StatsBomb → SPADL → xT örnek (API kotası yok).",
   },
+  {
+    href: "/admin/data-centre/odds-api-mock",
+    title: "odds-api mock harness",
+    desc: "OpenAPI mock fixture → oran sapması test (ücretli vendor yok).",
+  },
 ] as const;
 
 export default async function AdminDataCentrePage() {
