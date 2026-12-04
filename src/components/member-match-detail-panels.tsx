@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Children,
   isValidElement,
@@ -14,6 +16,7 @@ import {
   readFavoriteMatchIds,
   toggleFavoriteMatchId,
 } from "@/lib/member-local-prefs";
+import { matchNavHref } from "@/lib/member-match-nav";
 import {
   formatMatchScore,
   matchStatusLabel,
@@ -41,6 +44,75 @@ export function MemberMatchFavoriteButton({ matchId }: { matchId: number }) {
     >
       {on ? "★" : "☆"}
     </button>
+  );
+}
+
+function isTypingTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return target.isContentEditable;
+}
+
+/** Prev / next match links + ← / → keyboard shortcuts (ignores form fields). */
+export function MemberMatchPrevNext({
+  prevId,
+  nextId,
+  keepQuery = "",
+}: {
+  prevId: number | null;
+  nextId: number | null;
+  keepQuery?: string;
+}) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const prevHref = prevId != null ? matchNavHref(prevId, keepQuery) : null;
+  const nextHref = nextId != null ? matchNavHref(nextId, keepQuery) : null;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      if (isTypingTarget(event.target)) return;
+      if (event.key === "ArrowLeft" && prevHref) {
+        event.preventDefault();
+        router.push(prevHref);
+      } else if (event.key === "ArrowRight" && nextHref) {
+        event.preventDefault();
+        router.push(nextHref);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router, prevHref, nextHref]);
+
+  if (!prevHref && !nextHref) return null;
+
+  return (
+    <nav className={styles.matchNav} aria-label={t("Match navigation")}>
+      {prevHref ? (
+        <Link className={styles.matchNavLink} href={prevHref} prefetch={false}>
+          ← {t("Previous")}
+        </Link>
+      ) : (
+        <span className={styles.matchNavDisabled} aria-disabled="true">
+          ← {t("Previous")}
+        </span>
+      )}
+      <span className={styles.matchNavSep} aria-hidden>
+        |
+      </span>
+      {nextHref ? (
+        <Link className={styles.matchNavLink} href={nextHref} prefetch={false}>
+          {t("Next")} →
+        </Link>
+      ) : (
+        <span className={styles.matchNavDisabled} aria-disabled="true">
+          {t("Next")} →
+        </span>
+      )}
+    </nav>
   );
 }
 

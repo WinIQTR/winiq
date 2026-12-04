@@ -8,6 +8,7 @@ import {
   MemberMatchDetailTabs,
   MemberMatchFavoriteButton,
   MemberMatchLiveScore,
+  MemberMatchPrevNext,
 } from "@/components/member-match-detail-panels";
 import { MemberMatchMarkets } from "@/components/member-match-markets";
 import { OddsResearchMatchSection } from "@/components/odds-research-match-section";
@@ -26,6 +27,7 @@ import {
   loadMatchEvents,
   loadMatchLiveBoards,
 } from "@/lib/match-live-board";
+import { resolveMatchNeighbors } from "@/lib/member-match-nav";
 import { probabilityTone } from "@/lib/probability-tone";
 import { SeriNotlarPanel } from "@/components/seri-notlar-panel";
 import { TeamStreakFacts } from "@/components/team-streak-facts";
@@ -49,13 +51,13 @@ const TZ = "Europe/Istanbul";
 function TeamLogo({
   src,
   name,
-  size = 40,
+  size = 36,
 }: {
   src: string | null;
   name: string;
   size?: number;
 }) {
-  const className = size <= 28 ? styles.logoSm : size >= 44 ? styles.logoLg : styles.logo;
+  const className = size <= 28 ? styles.logoSm : size >= 40 ? styles.logoLg : styles.logo;
   if (src) {
     return <Image className={className} src={src} alt="" width={size} height={size} />;
   }
@@ -140,13 +142,22 @@ function IconBallSm() {
 
 export default async function MemberMatchDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ matchId: string }>;
+  searchParams?: Promise<{
+    from?: string;
+    range?: string;
+    market?: string;
+    pMin?: string;
+    odds?: string;
+  }>;
 }) {
   const user = await requireMember();
   const locale = await readAppLocale();
   const matchId = Number((await params).matchId);
   if (!Number.isInteger(matchId)) notFound();
+  const navQuery = searchParams ? await searchParams : {};
 
   const loaded = await loadMemberMatchPrediction(matchId);
   if (!loaded) notFound();
@@ -253,8 +264,18 @@ export default async function MemberMatchDetailPage({
     streakFactsInsufficient = streak.insufficient;
   }
 
-  const [matchContext, liveBoardMap, events, standings, h2h, squadSignals, compareSignals, matchDataPanel, seriNotlarLoad] =
-    await Promise.all([
+  const [
+    matchContext,
+    liveBoardMap,
+    events,
+    standings,
+    h2h,
+    squadSignals,
+    compareSignals,
+    matchDataPanel,
+    seriNotlarLoad,
+    matchNeighbors,
+  ] = await Promise.all([
     buildMatchContextSummary(matchId).catch(() => null),
     loadMatchLiveBoards([matchId]),
     loadMatchEvents(matchId),
@@ -301,6 +322,12 @@ export default async function MemberMatchDetailPage({
       : Promise.resolve(null),
     loadMatchDataPanel(matchId, { locale }).catch(() => null),
     loadSeriNotlarWithCache(matchId).catch(() => ({ report: null, fromCache: false })),
+    resolveMatchNeighbors(matchId, navQuery).catch(() => ({
+      source: "member" as const,
+      prevId: null,
+      nextId: null,
+      keepQuery: "",
+    })),
   ]);
   const seriNotlarReport = seriNotlarLoad.report;
   const seriNotlarFromCache = seriNotlarLoad.fromCache;
@@ -362,6 +389,11 @@ export default async function MemberMatchDetailPage({
               <Link className={styles.back} href="/member">
                 ← {tr("All predictions")}
               </Link>
+              <MemberMatchPrevNext
+                prevId={matchNeighbors.prevId}
+                nextId={matchNeighbors.nextId}
+                keepQuery={matchNeighbors.keepQuery}
+              />
             </div>
           </div>
 
@@ -376,7 +408,7 @@ export default async function MemberMatchDetailPage({
               <p className={styles.finishedStatus}>{tr("Match completed")}</p>
               <div className={`${styles.matchup} ${styles.matchupFinished}`}>
                 <div className={`${styles.team} ${styles.teamHome}`}>
-                  <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={48} />
+                  <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={36} />
                   <strong>{prediction.homeTeam}</strong>
                 </div>
                 <strong className={styles.finalScore} aria-label={tr("Final score")}>
@@ -384,7 +416,7 @@ export default async function MemberMatchDetailPage({
                 </strong>
                 <div className={`${styles.team} ${styles.teamAway}`}>
                   <strong>{prediction.awayTeam}</strong>
-                  <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={48} />
+                  <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={36} />
                 </div>
               </div>
               {winnerName ? (
@@ -417,7 +449,7 @@ export default async function MemberMatchDetailPage({
             <>
               <div className={styles.matchup}>
                 <div className={`${styles.team} ${styles.teamHome}`}>
-                  <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={48} />
+                  <TeamLogo src={prediction.homeTeamLogo} name={prediction.homeTeam} size={36} />
                   <strong>{prediction.homeTeam}</strong>
                 </div>
                 <span className={styles.vsLine} aria-hidden />
@@ -431,7 +463,7 @@ export default async function MemberMatchDetailPage({
                 <span className={styles.vsLine} aria-hidden />
                 <div className={`${styles.team} ${styles.teamAway}`}>
                   <strong>{prediction.awayTeam}</strong>
-                  <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={48} />
+                  <TeamLogo src={prediction.awayTeamLogo} name={prediction.awayTeam} size={36} />
                 </div>
               </div>
 
@@ -442,8 +474,8 @@ export default async function MemberMatchDetailPage({
                       className={styles.leagueLogo}
                       src={league.logoUrl}
                       alt=""
-                      width={20}
-                      height={20}
+                      width={16}
+                      height={16}
                     />
                   ) : null}
                   <span>
@@ -452,29 +484,29 @@ export default async function MemberMatchDetailPage({
                   </span>
                 </div>
                 <span className={styles.metaSep} aria-hidden>
-                  |
+                  ·
                 </span>
                 <div className={styles.kick}>
                   <span>{kickoffLabel}</span>
                 </div>
               </div>
               {matchContext ? (
-                <div className={styles.metaRow} style={{ marginTop: 10, flexWrap: "wrap", gap: 8 }}>
-                  <span className={styles.planPill}>
+                <div className={styles.chipRow}>
+                  <span className={styles.metaChip}>
                     {matchContext.predictionMode === "lineup_known_prediction"
                       ? tr("Lineup-known mode")
                       : tr("Early prediction mode")}
                   </span>
                   {matchContext.venue.isNeutral ? (
-                    <span className={styles.planPill}>{tr("Neutral venue")}</span>
+                    <span className={styles.metaChip}>{tr("Neutral venue")}</span>
                   ) : null}
                   {matchContext.venue.hostCountry ? (
-                    <span className={styles.planPill}>
+                    <span className={styles.metaChip}>
                       {tr("Host")}: {matchContext.venue.hostCountry}
                     </span>
                   ) : null}
                   {matchContext.homeElo != null && matchContext.awayElo != null ? (
-                    <span className={styles.planPill}>
+                    <span className={styles.metaChip}>
                       Elo {Math.round(matchContext.homeElo)}–{Math.round(matchContext.awayElo)}
                       {" · "}
                       {Math.abs(matchContext.homeElo - matchContext.awayElo) < 40
@@ -485,7 +517,7 @@ export default async function MemberMatchDetailPage({
                     </span>
                   ) : null}
                   {matchContext.goalLines?.find((line) => line.line === 2.5) ? (
-                    <span className={styles.planPill}>
+                    <span className={styles.metaChip}>
                       {tr("Goals 2.5")} ·{" "}
                       {(
                         (matchContext.goalLines.find((line) => line.line === 2.5)?.overProb ??
@@ -509,13 +541,13 @@ export default async function MemberMatchDetailPage({
                         line.line !== 2.5,
                     )
                     .map((line) => (
-                      <span className={styles.planPill} key={line.line}>
+                      <span className={styles.metaChip} key={line.line}>
                         {labelGoalLineMarket(line.line, "over")}{" "}
                         {(line.overProb * 100).toFixed(0)}%
                       </span>
                     ))}
                   {matchContext.monteCarloCheck ? (
-                    <span className={styles.planPill}>
+                    <span className={styles.metaChip}>
                       MC{" "}
                       {matchContext.monteCarloCheck.withinTolerance
                         ? tr("aligned")
