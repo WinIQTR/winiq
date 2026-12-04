@@ -6,10 +6,20 @@ import { useMemo, useState } from "react";
 
 import { useLanguage } from "@/components/language-provider";
 import { MarketLineMoveBlock } from "@/components/market-line-move";
+import { MemberProphitFilters } from "@/components/member-prophit-filters";
+import { MemberProphitWhy } from "@/components/member-prophit-why";
 import { MatchFormTip } from "@/components/match-form-tip";
 import type { MarketLineMove } from "@/lib/market-line-move-shared";
 import { buildMatchFormTip, type FormResult } from "@/lib/member-match-insight";
 import { suggestUnitSize } from "@/lib/member-v2-desk";
+import {
+  buildValueWhyDrivers,
+  DEFAULT_PROPHIT_FILTER,
+  isMatchResultMarket,
+  outcomeForMarketMode,
+  passesProphitFilter,
+  type ProphitFilterState,
+} from "@/modules/prophit-filters";
 
 import styles from "./member-value-opportunities.module.css";
 
@@ -75,6 +85,8 @@ export function MemberValueOpportunities({
   const [market, setMarket] = useState("ALL");
   const [confidenceFloor, setConfidenceFloor] = useState<ConfidenceFloor>("all");
   const [betMode, setBetMode] = useState<BetModeFilter>("all");
+  const [prophitFilter, setProphitFilter] =
+    useState<ProphitFilterState>(DEFAULT_PROPHIT_FILTER);
 
   const leagues = useMemo(() => {
     const names = [...new Set(opportunities.map((item) => item.leagueName))];
@@ -99,6 +111,27 @@ export function MemberValueOpportunities({
       ) {
         return false;
       }
+
+      const odds = item.bestOdds ?? item.modelOdds ?? item.fairOdds ?? null;
+      const impliedFromOdds =
+        item.fairOdds != null && item.fairOdds > 1
+          ? 100 / item.fairOdds
+          : item.modelOdds != null && item.modelOdds > 1
+            ? 100 / item.modelOdds
+            : null;
+      const probability = impliedFromOdds ?? (isValue ? null : item.confidenceScore);
+      if (
+        !passesProphitFilter(
+          {
+            odds,
+            probability,
+            outcome: null,
+          },
+          prophitFilter,
+        )
+      ) {
+        return false;
+      }
       return true;
     });
 
@@ -116,7 +149,16 @@ export function MemberValueOpportunities({
     });
 
     return rows;
-  }, [opportunities, sort, league, market, confidenceFloor, betMode]);
+  }, [
+    opportunities,
+    sort,
+    league,
+    market,
+    confidenceFloor,
+    betMode,
+    prophitFilter,
+    isValue,
+  ]);
 
   return (
     <div className={styles.page}>
@@ -139,6 +181,12 @@ export function MemberValueOpportunities({
           </p>
         </div>
       </section>
+
+      <MemberProphitFilters
+        value={prophitFilter}
+        onChange={setProphitFilter}
+        idPrefix="member-value-prophit"
+      />
 
       <section className={styles.controls} aria-label={t("Opportunity filters")}>
         <div className={styles.countBlock}>
@@ -301,6 +349,27 @@ export function MemberValueOpportunities({
                   expectedValuePct: item.expectedValue ?? null,
                 })
               : null;
+            let marketLabel = item.marketLabel;
+            if (
+              prophitFilter.marketMode === "double_chance" &&
+              isMatchResultMarket(item.market)
+            ) {
+              const mapped = outcomeForMarketMode(item.selection, "double_chance");
+              marketLabel = `${t("Double Chance")} · ${mapped.selection}`;
+            }
+            const whyDrivers = buildValueWhyDrivers({
+              market: item.market,
+              selection:
+                prophitFilter.marketMode === "double_chance" &&
+                isMatchResultMarket(item.market)
+                  ? outcomeForMarketMode(item.selection, "double_chance").selection
+                  : item.selection,
+              expectedValue: item.expectedValue,
+              marketEdge: item.marketEdge,
+              confidenceScore: item.confidenceScore,
+              modelOdds: item.modelOdds ?? item.fairOdds,
+              bestOdds: item.bestOdds,
+            });
             return (
               <article className={styles.card} key={`${item.matchId}-${item.market}-${item.selection}`}>
                 <div className={styles.cardTop}>
@@ -321,10 +390,12 @@ export function MemberValueOpportunities({
                   </div>
                 </div>
 
+                <MemberProphitWhy drivers={whyDrivers} />
+
                 <div className={styles.stats}>
                   <div className={styles.stat}>
                     <span>{t("Market & selection")}</span>
-                    <strong title={item.marketLabel}>{item.marketLabel}</strong>
+                    <strong title={marketLabel}>{marketLabel}</strong>
                   </div>
                   {isValue ? (
                     <>

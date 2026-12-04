@@ -1598,6 +1598,24 @@ entries.push(
   { en: "Events", tr: "Olaylar" },
   { en: "Team", tr: "Takım" },
   { en: "No form data for this match.", tr: "Bu maç için form verisi yok." },
+  { en: "Odds × probability filters", tr: "Oran × olasılık filtreleri" },
+  {
+    en: "Filter by odds band and model probability. Toggle 1X2 to double chance when reading match-result picks.",
+    tr: "Oran bandı ve model olasılığına göre filtrele. Maç sonucu seçimlerinde 1X2 ↔ çifte şans görünümünü aç.",
+  },
+  { en: "Reset filters", tr: "Filtreleri sıfırla" },
+  { en: "Odds band", tr: "Oran bandı" },
+  { en: "Probability floor", tr: "Olasılık eşiği" },
+  { en: "Market view", tr: "Pazar görünümü" },
+  { en: "Why", tr: "Neden" },
+  { en: "Top pick", tr: "Üst seçim" },
+  { en: "Overall strength", tr: "Genel güç" },
+  { en: "Form", tr: "Form" },
+  { en: "Attack", tr: "Hücum" },
+  { en: "Defense", tr: "Savunma" },
+  { en: "Market edge", tr: "Piyasa avantajı" },
+  { en: "Odds premium", tr: "Oran primi" },
+  { en: "Probability gap", tr: "Olasılık farkı" },
 );
 
 const exactCaseLookup = new Map<string, TranslationEntry>();

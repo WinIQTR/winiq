@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useLanguage } from "@/components/language-provider";
 import { MarketLineMoveBlock } from "@/components/market-line-move";
+import { MemberProphitFilters } from "@/components/member-prophit-filters";
+import { MemberProphitWhy } from "@/components/member-prophit-why";
 import {
   marketLineMoveKey,
   type MarketLineMove,
@@ -31,6 +33,14 @@ import { buildMatchCardInsight, localizePickText } from "@/lib/member-match-insi
 import type { StreakFact } from "@/lib/team-streak-facts-shared";
 import { type MembershipPlanName } from "@/lib/membership-access";
 import { LOCK_HINT } from "@/lib/membership-lock-copy";
+import {
+  buildPredictionWhyDrivers,
+  DEFAULT_PROPHIT_FILTER,
+  isMatchResultMarket,
+  outcomeForMarketMode,
+  passesProphitFilter,
+  type ProphitFilterState,
+} from "@/modules/prophit-filters";
 
 import styles from "./member-predictions-board.module.css";
 
@@ -377,6 +387,8 @@ export function MemberPredictionsBoard({
   const [sortByPct, setSortByPct] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [prophitFilter, setProphitFilter] =
+    useState<ProphitFilterState>(DEFAULT_PROPHIT_FILTER);
 
   useEffect(() => {
     setFavoriteIds(readFavoriteMatchIds());
@@ -499,6 +511,35 @@ export function MemberPredictionsBoard({
         const limit = kickWindow === "2h" ? 2 * 60 * 60 * 1000 : 30 * 60 * 1000;
         if (ms < 0 || ms > limit) return false;
       }
+
+      const primary = resolvePrimaryPick(item, applied.market);
+      const odds = fairOdds(item, applied.market);
+      let probability = pickProbability(item, applied.market);
+      let outcomeSelection = primary?.selection ?? null;
+      if (
+        prophitFilter.marketMode === "double_chance" &&
+        isMatchResultMarket(primary?.market ?? "Match result")
+      ) {
+        const mapped = outcomeForMarketMode(outcomeSelection, "double_chance", {
+          home: item.homeProbability,
+          draw: item.drawProbability,
+          away: item.awayProbability,
+        });
+        outcomeSelection = mapped.selection;
+        if (mapped.probability != null) probability = mapped.probability;
+      }
+      if (
+        !passesProphitFilter(
+          {
+            odds: odds > 0 ? odds : null,
+            probability,
+            outcome: null,
+          },
+          prophitFilter,
+        )
+      ) {
+        return false;
+      }
       return true;
     });
 
@@ -518,6 +559,7 @@ export function MemberPredictionsBoard({
     favoritesOnly,
     favoriteIds,
     sortByPct,
+    prophitFilter,
   ]);
 
   const groupedPageItems = useMemo(() => {
@@ -702,6 +744,15 @@ export function MemberPredictionsBoard({
 
       <div className={styles.layout}>
         <div className={styles.mainCol}>
+          <MemberProphitFilters
+            value={prophitFilter}
+            onChange={(next) => {
+              setProphitFilter(next);
+              setPage(1);
+            }}
+            idPrefix="member-predictions-prophit"
+          />
+
           <section
             className={styles.filters}
             data-open={filtersOpen ? "true" : "false"}
@@ -804,9 +855,28 @@ export function MemberPredictionsBoard({
                     const conf = confidenceMeta(item.confidenceScore);
                     const primaryPick = resolvePrimaryPick(item, applied.market);
                     const odds = fairOdds(item, applied.market);
-                    const probability = pickProbability(item, applied.market);
+                    let probability = pickProbability(item, applied.market);
                     const chip = pickChip(item, locale, t, applied.market);
+                    if (
+                      prophitFilter.marketMode === "double_chance" &&
+                      (isMatchResultMarket(chip.market) ||
+                        isMatchResultMarket(primaryPick?.market))
+                    ) {
+                      const mapped = outcomeForMarketMode(
+                        primaryPick?.selection ?? chip.tip,
+                        "double_chance",
+                        {
+                          home: item.homeProbability,
+                          draw: item.drawProbability,
+                          away: item.awayProbability,
+                        },
+                      );
+                      chip.market = t("Double Chance");
+                      chip.tip = mapped.selection;
+                      if (mapped.probability != null) probability = mapped.probability;
+                    }
                     const insight = buildMatchCardInsight(item, t, locale);
+                    const whyDrivers = buildPredictionWhyDrivers(item, 3);
                     const board = liveBoards[item.matchId];
                     const score = formatMatchScore(board);
                     const status = matchStatusLabel(board, uiLocale);
@@ -874,6 +944,8 @@ export function MemberPredictionsBoard({
                             <span>{chip.market}</span>
                             <strong>{chip.tip}</strong>
                           </div>
+
+                          <MemberProphitWhy drivers={whyDrivers} />
 
                           <div className={styles.metricRowCompact}>
                             <div className={styles.metric}>
