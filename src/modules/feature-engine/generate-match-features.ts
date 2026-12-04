@@ -22,6 +22,12 @@ import {
   type ShotThreatFeatureKey,
 } from "@/modules/shot-threat-engine";
 
+import {
+  FPP_DIFF_FEATURE_KEYS,
+  generateMatchFppDiffFeatures,
+  type FppDiffFeatureKey,
+} from "@/modules/fpp-diff-engine";
+
 import { isMidweekKickoff } from "@/modules/match-context-engine/schedule-flags";
 import {
   loadMatchStandingContext,
@@ -37,7 +43,7 @@ import {
  * calculation run kimliği.
  */
 export const ACTIVE_CALCULATION_RUN_ID =
-  "team-form-v2-context-harvest-v0.6-live";
+  "team-form-v2-context-harvest-v0.7-fpp-diff";
 
 /*
  * Tarihsel 2024 snapshot yapısı şimdilik
@@ -124,6 +130,7 @@ const SUPPORTED_FEATURE_KEYS = [
   ...FORM_FEATURE_KEYS,
   ...XG_FEATURE_KEYS,
   ...SHOT_THREAT_FEATURE_KEYS,
+  ...FPP_DIFF_FEATURE_KEYS,
 ] as const;
 
 type FormFeatureKey =
@@ -132,7 +139,8 @@ type FormFeatureKey =
 type SupportedFeatureKey =
   | FormFeatureKey
   | XgFeatureKey
-  | ShotThreatFeatureKey;
+  | ShotThreatFeatureKey
+  | FppDiffFeatureKey;
 
 type MatchVenue =
   | "HOME"
@@ -822,7 +830,17 @@ async function buildTeamRawFeatureValues(
 
       ...xgValues,
       ...shotThreatValues,
-    },
+      /*
+       * FPP opponent diffs are filled after both teams
+       * are known (see generateMatchFeatures).
+       */
+      ...Object.fromEntries(
+        FPP_DIFF_FEATURE_KEYS.map((key) => [
+          key,
+          { rawValue: null, dataQualityScore: 0 },
+        ]),
+      ),
+    } as TeamRawFeatureValues,
 
     sourceUpdatedAt,
   };
@@ -1019,6 +1037,13 @@ async function saveTeamFeatureValues(
         key,
       );
 
+    const isFppDiffFeature =
+      (
+        FPP_DIFF_FEATURE_KEYS as readonly string[]
+      ).includes(
+        key,
+      );
+
     const isVenueFeature =
       key.startsWith(
         "venue_",
@@ -1029,9 +1054,11 @@ async function saveTeamFeatureValues(
         ? "INTERNAL_XG"
         : isShotThreatFeature
           ? "INTERNAL_SHOT_THREAT"
-          : isVenueFeature
-            ? "INTERNAL_VENUE_FORM"
-            : "INTERNAL_TEAM_FORM";
+          : isFppDiffFeature
+            ? "INTERNAL_FPP_DIFF"
+            : isVenueFeature
+              ? "INTERNAL_VENUE_FORM"
+              : "INTERNAL_TEAM_FORM";
 
     await prisma.matchFeatureValue.upsert({
       where: {
@@ -1232,6 +1259,7 @@ export async function generateMatchFeatures(
   const [
     homeRawData,
     awayRawData,
+    fppDiffs,
   ] =
     await Promise.all([
       buildTeamRawFeatureValues({
@@ -1271,7 +1299,26 @@ export async function generateMatchFeatures(
         opponentRankDiff: standingContext.awayRankDiff,
         opponentPointsDiff: standingContext.awayPointsDiff,
       }),
+
+      generateMatchFppDiffFeatures({
+        homeTeamId: match.homeTeamId,
+        awayTeamId: match.awayTeamId,
+        beforeDate: snapshotTime,
+      }),
     ]);
+
+  for (const feature of fppDiffs.home) {
+    homeRawData.values[feature.key] = {
+      rawValue: feature.rawValue,
+      dataQualityScore: feature.dataQualityScore,
+    };
+  }
+  for (const feature of fppDiffs.away) {
+    awayRawData.values[feature.key] = {
+      rawValue: feature.rawValue,
+      dataQualityScore: feature.dataQualityScore,
+    };
+  }
 
   const [
     home,

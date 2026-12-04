@@ -38,6 +38,7 @@
     "test:member-honesty-v4": "tsx src/modules/member-track-record/honesty.selftest.ts",
     "test:entity-crosswalk-v4": "tsx src/modules/entity-crosswalk/crosswalk.selftest.ts",
     "test:prophit-filters-v4": "tsx src/modules/prophit-filters/prophit-filters.selftest.ts",
+    "test:fpp-diff-v4": "tsx src/modules/fpp-diff-engine/fpp-diff.selftest.ts",
     "test:track-record-v1": "tsx scripts/test-track-record-v1.ts",
     "test:archive": "tsx scripts/test-prediction-archive.ts",
     "verify:v1": "tsx scripts/verify-production-v1.ts",

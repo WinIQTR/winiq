@@ -1,4 +1,8 @@
 import {
+  registerFppDiffFeatures,
+} from "@/modules/fpp-diff-engine/feature-definitions";
+
+import {
   registerHeadToHeadFeatures,
 } from "@/modules/head-to-head-engine/feature-definitions";
 
@@ -34,6 +38,8 @@ export function registerAllFeatures():
   registerSquadStrengthFeatures();
 
   registerShotThreatFeatures();
+
+  registerFppDiffFeatures();
 
   return getRegisteredFeatures();
 }
