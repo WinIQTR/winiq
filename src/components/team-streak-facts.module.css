@@ -237,16 +237,13 @@
     margin: 0 0.55em;
   }
 
+  /* Keep SON MAÇLARDAN | facts on one row (marquee clips); do not stack title over facts */
   .strip {
-    flex-wrap: wrap;
-    align-items: flex-start;
+    flex-wrap: nowrap;
+    align-items: center;
   }
 
-  .stripSep {
-    display: none;
-  }
-
-  .stripBody {
-    flex: 1 1 100%;
+  .stripLabel {
+    font-size: 10px;
   }
 }

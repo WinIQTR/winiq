@@ -497,14 +497,34 @@
 .cardBody {
   display: grid;
   grid-template-columns:
-    minmax(140px, 1.1fr)
-    minmax(130px, 1fr)
+    minmax(118px, 1.15fr)
+    minmax(118px, 1fr)
+    minmax(68px, 0.55fr)
+    minmax(68px, 0.55fr)
     minmax(72px, 0.55fr)
-    minmax(72px, 0.55fr)
-    minmax(72px, 0.55fr)
-    minmax(110px, 0.85fr);
-  gap: 12px 14px;
-  align-items: center;
+    minmax(96px, 0.85fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+/* Vertical dividers between mockup columns (teams | tahmin | % | oran | güven | hat) */
+.cardBody > * {
+  min-width: 0;
+  padding: 2px 12px;
+  display: grid;
+  align-content: center;
+}
+
+.cardBody > * + * {
+  border-left: 1px solid rgba(126, 182, 255, 0.22);
+}
+
+.cardBody > .matchup {
+  padding-left: 2px;
+}
+
+.cardBody > .lineCol {
+  padding-right: 2px;
 }
 
 .matchup {
@@ -813,7 +833,7 @@
 
 .cardFoot {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -831,6 +851,7 @@
 
 .analysis {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -839,6 +860,14 @@
   color: #e8eef8;
   font-size: 12.5px;
   line-height: 1.4;
+  overflow: hidden;
+}
+
+.analysis > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .analysis svg {
@@ -1237,13 +1266,9 @@
     grid-column: span 1;
   }
 
-  .cardBody {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cardBody .matchup,
-  .cardBody .pickBlock {
-    grid-column: 1 / -1;
+  /* Keep card body side-by-side on tablet; only tighten padding */
+  .cardBody > * {
+    padding: 2px 8px;
   }
 
   .marketsStrip {
@@ -1295,15 +1320,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .cardBody {
-    grid-template-columns: 1fr 1fr;
-    overflow-x: hidden;
-  }
-
-  .lineCol {
-    grid-column: 1 / -1;
-  }
-
   .filters[data-open="false"] .field:not([data-keep="true"]),
   .filters[data-open="false"] .clearBtn,
   .filters[data-open="false"] .applyBtn {
@@ -1331,19 +1347,48 @@
     display: none;
   }
 
+  /* Still one horizontal strip: label | facts | CTA — wrap CTA only if needed */
+  .cardFoot {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .analysisLink {
+    justify-content: center;
+    min-height: 36px;
+  }
+
+  .bottomNav {
+    display: grid;
+  }
+}
+
+/* Narrow phones only: stack body columns */
+@media (max-width: 560px) {
+  .cardBody {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 8px;
+  }
+
+  .cardBody > * {
+    padding: 0;
+    border-left: none !important;
+  }
+
+  .cardBody .matchup,
+  .cardBody .pickBlock,
+  .cardBody .lineCol {
+    grid-column: 1 / -1;
+  }
+
   .cardFoot {
     flex-direction: column;
     align-items: stretch;
   }
 
   .analysisLink {
-    justify-content: center;
-    min-height: 40px;
     width: 100%;
-  }
-
-  .bottomNav {
-    display: grid;
+    min-height: 40px;
   }
 }
 
@@ -1429,6 +1474,11 @@
   background: #fff;
   border-color: #e2e8f0;
   box-shadow: 0 4px 16px rgba(15, 35, 70, 0.06);
+}
+
+:global(html[data-theme="light"]) .cardBody > * + *,
+:global(html:not([data-theme])) .cardBody > * + * {
+  border-left-color: #e2e8f0;
 }
 
 :global(html[data-theme="light"]) .leagueFlag,
