@@ -10,5 +10,6 @@ export type {
   GoalProbabilityModelConfig,
   GoalProbabilityResolvedConfig,
   GoalProbabilityResult,
+  GoalStrengthMethod,
   ScoreProbability,
 } from "./types";

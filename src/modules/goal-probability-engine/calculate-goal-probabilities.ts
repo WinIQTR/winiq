@@ -2,6 +2,13 @@ import {
   prisma,
 } from "@/lib/prisma";
 
+import {
+  applyStrengthToLambdas,
+  computeLeagueStrengthRatings,
+  pickStrengthTable,
+  strengthLambdaAdjustment,
+} from "@/modules/rating-engine";
+
 import type {
   GoalExpectation,
   GoalLineProbability,
@@ -15,7 +22,10 @@ const MODEL_NAME =
   "venue-strength-poisson";
 
 const MODEL_VERSION =
-  "v0.5-cross-competition-venue";
+  "v0.6-massey-pi-colley";
+
+const DEFAULT_STRENGTH_BLEND =
+  0.12;
 
 const MAX_GOALS =
   6;
@@ -218,6 +228,16 @@ function resolveConfiguration(
       ?.dixonColesRho ??
     DEFAULT_DIXON_COLES_RHO;
 
+  const strengthBlend =
+    config
+      ?.strengthBlend ??
+    DEFAULT_STRENGTH_BLEND;
+
+  const strengthMethod =
+    config
+      ?.strengthMethod ??
+    "massey";
+
   if (
     !Number.isFinite(
       smoothingMatches,
@@ -258,10 +278,26 @@ function resolveConfiguration(
     );
   }
 
+  if (
+    !Number.isFinite(
+      strengthBlend,
+    ) ||
+    strengthBlend <
+      0 ||
+    strengthBlend >
+      1
+  ) {
+    throw new Error(
+      "strengthBlend 0 ile 1 arasında olmalıdır.",
+    );
+  }
+
   return {
     smoothingMatches,
     recencyDecay,
     dixonColesRho,
+    strengthBlend,
+    strengthMethod,
   };
 }
 
@@ -1504,7 +1540,7 @@ export async function calculateGoalProbabilities(
       }),
     ]);
 
-  const expectedGoals =
+  let expectedGoals =
     calculateExpectedGoals({
       league,
 
@@ -1512,6 +1548,121 @@ export async function calculateGoalProbabilities(
 
       away,
     });
+
+  const warnings:
+    string[] =
+      [];
+
+  /*
+   * Soft Massey / Pi / Colley blend from Neon finished matches
+   * (no API-Football). Blend weight keeps venue Poisson dominant.
+   */
+  if (
+    configuration.strengthMethod !==
+      "off" &&
+    configuration.strengthBlend >
+      0
+  ) {
+    try {
+      const strengthBundle =
+        await computeLeagueStrengthRatings({
+          leagueId:
+            match
+              .season
+              .leagueId,
+
+          seasonYear:
+            match
+              .season
+              .year,
+
+          beforeKickoff:
+            match.kickoffAt,
+        });
+
+      const table =
+        pickStrengthTable(
+          strengthBundle,
+          configuration.strengthMethod,
+        );
+
+      const adjustment =
+        strengthLambdaAdjustment({
+          table,
+
+          homeTeamId:
+            String(
+              match.homeTeamId,
+            ),
+
+          awayTeamId:
+            String(
+              match.awayTeamId,
+            ),
+        });
+
+      if (
+        adjustment.available
+      ) {
+        const adjusted =
+          applyStrengthToLambdas({
+            homeLambda:
+              expectedGoals.home,
+
+            awayLambda:
+              expectedGoals.away,
+
+            adjustment,
+          });
+
+        const blend =
+          configuration.strengthBlend;
+
+        expectedGoals = {
+          home:
+            round(
+              clamp(
+                expectedGoals.home *
+                  (1 -
+                    blend) +
+                  adjusted.homeLambda *
+                    blend,
+                MIN_EXPECTED_GOALS,
+                MAX_EXPECTED_GOALS,
+              ),
+            ),
+
+          away:
+            round(
+              clamp(
+                expectedGoals.away *
+                  (1 -
+                    blend) +
+                  adjusted.awayLambda *
+                    blend,
+                MIN_EXPECTED_GOALS,
+                MAX_EXPECTED_GOALS,
+              ),
+            ),
+        };
+      } else if (
+        strengthBundle.matchesUsed <
+        6
+      ) {
+        warnings.push(
+          `Strength rating (${configuration.strengthMethod}) için yeterli bitmiş maç yok: ${strengthBundle.matchesUsed}.`,
+        );
+      }
+    } catch (error) {
+      warnings.push(
+        `Strength rating yüklenemedi: ${
+          error instanceof Error
+            ? error.message
+            : "bilinmeyen hata"
+        }.`,
+      );
+    }
+  }
 
   const scoreProbabilities =
     buildScoreMatrix({
@@ -1566,10 +1717,6 @@ export async function calculateGoalProbabilities(
         score.probability;
     }
   }
-
-  const warnings:
-    string[] =
-      [];
 
   if (
     league.matches <

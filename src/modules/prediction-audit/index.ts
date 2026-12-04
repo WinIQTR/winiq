@@ -8,10 +8,15 @@ export {
   multiClassBrier,
   pickProbability,
   resultFromScores,
+  rankedProbabilityScore,
+  rankedProbabilityScore1X2,
+  oneXTwoOutcomeIndex,
+  averageRankedProbabilityScore,
 } from "@/modules/prediction-audit/scoring";
 
 export {
   UNIFORM_ONE_THIRD_BRIER,
+  UNIFORM_ONE_THIRD_RPS,
   computeNaiveBaselines,
   type NaiveBaselines,
 } from "@/modules/prediction-audit/baselines";

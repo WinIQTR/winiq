@@ -284,7 +284,7 @@ export default async function EvaluationPage() {
                 <div>
                   <div className={styles.panelTitle}>OPEN-DATA AUDIT · BASELINES</div>
                   <small>
-                    Home-pick ve uniform ⅓ Brier referansları · pick kalibrasyon · lig rollup · favori dilimleri
+                    Home-pick ve uniform ⅓ Brier/RPS referansları · pick kalibrasyon · lig rollup · favori dilimleri
                   </small>
                 </div>
                 <span>{audit.baselines.matches} 1X2</span>
@@ -310,6 +310,18 @@ export default async function EvaluationPage() {
                       uniform {audit.baselines.uniformBrier.toFixed(4)}
                       {audit.baselines.brierImprovementVsUniform !== null
                         ? ` · Δ ${audit.baselines.brierImprovementVsUniform >= 0 ? "+" : ""}${audit.baselines.brierImprovementVsUniform.toFixed(4)}`
+                        : ""}
+                    </small>
+                  </div>
+                </article>
+                <article className={`${styles.kpiCard} ${styles.kpiBlue}`}>
+                  <div className={styles.kpiContent}>
+                    <span>RPS</span>
+                    <strong>{formatBrier(audit.baselines.modelRps)}</strong>
+                    <small>
+                      uniform {audit.baselines.uniformRps.toFixed(4)}
+                      {audit.baselines.rpsImprovementVsUniform !== null
+                        ? ` · Δ ${audit.baselines.rpsImprovementVsUniform >= 0 ? "+" : ""}${audit.baselines.rpsImprovementVsUniform.toFixed(4)}`
                         : ""}
                     </small>
                   </div>
@@ -363,7 +375,7 @@ export default async function EvaluationPage() {
               <div className={styles.compactPanelHeader} style={{ marginTop: 16 }}>
                 <div>
                   <div className={styles.panelTitle}>LEAGUE ROLLUP</div>
-                  <small>pick hit · home win · Brier</small>
+                  <small>pick hit · home win · Brier · RPS</small>
                 </div>
               </div>
               <div className={styles.performanceList}>
@@ -376,7 +388,7 @@ export default async function EvaluationPage() {
                     <div className={styles.marketAccuracy}>
                       <b>{formatRate(league.pickHitRate)}</b>
                       <small>
-                        home {formatRate(league.homeWinRate)} · Brier {formatBrier(league.brier)}
+                        home {formatRate(league.homeWinRate)} · Brier {formatBrier(league.brier)} · RPS {formatBrier(league.rps)}
                       </small>
                     </div>
                   </div>

@@ -53,16 +53,18 @@ function brier(probs: readonly number[], outcomeIndex: number): number {
   return total;
 }
 
-/** Ranked probability score for ordered outcomes (1X2-style). */
+/** Ranked probability score for ordered outcomes (1X2-style; penaltyblog-compatible). */
 function rps(probs: readonly number[], outcomeIndex: number): number {
+  if (probs.length < 2) return 0;
   let score = 0;
   let cumP = 0;
   let cumY = 0;
-  for (let i = 0; i < probs.length - 1; i += 1) {
+  for (let i = 0; i < probs.length; i += 1) {
     cumP += clampProb(probs[i] ?? 0);
     cumY += i === outcomeIndex ? 1 : 0;
     score += (cumP - cumY) ** 2;
   }
+  // Final CDF term is always ~0; divide by n−1 like penaltyblog.
   return score / Math.max(1, probs.length - 1);
 }
 

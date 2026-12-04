@@ -26,16 +26,27 @@ export type GoalLineProbability = {
   under: number;
 };
 
+export type GoalStrengthMethod =
+  | "massey"
+  | "pi"
+  | "colley"
+  | "off";
+
 export type GoalProbabilityModelConfig = {
   smoothingMatches?: number;
   recencyDecay?: number;
   dixonColesRho?: number;
+  /** Soft blend of Massey/Pi/Colley into λ (0–1). Default 0.12. */
+  strengthBlend?: number;
+  strengthMethod?: GoalStrengthMethod;
 };
 
 export type GoalProbabilityResolvedConfig = {
   smoothingMatches: number;
   recencyDecay: number;
   dixonColesRho: number;
+  strengthBlend: number;
+  strengthMethod: GoalStrengthMethod;
 };
 
 /*

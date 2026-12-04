@@ -3,7 +3,10 @@
  */
 
 import { computeNaiveBaselines } from "@/modules/prediction-audit/baselines";
-import { multiClassBrier } from "@/modules/prediction-audit/scoring";
+import {
+  multiClassBrier,
+  rankedProbabilityScore1X2,
+} from "@/modules/prediction-audit/scoring";
 import type { SettledOneXTwoRow } from "@/modules/prediction-audit/types";
 
 export type LeagueRollup = {
@@ -14,6 +17,7 @@ export type LeagueRollup = {
   pickHitRate: number | null;
   homeWinRate: number | null;
   brier: number | null;
+  rps: number | null;
 };
 
 export type LeagueRollupSummary = {
@@ -22,6 +26,7 @@ export type LeagueRollupSummary = {
     pickHitRate: number | null;
     homeWinRate: number | null;
     brier: number | null;
+    rps: number | null;
   };
   leagues: LeagueRollup[];
 };
@@ -31,6 +36,7 @@ function rollupRows(rows: readonly SettledOneXTwoRow[]): {
   pickHitRate: number | null;
   homeWinRate: number | null;
   brier: number | null;
+  rps: number | null;
 } {
   const settled = rows.filter((row) => row.result !== null);
   if (settled.length === 0) {
@@ -39,12 +45,20 @@ function rollupRows(rows: readonly SettledOneXTwoRow[]): {
       pickHitRate: null,
       homeWinRate: null,
       brier: null,
+      rps: null,
     };
   }
   const baselines = computeNaiveBaselines(settled);
   let brierSum = 0;
+  let rpsSum = 0;
   for (const row of settled) {
     brierSum += multiClassBrier(
+      row.pHome,
+      row.pDraw,
+      row.pAway,
+      row.result!,
+    );
+    rpsSum += rankedProbabilityScore1X2(
       row.pHome,
       row.pDraw,
       row.pAway,
@@ -56,6 +70,7 @@ function rollupRows(rows: readonly SettledOneXTwoRow[]): {
     pickHitRate: baselines.modelPickHitRate,
     homeWinRate: baselines.homePickHitRate,
     brier: brierSum / settled.length,
+    rps: rpsSum / settled.length,
   };
 }
 

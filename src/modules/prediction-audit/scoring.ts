@@ -14,6 +14,66 @@ export function multiClassBrier(
   );
 }
 
+/**
+ * Ranked Probability Score for ordered outcomes (1X2).
+ * Matches penaltyblog `rps` / decision-engine bootstrap (lower is better).
+ */
+export function rankedProbabilityScore(
+  probs: readonly number[],
+  outcomeIndex: number,
+): number {
+  if (probs.length < 2) return 0;
+  if (
+    !Number.isInteger(outcomeIndex) ||
+    outcomeIndex < 0 ||
+    outcomeIndex >= probs.length
+  ) {
+    throw new Error("Invalid RPS outcome index.");
+  }
+
+  let score = 0;
+  let cumP = 0;
+  let cumY = 0;
+  for (let i = 0; i < probs.length; i += 1) {
+    cumP += probs[i] ?? 0;
+    cumY += i === outcomeIndex ? 1 : 0;
+    score += (cumP - cumY) ** 2;
+  }
+  return score / (probs.length - 1);
+}
+
+export function oneXTwoOutcomeIndex(result: OneXTwoResult): number {
+  if (result === "1") return 0;
+  if (result === "X") return 1;
+  return 2;
+}
+
+export function rankedProbabilityScore1X2(
+  pHome: number,
+  pDraw: number,
+  pAway: number,
+  result: OneXTwoResult,
+): number {
+  return rankedProbabilityScore(
+    [pHome, pDraw, pAway],
+    oneXTwoOutcomeIndex(result),
+  );
+}
+
+export function averageRankedProbabilityScore(
+  rows: readonly {
+    probs: readonly number[];
+    outcomeIndex: number;
+  }[],
+): number | null {
+  if (rows.length === 0) return null;
+  let total = 0;
+  for (const row of rows) {
+    total += rankedProbabilityScore(row.probs, row.outcomeIndex);
+  }
+  return total / rows.length;
+}
+
 export function pickProbability(
   pick: OneXTwoResult,
   pHome: number,
