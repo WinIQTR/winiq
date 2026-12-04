@@ -1767,6 +1767,7 @@ entries.push(
   { en: "Sources & freshness", tr: "Kaynaklar ve güncellik" },
   { en: "Goals & xG", tr: "Gol ve xG" },
   { en: "AI Football Predictions", tr: "Yapay zekâ futbol tahminleri" },
+  { en: "Football Predictions", tr: "Futbol tahminleri" },
   { en: "Past matches and stats", tr: "Geçmiş maçlar ve istatistikler" },
   { en: "Verified results", tr: "Doğrulanmış sonuçlar" },
   { en: "Show statistics", tr: "İstatistikleri göster" },
