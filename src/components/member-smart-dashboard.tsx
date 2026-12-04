@@ -154,6 +154,7 @@ export type MemberNavActive =
   | "predictions"
   | "coupons"
   | "results"
+  | "scores"
   | "messages"
   | "value"
   | "special"
@@ -203,6 +204,7 @@ export function MemberPortalHeader({
   const shortlistsHref = preview ? homeHref : "/member/professional/special";
   const couponsHref = preview ? homeHref : canCoupons ? "/member/coupons" : "/member/plans";
   const resultsHref = preview ? homeHref : "/member/results";
+  const scoresHref = preview ? homeHref : "/member/scores";
   const messagesHref = preview ? homeHref : "/member/messages";
   const current = navActive(active);
 
@@ -243,6 +245,11 @@ export function MemberPortalHeader({
   const oddsResearchHref = preview ? homeHref : "/member/odds-research";
   const drawerItems = [
     ...primaryNav.map(({ href, label, active: isActive }) => ({ href, label, active: isActive })),
+    {
+      href: scoresHref,
+      label: "Scores",
+      active: active === "scores",
+    },
     { href: oddsResearchHref, label: "Oran Araştırması", active: false },
     { href: messagesHref, label: "Messages", active: current === "messages" },
     { href: planLink, label: "Settings", active: current === "plans" },

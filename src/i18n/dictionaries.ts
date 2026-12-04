@@ -1619,6 +1619,18 @@ entries.push(
     tr: "Bu maç için çevrimdışı StatsBomb olay akışı yok. Sahte VAEP/xT gösterilmez.",
   },
   { en: "VAEP/xT · offline sample", tr: "VAEP/xT · çevrimdışı örnek" },
+  { en: "Scores", tr: "Skorlar" },
+  { en: "Scores board", tr: "Skor panosu" },
+  {
+    en: "Neon fixtures for the selected Istanbul day range — live scores only when the poller wrote them. No invented scores.",
+    tr: "Seçilen İstanbul gün aralığındaki Neon fikstürler — canlı skor yalnız poller yazdıysa. Uydurma skor yok.",
+  },
+  { en: "Date range", tr: "Tarih aralığı" },
+  { en: "Match slate", tr: "Maç dilimi" },
+  { en: "League tabs", tr: "Lig sekmeleri" },
+  { en: "No matches in this slate", tr: "Bu dilimde maç yok" },
+  { en: "Scores · scheduled", tr: "Başlamadı" },
+  { en: "Scores · finished", tr: "Bitti" },
   { en: "Odds × probability filters", tr: "Oran × olasılık filtreleri" },
   {
     en: "Filter by odds band and model probability. Toggle 1X2 to double chance when reading match-result picks.",
