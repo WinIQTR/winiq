@@ -1267,28 +1267,24 @@
 
 .catalogWrap {
   margin-top: 4px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #dbe7f5;
   border-radius: 16px;
   background: #ffffff;
   overflow: hidden;
 }
 
-.catalogToggle {
-  cursor: pointer;
-  list-style: none;
-  padding: 14px 18px;
-  color: #1d4ed8;
-  font-size: 14px;
-  font-weight: 800;
-  user-select: none;
+.catalogHead {
+  padding: 12px 18px;
+  background: linear-gradient(180deg, #eef5fd 0%, #e8f1fb 100%);
+  border-bottom: 1px solid #d7e6f8;
 }
 
-.catalogToggle::-webkit-details-marker {
-  display: none;
-}
-
-.catalogWrap[open] .catalogToggle {
-  border-bottom: 1px solid #eef2f7;
+.catalogHead h3 {
+  margin: 0;
+  color: #12325c;
+  font-size: 0.95rem;
+  font-weight: 850;
+  letter-spacing: -0.01em;
 }
 
 .catalogWrap :global(.marketCatalog) {

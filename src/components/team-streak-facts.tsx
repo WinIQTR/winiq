@@ -46,7 +46,11 @@ function MarqueeSequence({
   return (
     <span className={styles.marqueeSequence} data-copy={copy}>
       {labels.map((label, index) => (
-        <span key={`${copy}-${factKey(facts[index]!)}`} className={styles.marqueeItem}>
+        <span
+          key={`${copy}-${factKey(facts[index]!)}`}
+          className={styles.marqueeItem}
+          data-zebra={index % 2 === 0 ? "dark" : "light"}
+        >
           <span className={styles.marqueeText}>{label}</span>
           <span className={styles.marqueeSep} aria-hidden="true">
             ·

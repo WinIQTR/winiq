@@ -374,17 +374,31 @@
 
 .extra {
   margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--sn-line);
+  border: 1px solid #dbe7f5;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
   font-size: 0.8rem;
   color: var(--sn-muted);
+  box-shadow: 0 4px 14px rgba(15, 35, 70, 0.03);
 }
 
-.extra summary {
-  cursor: pointer;
-  font-weight: 700;
-  color: var(--sn-ink);
-  margin-bottom: 10px;
+.sectionHead {
+  padding: 11px 14px;
+  background: linear-gradient(180deg, #eef5fd 0%, #e8f1fb 100%);
+  border-bottom: 1px solid #d7e6f8;
+}
+
+.sectionHead h4 {
+  margin: 0;
+  color: #12325c;
+  font-size: 0.9rem;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+}
+
+.extraBody {
+  padding: 12px 14px 14px;
 }
 
 @media (max-width: 720px) {

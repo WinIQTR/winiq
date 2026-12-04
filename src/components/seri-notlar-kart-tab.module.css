@@ -94,8 +94,8 @@
 
 .section {
   display: grid;
-  gap: 8px;
-  padding: 12px 14px 14px;
+  gap: 10px;
+  padding: 0 0 14px;
 }
 
 .section + .section {
@@ -104,11 +104,19 @@
 
 .section h4 {
   margin: 0;
-  color: #1d4ed8;
-  font-size: 0.72rem;
+  padding: 11px 14px;
+  background: linear-gradient(180deg, #eef5fd 0%, #e8f1fb 100%);
+  border-bottom: 1px solid #d7e6f8;
+  color: #12325c;
+  font-size: 0.86rem;
   font-weight: 850;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.section > :not(h4) {
+  padding-left: 14px;
+  padding-right: 14px;
 }
 
 .colLabels {
@@ -241,12 +249,15 @@
 }
 
 .cardTitle {
-  padding: 12px 14px 0;
+  padding: 0;
 }
 
 .cardTitle h4 {
   margin: 0;
-  color: #0b1f3a;
+  padding: 11px 14px;
+  background: linear-gradient(180deg, #eef5fd 0%, #e8f1fb 100%);
+  border-bottom: 1px solid #d7e6f8;
+  color: #12325c;
   font-size: 0.92rem;
   font-weight: 850;
   letter-spacing: -0.01em;

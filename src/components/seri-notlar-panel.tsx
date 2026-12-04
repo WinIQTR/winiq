@@ -513,42 +513,46 @@ export function SeriNotlarPanel({
       </footer>
 
       {activeTab === "genel" ? (
-        <details className={styles.extra}>
-          <summary>{t("Penalties & set pieces")}</summary>
-          {(() => {
-            const homePen = report.home.categories.find((c) => c.id === "penalti");
-            const awayPen = report.away.categories.find((c) => c.id === "penalti");
-            if (!homePen?.available && !awayPen?.available) {
-              return <p className={styles.colEmpty}>{t("Data not available")}</p>;
-            }
-            return (
-              <div className={styles.compare}>
-                <div className={styles.col}>
-                  <div className={styles.colHead}>
-                    <TeamMark src={homeLogoUrl} name={report.homeTeam} size={24} />
-                    <strong>{report.homeTeam}</strong>
+        <section className={styles.extra} aria-label={t("Penalties & set pieces")}>
+          <header className={styles.sectionHead}>
+            <h4>{t("Penalties & set pieces")}</h4>
+          </header>
+          <div className={styles.extraBody}>
+            {(() => {
+              const homePen = report.home.categories.find((c) => c.id === "penalti");
+              const awayPen = report.away.categories.find((c) => c.id === "penalti");
+              if (!homePen?.available && !awayPen?.available) {
+                return <p className={styles.colEmpty}>{t("Data not available")}</p>;
+              }
+              return (
+                <div className={styles.compare}>
+                  <div className={styles.col}>
+                    <div className={styles.colHead}>
+                      <TeamMark src={homeLogoUrl} name={report.homeTeam} size={24} />
+                      <strong>{report.homeTeam}</strong>
+                    </div>
+                    {homePen ? (
+                      <StatRows block={homePen} t={t} />
+                    ) : (
+                      <p className={styles.colEmpty}>{t("Data not available")}</p>
+                    )}
                   </div>
-                  {homePen ? (
-                    <StatRows block={homePen} t={t} />
-                  ) : (
-                    <p className={styles.colEmpty}>{t("Data not available")}</p>
-                  )}
-                </div>
-                <div className={styles.col}>
-                  <div className={styles.colHead}>
-                    <TeamMark src={awayLogoUrl} name={report.awayTeam} size={24} />
-                    <strong>{report.awayTeam}</strong>
+                  <div className={styles.col}>
+                    <div className={styles.colHead}>
+                      <TeamMark src={awayLogoUrl} name={report.awayTeam} size={24} />
+                      <strong>{report.awayTeam}</strong>
+                    </div>
+                    {awayPen ? (
+                      <StatRows block={awayPen} t={t} />
+                    ) : (
+                      <p className={styles.colEmpty}>{t("Data not available")}</p>
+                    )}
                   </div>
-                  {awayPen ? (
-                    <StatRows block={awayPen} t={t} />
-                  ) : (
-                    <p className={styles.colEmpty}>{t("Data not available")}</p>
-                  )}
                 </div>
-              </div>
-            );
-          })()}
-        </details>
+              );
+            })()}
+          </div>
+        </section>
       ) : null}
     </section>
   );

@@ -54,7 +54,14 @@
 
 .strip .marqueeItem {
   font-size: 0.8rem;
-  color: #d7e7ff;
+}
+
+.strip .marqueeItem[data-zebra="dark"] {
+  color: #e8f1ff;
+}
+
+.strip .marqueeItem[data-zebra="light"] {
+  color: #8fb4e8;
 }
 
 .strip .empty {
@@ -72,9 +79,20 @@
   background: #bfdbfe;
 }
 
-:global(html[data-theme="light"]) .strip .marqueeItem,
-:global(html:not([data-theme])) .strip .marqueeItem {
-  color: #1e293b;
+:global(html[data-theme="light"]) .strip .marqueeItem[data-zebra="dark"],
+:global(html:not([data-theme])) .strip .marqueeItem[data-zebra="dark"],
+:global(html[data-theme="light"]) .marqueeItem[data-zebra="dark"],
+:global(html:not([data-theme])) .marqueeItem[data-zebra="dark"] {
+  color: #0b1f3a;
+  font-weight: 750;
+}
+
+:global(html[data-theme="light"]) .strip .marqueeItem[data-zebra="light"],
+:global(html:not([data-theme])) .strip .marqueeItem[data-zebra="light"],
+:global(html[data-theme="light"]) .marqueeItem[data-zebra="light"],
+:global(html:not([data-theme])) .marqueeItem[data-zebra="light"] {
+  color: #64748b;
+  font-weight: 600;
 }
 
 .head {
@@ -163,6 +181,16 @@
   font-size: 0.84rem;
   line-height: 1.35;
   color: var(--text, #e8eef6);
+}
+
+.marqueeItem[data-zebra="dark"] {
+  color: #e8eef6;
+  font-weight: 700;
+}
+
+.marqueeItem[data-zebra="light"] {
+  color: #94a3b8;
+  font-weight: 600;
 }
 
 .marqueeSep {

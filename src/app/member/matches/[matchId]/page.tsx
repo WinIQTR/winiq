@@ -1106,15 +1106,17 @@ export default async function MemberMatchDetailPage({
               />
             ) : null}
             <OddsResearchMatchSection matchId={matchId} />
-            <details className={styles.catalogWrap} open>
-              <summary className={styles.catalogToggle}>{tr("Show all markets")}</summary>
+            <section className={styles.catalogWrap} aria-label={tr("Show all markets")}>
+              <header className={styles.catalogHead}>
+                <h3>{tr("Show all markets")}</h3>
+              </header>
               <BetMarketCatalogPanel
                 groups={groups}
                 locale={locale}
                 accessPlan={user.plan}
                 showBestOpportunities={false}
               />
-            </details>
+            </section>
           </div>
 
           {events.length ? (
