@@ -12,7 +12,7 @@ import {
 } from "@/lib/team-streak-facts-shared";
 
 function run() {
-  assert.equal(TEAM_STREAK_FACTS_VERSION, "team-streak-facts@v1");
+  assert.equal(TEAM_STREAK_FACTS_VERSION, "team-streak-facts@v2");
 
   const home = samplesFromScores(
     Array.from({ length: 10 }, (_, i) => ({

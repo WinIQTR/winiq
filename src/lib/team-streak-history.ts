@@ -31,6 +31,8 @@ export async function buildTeamSampleMaps(
       awayTeamId: true,
       homeScore: true,
       awayScore: true,
+      halfTimeHomeScore: true,
+      halfTimeAwayScore: true,
       kickoffAt: true,
     },
     orderBy: { kickoffAt: "asc" },
@@ -54,6 +56,8 @@ export async function buildTeamSampleMaps(
         ga: match.awayScore,
         venue: "home",
         opponentId: match.awayTeamId,
+        htGf: match.halfTimeHomeScore,
+        htGa: match.halfTimeAwayScore,
       },
     ]);
     const [awaySample] = samplesFromScores([
@@ -63,6 +67,8 @@ export async function buildTeamSampleMaps(
         ga: match.homeScore,
         venue: "away",
         opponentId: match.homeTeamId,
+        htGf: match.halfTimeAwayScore,
+        htGa: match.halfTimeHomeScore,
       },
     ]);
     if (homeSample) push(match.homeTeamId, homeSample);
