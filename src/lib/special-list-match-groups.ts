@@ -2,55 +2,55 @@ import type { SpecialListCandidate } from "@/lib/special-list-shared";
 
 export type SpecialListMatchGroup = {
   matchId: number;
-  /** Highest fair odds pick — shown first as the featured/popular row. */
+  /**
+   * Ranked pick for this match — the first row from the caller-sorted list
+   * (default model % desc via `sortSpecialCandidates`).
+   */
   featured: SpecialListCandidate;
-  /** Remaining picks for the same match (odds desc). */
+  /** Remaining picks for the same match (model % desc, then odds). */
   rest: SpecialListCandidate[];
 };
 
-function kickoffMs(value: Date | string): number {
-  const date = value instanceof Date ? value : new Date(value);
-  const ms = date.getTime();
-  return Number.isFinite(ms) ? ms : 0;
-}
-
 /**
- * Group Special List rows by match. Featured pick = highest fair odds
- * (most popular/attractive odds). Groups ordered by featured odds desc.
+ * Group Special List rows by match. Group order and featured pick follow
+ * first appearance in `rows`, preserving caller sort (default model %
+ * descending, or admin date / odds overrides). Extra picks under a match
+ * are ordered by model probability descending.
  */
 export function groupSpecialListByMatchOdds(
   rows: readonly SpecialListCandidate[],
 ): SpecialListMatchGroup[] {
   const byMatch = new Map<number, SpecialListCandidate[]>();
+  const order: number[] = [];
+
   for (const row of rows) {
     const id = row.prediction.matchId;
     const list = byMatch.get(id);
-    if (list) list.push(row);
-    else byMatch.set(id, [row]);
+    if (list) {
+      list.push(row);
+    } else {
+      byMatch.set(id, [row]);
+      order.push(id);
+    }
   }
 
-  const groups: SpecialListMatchGroup[] = [];
-  for (const [, picks] of byMatch) {
-    const ordered = [...picks].sort(
+  return order.flatMap((matchId) => {
+    const picks = byMatch.get(matchId);
+    if (!picks?.length) return [];
+    const [featured, ...extras] = picks;
+    if (!featured) return [];
+    const rest = extras.sort(
       (a, b) =>
-        b.fairOdds - a.fairOdds ||
         b.probability - a.probability ||
+        b.fairOdds - a.fairOdds ||
         a.marketKey.localeCompare(b.marketKey),
     );
-    const [featured, ...rest] = ordered;
-    if (!featured) continue;
-    groups.push({
-      matchId: featured.prediction.matchId,
-      featured,
-      rest,
-    });
-  }
-
-  groups.sort(
-    (a, b) =>
-      b.featured.fairOdds - a.featured.fairOdds ||
-      kickoffMs(a.featured.prediction.kickoffAt) -
-        kickoffMs(b.featured.prediction.kickoffAt),
-  );
-  return groups;
+    return [
+      {
+        matchId,
+        featured,
+        rest,
+      },
+    ];
+  });
 }
