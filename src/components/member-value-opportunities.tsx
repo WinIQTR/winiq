@@ -20,6 +20,7 @@ import {
   passesProphitFilter,
   type ProphitFilterState,
 } from "@/modules/prophit-filters";
+import { valueOuShortlistHint } from "@/modules/ou-checklist";
 
 import styles from "./member-value-opportunities.module.css";
 
@@ -78,7 +79,7 @@ export function MemberValueOpportunities({
   opportunities: MemberValueOpportunity[];
   mode?: "confidence" | "value";
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const isValue = mode === "value";
   const [sort, setSort] = useState<SortKey>(isValue ? "ev" : "confidence");
   const [league, setLeague] = useState("ALL");
@@ -370,6 +371,14 @@ export function MemberValueOpportunities({
               modelOdds: item.modelOdds ?? item.fairOdds,
               bestOdds: item.bestOdds,
             });
+            const fair = item.fairOdds ?? item.modelOdds;
+            const modelProbability =
+              fair != null && fair > 1 ? 100 / fair : null;
+            const ouHint = valueOuShortlistHint({
+              market: item.market,
+              selection: item.selection,
+              modelProbability,
+            });
             return (
               <article className={styles.card} key={`${item.matchId}-${item.market}-${item.selection}`}>
                 <div className={styles.cardTop}>
@@ -377,6 +386,14 @@ export function MemberValueOpportunities({
                   <span className={styles.leagueRow}>{item.leagueName}</span>
                   <span className={styles.kickoff}>{item.kickoffLabel}</span>
                 </div>
+                {ouHint ? (
+                  <p
+                    className={styles.ouHint}
+                    data-eligible={ouHint.eligible ? "true" : undefined}
+                  >
+                    {locale === "tr" ? ouHint.labelTr : ouHint.labelEn}
+                  </p>
+                ) : null}
 
                 <div className={styles.matchup}>
                   <div className={styles.team}>

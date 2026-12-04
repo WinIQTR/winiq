@@ -40,6 +40,7 @@
     "test:prophit-filters-v4": "tsx src/modules/prophit-filters/prophit-filters.selftest.ts",
     "test:fpp-diff-v4": "tsx src/modules/fpp-diff-engine/fpp-diff.selftest.ts",
     "test:seri-report-v4": "tsx src/modules/seri-report/seri-report.selftest.ts",
+    "test:ou-checklist-v4": "tsx src/modules/ou-checklist/ou-checklist.selftest.ts",
     "test:track-record-v1": "tsx scripts/test-track-record-v1.ts",
     "test:archive": "tsx scripts/test-prediction-archive.ts",
     "verify:v1": "tsx scripts/verify-production-v1.ts",

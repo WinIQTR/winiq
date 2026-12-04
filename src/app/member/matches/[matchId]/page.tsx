@@ -26,6 +26,7 @@ import {
   loadMatchLiveBoards,
 } from "@/lib/match-live-board";
 import { probabilityTone } from "@/lib/probability-tone";
+import { OuFeatureChecklistCard } from "@/components/ou-feature-checklist";
 import { SeriMatchReportCard } from "@/components/seri-match-report";
 import { TeamStreakFacts } from "@/components/team-streak-facts";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
@@ -37,6 +38,7 @@ import { loadMatchSquadSignals } from "@/lib/squad-signals";
 import { buildTeamStreakFacts, type StreakFact } from "@/lib/team-streak-facts-shared";
 import { buildTeamSampleMaps } from "@/lib/team-streak-history";
 import { labelGoalLineMarket } from "@/modules/match-context-engine";
+import { buildOuChecklistFromPrediction } from "@/modules/ou-checklist";
 import { buildSeriReportFromPrediction } from "@/modules/seri-report";
 import styles from "./member-match.module.css";
 
@@ -307,6 +309,15 @@ export default async function MemberMatchDetailPage({
     loadMatchDataPanel(matchId, { locale: "tr" }).catch(() => null),
   ]);
   const liveBoard = liveBoardMap[matchId] ?? null;
+  const ouChecklist = showOdds
+    ? buildOuChecklistFromPrediction({
+        prediction,
+        lineMarkets: matchContext?.goalLines ?? null,
+        catalogGroups: groups,
+        homeForm: matchContext?.homeForm ?? null,
+        awayForm: matchContext?.awayForm ?? null,
+      })
+    : null;
   const finalHomeScore =
     liveBoard?.status === "FINISHED" && liveBoard.homeScore != null ? liveBoard.homeScore : null;
   const finalAwayScore =
@@ -531,6 +542,16 @@ export default async function MemberMatchDetailPage({
                 groups={groups}
                 finalHomeScore={finalHomeScore}
                 finalAwayScore={finalAwayScore}
+              />
+            ) : null}
+            {ouChecklist ? (
+              <OuFeatureChecklistCard
+                report={ouChecklist}
+                locale="tr"
+                title={tr("O/U feature checklist · 1.5–3.5")}
+                disclaimer={tr(
+                  "Model + Neon form facts — no fake data or API burn. Shortlist only eligible lines.",
+                )}
               />
             ) : null}
             <section className={styles.metricGrid}>
@@ -983,6 +1004,16 @@ export default async function MemberMatchDetailPage({
                 groups={groups}
                 finalHomeScore={finalHomeScore}
                 finalAwayScore={finalAwayScore}
+              />
+            ) : null}
+            {ouChecklist ? (
+              <OuFeatureChecklistCard
+                report={ouChecklist}
+                locale="tr"
+                title={tr("O/U feature checklist · 1.5–3.5")}
+                disclaimer={tr(
+                  "Model + Neon form facts — no fake data or API burn. Shortlist only eligible lines.",
+                )}
               />
             ) : null}
             <OddsResearchMatchSection matchId={matchId} />

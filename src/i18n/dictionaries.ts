@@ -1603,6 +1603,16 @@ entries.push(
     en: "Short skeleton from model / Neon facts only — not LLM prose or a guarantee.",
     tr: "Yalnızca model / Neon gerçeklerinden üretilen kısa iskelet — LLM metni veya garanti değildir.",
   },
+  {
+    en: "O/U feature checklist · 1.5–3.5",
+    tr: "O/U özellik kontrol listesi · 1.5–3.5",
+  },
+  {
+    en: "Model + Neon form facts — no fake data or API burn. Shortlist only eligible lines.",
+    tr: "Model + Neon form gerçekleri — sahte veri veya API yakımı yok. Shortlist yalnızca uygun çizgiler.",
+  },
+  { en: "O/U shortlist signal", tr: "O/U shortlist sinyali" },
+  { en: "O/U watch signal", tr: "O/U izleme sinyali" },
   { en: "Odds × probability filters", tr: "Oran × olasılık filtreleri" },
   {
     en: "Filter by odds band and model probability. Toggle 1X2 to double chance when reading match-result picks.",

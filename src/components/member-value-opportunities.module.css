@@ -223,6 +223,22 @@
   font-weight: 650;
 }
 
+.ouHint {
+  margin: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ouHint[data-eligible="true"] {
+  background: #ecfdf5;
+  color: #166534;
+  border: 1px solid #a7f3d0;
+}
+
 .matchup {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

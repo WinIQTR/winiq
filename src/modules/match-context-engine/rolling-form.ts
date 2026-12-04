@@ -22,6 +22,8 @@ export type RollingFormStats = {
   goalsForPerGame: number | null;
   goalsAgainstPerGame: number | null;
   winRate: number | null;
+  /** Share of matches with total goals > 2.5 (0–100). */
+  over25Rate: number | null;
   /** Points relative to expected vs opponent Elo (null if Elo missing). */
   opponentAdjustedPointsPerGame: number | null;
 };
@@ -66,6 +68,7 @@ export function computeRollingForm(
         goalsForPerGame: null,
         goalsAgainstPerGame: null,
         winRate: null,
+        over25Rate: null,
         opponentAdjustedPointsPerGame: null,
       };
     }
@@ -74,6 +77,7 @@ export function computeRollingForm(
     let gf = 0;
     let ga = 0;
     let wins = 0;
+    let over25 = 0;
     let adj = 0;
     let adjCount = 0;
 
@@ -83,6 +87,7 @@ export function computeRollingForm(
       gf += row.goalsFor;
       ga += row.goalsAgainst;
       if (row.goalsFor > row.goalsAgainst) wins += 1;
+      if (row.goalsFor + row.goalsAgainst > 2.5) over25 += 1;
       if (
         row.ownElo != null &&
         row.opponentElo != null &&
@@ -102,6 +107,7 @@ export function computeRollingForm(
       goalsForPerGame: round(gf / n),
       goalsAgainstPerGame: round(ga / n),
       winRate: round((wins / n) * 100, 1),
+      over25Rate: round((over25 / n) * 100, 1),
       opponentAdjustedPointsPerGame:
         adjCount > 0 ? round(adj / adjCount) : null,
     };
