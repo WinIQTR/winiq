@@ -887,11 +887,24 @@ export function MemberPredictionsBoard({
                         ? lineMoves[marketLineMoveKey(item.matchId, primaryPick.key)]
                         : null;
                     return (
-                      <article className={styles.card} key={item.matchId} data-status={board?.status}>
+                      <article
+                        className={`${styles.card}${item.deepCompare?.active ? ` ${styles.cardDeep}` : ""}`}
+                        key={item.matchId}
+                        data-status={board?.status}
+                        data-deep={item.deepCompare?.active ? "true" : undefined}
+                      >
                         <div className={styles.cardHead}>
                           <div className={styles.league}>
                             <span className={styles.leagueFlag}>{leagueFlagCode(item.leagueName)}</span>
                             <span className={styles.leagueName}>{item.leagueName}</span>
+                            {item.deepCompare?.active ? (
+                              <span
+                                className={styles.deepBadge}
+                                title={item.deepCompare.summaryEn}
+                              >
+                                {t("Deep compare")}
+                              </span>
+                            ) : null}
                           </div>
                           <div className={styles.headActions}>
                             <span className={styles.headMetaSep} aria-hidden="true" />

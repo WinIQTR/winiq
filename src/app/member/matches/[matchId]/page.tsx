@@ -20,6 +20,8 @@ import { buildBetMarketCatalog } from "@/lib/bet-market-catalog";
 import { readAppLocale } from "@/lib/app-locale-server";
 import { requireMember } from "@/lib/auth-session";
 import { buildMatchContextSummary } from "@/lib/match-context-summary";
+import { DeepMatchComparePanel } from "@/components/deep-match-compare-panel";
+import { loadDeepMatchCompare } from "@/lib/deep-match-compare";
 import { buildMatchCompareSignals } from "@/lib/match-compare-signals";
 import { loadMatchDataPanel } from "@/lib/match-data-panel";
 import {
@@ -285,6 +287,7 @@ export default async function MemberMatchDetailPage({
     h2h,
     squadSignals,
     compareSignals,
+    deepCompare,
     matchDataPanel,
     seriNotlarLoad,
     matchNeighbors,
@@ -331,6 +334,16 @@ export default async function MemberMatchDetailPage({
           seasonId: matchMeta.seasonId,
           before: matchMeta.kickoffAt ?? new Date(prediction.kickoffAt),
           t: tr,
+        }).catch(() => null)
+      : Promise.resolve(null),
+    prediction.homeTeamId && prediction.awayTeamId
+      ? loadDeepMatchCompare({
+          homeTeamId: prediction.homeTeamId,
+          awayTeamId: prediction.awayTeamId,
+          homeTeamName: prediction.homeTeam,
+          awayTeamName: prediction.awayTeam,
+          homeLogoUrl: prediction.homeTeamLogo,
+          awayLogoUrl: prediction.awayTeamLogo,
         }).catch(() => null)
       : Promise.resolve(null),
     loadMatchDataPanel(matchId, { locale }).catch(() => null),
@@ -749,6 +762,9 @@ export default async function MemberMatchDetailPage({
                   </ul>
                 ) : null}
               </aside>
+            ) : null}
+            {deepCompare?.active ? (
+              <DeepMatchComparePanel compare={deepCompare} tr={tr} />
             ) : null}
             {!hasPublishedPrediction ? (
               <aside className={styles.formStrip} aria-label={tr("Published model prediction is not available for this fixture yet.")}>

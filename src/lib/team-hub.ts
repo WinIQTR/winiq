@@ -5,6 +5,7 @@
 
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
 import { prisma } from "@/lib/prisma";
+import { fineFieldsFromTeamSeasonPayload } from "@/lib/team-season-payload";
 import {
   buildXiFromLineupPlayers,
   derivePlayStyle,
@@ -94,6 +95,12 @@ export type TeamHubInjury = {
   expectedReturnDate: string | null;
 };
 
+export type TeamHubPerformanceField = {
+  key: string;
+  labelEn: string;
+  value: string;
+};
+
 export type TeamHubPerformance = {
   played: number | null;
   won: number | null;
@@ -109,7 +116,19 @@ export type TeamHubPerformance = {
   avgShotsOnTarget: number | null;
   avgCorners: number | null;
   avgXg: number | null;
+  avgFouls: number | null;
+  avgOffsides: number | null;
+  avgYellowCards: number | null;
+  avgRedCards: number | null;
   matchStatSamples: number;
+  /** Squad aggregates from PlayerSeasonStatistic (Neon). */
+  squadPlayerCount: number;
+  squadGoals: number;
+  squadAssists: number;
+  squadAvgRating: number | null;
+  squadMinutes: number;
+  /** Fine fields from TeamSeasonApiStatistic.payloadJson when present. */
+  fineFields: TeamHubPerformanceField[];
 };
 
 export type TeamHubFormPoint = {
@@ -327,6 +346,10 @@ export async function loadTeamHub(
         possession: true,
         corners: true,
         expectedGoals: true,
+        fouls: true,
+        offsides: true,
+        yellowCards: true,
+        redCards: true,
         matchId: true,
       },
     }),
@@ -544,6 +567,18 @@ export async function loadTeamHub(
   const xgVals = matchStats
     .map((r) => r.expectedGoals)
     .filter((v): v is number => v != null && Number.isFinite(v));
+  const foulVals = matchStats
+    .map((r) => r.fouls)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  const offsideVals = matchStats
+    .map((r) => r.offsides)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  const yellowVals = matchStats
+    .map((r) => r.yellowCards)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  const redVals = matchStats
+    .map((r) => r.redCards)
+    .filter((v): v is number => v != null && Number.isFinite(v));
 
   const played =
     seasonApi?.played ?? standingRow?.played ?? finishedChrono.length;
@@ -552,8 +587,16 @@ export async function loadTeamHub(
   const goalsAgainst =
     seasonApi?.goalsAgainst ?? standingRow?.goalsAgainst ?? null;
 
+  const squadGoals = seasonStats.reduce((n, row) => n + row.goals, 0);
+  const squadAssists = seasonStats.reduce((n, row) => n + row.assists, 0);
+  const squadMinutes = seasonStats.reduce((n, row) => n + row.minutes, 0);
+  const squadRatingVals = seasonStats
+    .map((row) => row.averageRating)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  const fineFields = fineFieldsFromTeamSeasonPayload(seasonApi?.payloadJson);
+
   const performance: TeamHubPerformance | null =
-    played || matchStats.length
+    played || matchStats.length || seasonStats.length
       ? {
           played: seasonApi?.played ?? standingRow?.played ?? null,
           won: seasonApi?.wins ?? standingRow?.won ?? null,
@@ -569,7 +612,17 @@ export async function loadTeamHub(
           avgShotsOnTarget: mean(sotVals),
           avgCorners: mean(cornerVals),
           avgXg: mean(xgVals),
+          avgFouls: mean(foulVals),
+          avgOffsides: mean(offsideVals),
+          avgYellowCards: mean(yellowVals),
+          avgRedCards: mean(redVals),
           matchStatSamples: matchStats.length,
+          squadPlayerCount: seasonStats.length,
+          squadGoals,
+          squadAssists,
+          squadAvgRating: mean(squadRatingVals),
+          squadMinutes,
+          fineFields,
         }
       : null;
 

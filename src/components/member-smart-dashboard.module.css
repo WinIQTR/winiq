@@ -424,6 +424,28 @@
   z-index: 2;
 }
 
+.deepCompareMatch {
+  border: 1px solid #2dd4bf !important;
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.22), 0 8px 20px rgba(15, 118, 110, 0.14);
+  background:
+    linear-gradient(135deg, rgba(15, 118, 110, 0.14), transparent 45%),
+    inherit;
+}
+
+.deepCompareBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #0f766e;
+  color: #ecfdf5;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 900px) {
   .topbar {
     flex-wrap: wrap;

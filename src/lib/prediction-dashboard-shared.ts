@@ -169,6 +169,20 @@ marketCount: number;
   ratingEdge: string;
 
   warnings: string[];
+
+  /**
+   * Neon deep squad/Ideal XI compare when BOTH sides have season values.
+   * Attached at member list enrich time — not inventing Free API data.
+   */
+  deepCompare?: {
+    active: true;
+    badgeEn: "Deep compare";
+    summaryEn: string;
+    edge: "HOME" | "AWAY" | "EVEN";
+    scoreHome: number;
+    scoreAway: number;
+    reasons: string[];
+  };
 };
 
 export function getPredictionLabel(

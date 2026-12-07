@@ -9,6 +9,7 @@ import { loadMarketLineMoves } from "@/lib/market-line-move";
 import { marketLineMovesToRecord } from "@/lib/market-line-move-shared";
 import { loadMatchLiveBoards } from "@/lib/match-live-board";
 import { loadMemberPastPerformance } from "@/lib/member-past-performance";
+import { enrichPredictionsWithDeepCompare } from "@/lib/deep-match-compare";
 import {
   loadDashboardPredictionSnapshot,
   PREDICTION_DASHBOARD_SNAPSHOT_PATH,
@@ -44,15 +45,18 @@ export default async function MemberPredictionsPage({
     snapshotGeneratedAtIso(),
     loadMemberPastPerformance({ matchLimit: 40 }),
   ]);
-  const predictions = allPredictions
+  const basePredictions = allPredictions
     .slice()
     .sort((a, b) => a.kickoffAt.getTime() - b.kickoffAt.getTime())
     .slice(0, 2_000);
-  const [lineMoves, liveBoards] = await Promise.all([
-    loadMarketLineMoves(collectMarketLineMoveQueries(predictions)).then(
+  const [predictions, lineMoves, liveBoards] = await Promise.all([
+    enrichPredictionsWithDeepCompare(basePredictions, { limit: 100 }).catch(
+      () => basePredictions,
+    ),
+    loadMarketLineMoves(collectMarketLineMoveQueries(basePredictions)).then(
       marketLineMovesToRecord,
     ),
-    loadMatchLiveBoards(predictions.map((item) => item.matchId)),
+    loadMatchLiveBoards(basePredictions.map((item) => item.matchId)),
   ]);
 
   return (

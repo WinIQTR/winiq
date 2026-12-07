@@ -349,6 +349,29 @@
   background: linear-gradient(180deg, #101c30 0%, #0c1626 100%);
 }
 
+.cardDeep {
+  border-color: rgba(45, 212, 191, 0.72);
+  background:
+    linear-gradient(135deg, rgba(15, 118, 110, 0.28), transparent 42%),
+    linear-gradient(180deg, #0f2430 0%, #0c1c24 100%);
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.18), 0 8px 22px rgba(13, 148, 136, 0.16);
+}
+
+.deepBadge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #0f766e;
+  color: #ecfdf5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .cardHead {
   display: flex;
   align-items: center;
@@ -1474,6 +1497,21 @@
   background: #fff;
   border-color: #e2e8f0;
   box-shadow: 0 4px 16px rgba(15, 35, 70, 0.06);
+}
+
+:global(html[data-theme="light"]) .cardDeep,
+:global(html:not([data-theme])) .cardDeep {
+  border-color: #14b8a6;
+  background:
+    linear-gradient(135deg, rgba(20, 184, 166, 0.12), transparent 42%),
+    #f0fdfa;
+  box-shadow: 0 4px 16px rgba(15, 118, 110, 0.1);
+}
+
+:global(html[data-theme="light"]) .deepBadge,
+:global(html:not([data-theme])) .deepBadge {
+  background: #0f766e;
+  color: #ecfdf5;
 }
 
 :global(html[data-theme="light"]) .cardBody > * + *,

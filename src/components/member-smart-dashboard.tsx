@@ -382,10 +382,17 @@ export function MemberPredictionRow({
   );
 
   return (
-    <article className={`${cards.matchCard} ${recommended ? styles.recommendedMatch : ""}`}>
+    <article
+      className={`${cards.matchCard} ${recommended ? styles.recommendedMatch : ""}${
+        prediction.deepCompare?.active ? ` ${styles.deepCompareMatch}` : ""
+      }`}
+    >
       <div className={cards.matchMain}>
         <div className={cards.matchMeta}>
           <strong>{prediction.leagueName}</strong>
+          {prediction.deepCompare?.active ? (
+            <em className={styles.deepCompareBadge}>{t("Deep compare")}</em>
+          ) : null}
           <span>{formatKickTime(prediction.kickoffAt)}</span>
         </div>
         <div className={cards.teams}>

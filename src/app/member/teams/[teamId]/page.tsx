@@ -542,6 +542,16 @@ export default async function MemberTeamHubPage({
             <h2>{tr("Team performance")}</h2>
             {performance ? (
               <div className={styles.kv}>
+                {performance.form ? (
+                  <div>
+                    <span>{tr("Form")}</span>
+                    <strong>{performance.form}</strong>
+                  </div>
+                ) : null}
+                <div>
+                  <span>{tr("Played")}</span>
+                  <strong>{performance.played ?? "—"}</strong>
+                </div>
                 <div>
                   <span>{tr("Record")}</span>
                   <strong>
@@ -600,6 +610,67 @@ export default async function MemberTeamHubPage({
                       : "—"}
                   </strong>
                 </div>
+                {performance.avgFouls != null ? (
+                  <div>
+                    <span>{tr("Avg fouls")}</span>
+                    <strong>{performance.avgFouls.toFixed(1)}</strong>
+                  </div>
+                ) : null}
+                {performance.avgOffsides != null ? (
+                  <div>
+                    <span>{tr("Avg offsides")}</span>
+                    <strong>{performance.avgOffsides.toFixed(1)}</strong>
+                  </div>
+                ) : null}
+                {performance.avgYellowCards != null ||
+                performance.avgRedCards != null ? (
+                  <div>
+                    <span>{tr("Avg cards Y/R")}</span>
+                    <strong>
+                      {performance.avgYellowCards != null
+                        ? performance.avgYellowCards.toFixed(1)
+                        : "—"}
+                      {" / "}
+                      {performance.avgRedCards != null
+                        ? performance.avgRedCards.toFixed(1)
+                        : "—"}
+                    </strong>
+                  </div>
+                ) : null}
+                <div>
+                  <span>{tr("Squad players (season)")}</span>
+                  <strong>{performance.squadPlayerCount}</strong>
+                </div>
+                <div>
+                  <span>{tr("Squad goals / assists")}</span>
+                  <strong>
+                    {performance.squadGoals} / {performance.squadAssists}
+                  </strong>
+                </div>
+                <div>
+                  <span>{tr("Squad minutes")}</span>
+                  <strong>{performance.squadMinutes}</strong>
+                </div>
+                <div>
+                  <span>{tr("Squad avg rating")}</span>
+                  <strong>
+                    {performance.squadAvgRating != null
+                      ? performance.squadAvgRating.toFixed(2)
+                      : "—"}
+                  </strong>
+                </div>
+                {performance.fineFields.map((field) => (
+                  <div key={field.key}>
+                    <span>{tr(field.labelEn)}</span>
+                    <strong>{field.value}</strong>
+                  </div>
+                ))}
+                {performance.matchStatSamples > 0 ? (
+                  <div>
+                    <span>{tr("Match stat samples")}</span>
+                    <strong>{performance.matchStatSamples}</strong>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <p className={styles.empty}>{tr("Performance stats not available yet.")}</p>
