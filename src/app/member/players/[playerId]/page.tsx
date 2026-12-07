@@ -11,7 +11,9 @@ import { loadPlayerHub, type PlayerHubRadarAxis } from "@/lib/player-hub";
 import type { PlayerHubInjury, PlayerHubSeasonStat } from "@/lib/player-hub";
 import {
   FORM_CHART_MIN_MATCHES,
+  FORM_TREND_MIN_MATCHES,
   lastFiveRecord,
+  lastFiveSummaryKind,
   shortPlayerName,
 } from "@/lib/player-hub-shared";
 import type { PlayerFormResult } from "@/modules/player-form-engine";
@@ -72,19 +74,40 @@ function availabilityLabel(
 
 function formVerdict(
   form: PlayerFormResult | null,
-  tr: (en: string) => string,
+  options: {
+    ratedChartPoints: number;
+    seasonAppearances: number;
+    tr: (en: string) => string;
+  },
 ): { tone: "up" | "flat" | "down" | "none"; label: string } {
-  const rated = form?.samples.totalRatedMatches ?? 0;
-  if (!form || form.trend.type === "INSUFFICIENT_DATA" || rated < FORM_CHART_MIN_MATCHES) {
-    return { tone: "none", label: tr("Not enough data to rate form") };
+  const { ratedChartPoints, seasonAppearances, tr } = options;
+  const rated = Math.max(form?.samples.totalRatedMatches ?? 0, ratedChartPoints);
+
+  if (rated >= FORM_TREND_MIN_MATCHES && form && form.trend.type !== "INSUFFICIENT_DATA") {
+    if (form.trend.type === "UP" || form.trend.type === "STRONG_UP") {
+      return { tone: "up", label: tr("Form rising") };
+    }
+    if (form.trend.type === "DOWN" || form.trend.type === "STRONG_DOWN") {
+      return { tone: "down", label: tr("Form falling") };
+    }
+    return { tone: "flat", label: tr("Form steady") };
   }
-  if (form.trend.type === "UP" || form.trend.type === "STRONG_UP") {
-    return { tone: "up", label: tr("Form rising") };
+
+  if (rated >= FORM_CHART_MIN_MATCHES) {
+    return {
+      tone: "flat",
+      label: tr("Form sample building — need 6 rated matches for trend"),
+    };
   }
-  if (form.trend.type === "DOWN" || form.trend.type === "STRONG_DOWN") {
-    return { tone: "down", label: tr("Form falling") };
+
+  if (seasonAppearances > 0) {
+    return {
+      tone: "none",
+      label: tr("Season apps exist but match-level ratings are missing"),
+    };
   }
-  return { tone: "flat", label: tr("Form steady") };
+
+  return { tone: "none", label: tr("Not enough data to rate form") };
 }
 
 function LineIcon({ kind }: { kind: "ball" | "star" | "clock" | "target" | "pass" | "key" | "card" | "chart" | "stadium" }) {
@@ -343,12 +366,34 @@ export default async function MemberPlayerHubPage({
   const { profile, injury, season, form, recentMatches, radar, formSeries } = hub;
   const birth = formatBirth(profile.birthDate, locale);
   const displayName = shortPlayerName(profile);
-  const verdict = formVerdict(form, tr);
+  const seasonAppearances = season?.appearances ?? 0;
+  const verdict = formVerdict(form, {
+    ratedChartPoints: formSeries.length,
+    seasonAppearances,
+    tr,
+  });
   const record = lastFiveRecord(recentMatches);
   const chartReady = formSeries.length >= FORM_CHART_MIN_MATCHES;
-  const lastFiveLine = `${tr("Last 5")}: ${record.wins}G ${record.draws}B ${record.losses}M${
-    chartReady ? "" : ` — ${tr("not enough match data")}`
-  }`;
+  const lastFiveKind = lastFiveSummaryKind(record, {
+    seasonAppearances,
+    matchRowCount: recentMatches.length,
+  });
+  const lastFiveLine =
+    lastFiveKind === "record"
+      ? `${tr("Last 5")}: ${record.wins}G ${record.draws}B ${record.losses}M`
+      : lastFiveKind === "missing_match_rows"
+        ? `${tr("Last 5")}: ${tr("match rows missing for W/D/L")}`
+        : `${tr("Last 5")}: ${tr("no scored match results yet")}`;
+  const formEmptyTitle =
+    recentMatches.length > 0
+      ? tr("Form chart needs rated match performances")
+      : seasonAppearances > 0
+        ? tr("Season apps exist but match-level ratings are missing")
+        : tr("Form chart needs rated match performances");
+  const formEmptyDetail =
+    seasonAppearances > 0
+      ? `${tr("Season appearances")}: ${seasonAppearances} · ${lastFiveLine}`
+      : lastFiveLine;
   const radarAxes = radar.map((axis) => ({ ...axis, labelEn: tr(axis.labelEn) }));
   const showInjury = injury != null && injury.status !== "AVAILABLE";
   const injuryText = showInjury && injury ? availabilityLabel(injury, tr) : null;
@@ -523,11 +568,18 @@ export default async function MemberPlayerHubPage({
                   <p className={styles.formFoot}>{lastFiveLine}</p>
                 </>
               ) : (
-                <EmptyState
-                  icon="chart"
-                  title={tr("Form chart needs at least 6 matches")}
-                  detail={lastFiveLine}
-                />
+                <>
+                  <EmptyState
+                    icon="chart"
+                    title={formEmptyTitle}
+                    detail={formEmptyDetail}
+                  />
+                  {season?.averageRating != null ? (
+                    <p className={styles.formFoot}>
+                      {`${tr("Season rating")}: ${season.averageRating.toFixed(2)} · ${tr("No match-level form series yet")}`}
+                    </p>
+                  ) : null}
+                </>
               )}
             </section>
 

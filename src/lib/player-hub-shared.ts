@@ -107,8 +107,14 @@ export function buildSeasonStatsRadar(
   return axes.length >= 3 ? axes : [];
 }
 
-/** Rated matches required before the form sparkline is shown. */
-export const FORM_CHART_MIN_MATCHES = 6;
+/**
+ * Rated match rows required before the form sparkline is shown.
+ * Chart any available PlayerMatchPerformance ratings (≥1); trend still needs more.
+ */
+export const FORM_CHART_MIN_MATCHES = 1;
+
+/** Rated matches required before rising/falling/steady form labels. */
+export const FORM_TREND_MIN_MATCHES = 6;
 
 export function shortPlayerName(input: {
   name: string;
@@ -129,6 +135,36 @@ export type LastFiveRecord = {
   losses: number;
   played: number;
 };
+
+export type FormSeriesPoint = {
+  matchId: number;
+  rating: number;
+  kickoffAt: string;
+};
+
+/**
+ * Chronological rating series from newest-first player match rows.
+ * Same source as recent-matches table / Son 5 W-D-L.
+ */
+export function buildFormSeriesFromMatches(
+  matches: Array<{
+    matchId: number;
+    rating: number | null;
+    kickoffAt: string;
+  }>,
+): FormSeriesPoint[] {
+  return matches
+    .filter(
+      (match): match is { matchId: number; rating: number; kickoffAt: string } =>
+        match.rating != null && Number.isFinite(match.rating),
+    )
+    .map((match) => ({
+      matchId: match.matchId,
+      rating: match.rating,
+      kickoffAt: match.kickoffAt,
+    }))
+    .reverse();
+}
 
 /** Team result of the player's last five scored appearances (G/B/M). */
 export function lastFiveRecord(
@@ -152,6 +188,19 @@ export function lastFiveRecord(
     else draws += 1;
   }
   return { wins, draws, losses, played: scored.length };
+}
+
+/**
+ * Honest Son 5 copy: never invent 0G 0B 0M when there are no scored player rows.
+ */
+export function lastFiveSummaryKind(
+  record: LastFiveRecord,
+  options: { seasonAppearances: number; matchRowCount: number },
+): "record" | "missing_match_rows" | "no_scored_results" {
+  if (record.played > 0) return "record";
+  if (options.matchRowCount > 0) return "no_scored_results";
+  if (options.seasonAppearances > 0) return "missing_match_rows";
+  return "no_scored_results";
 }
 
 export function playerHubPath(playerId: number): string {

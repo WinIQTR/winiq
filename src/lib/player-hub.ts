@@ -11,8 +11,10 @@ import {
   resolvePlayerFlagUrl,
 } from "@/lib/player-card-meta";
 import {
+  buildFormSeriesFromMatches,
   buildSeasonStatsRadar,
   playerHubPath,
+  type FormSeriesPoint,
   type PlayerHubRadarAxis,
 } from "@/lib/player-hub-shared";
 import { calculatePlayerForm } from "@/modules/player-form-engine";
@@ -117,7 +119,7 @@ export type PlayerHubData = {
   form: PlayerFormResult | null;
   recentMatches: PlayerHubMatchRow[];
   radar: PlayerHubRadarAxis[];
-  formSeries: Array<{ matchId: number; rating: number; kickoffAt: string }>;
+  formSeries: FormSeriesPoint[];
 };
 
 /**
@@ -262,7 +264,14 @@ export async function loadPlayerHub(
     form = null;
   }
 
-  const formSeries = (form?.recentMatches ?? [])
+  /*
+   * Prefer the same PlayerMatchPerformance rows as the recent-matches table /
+   * Son 5 W-D-L so the chart never disagrees with listed apps. Fall back to the
+   * form engine series when season-scoped rows lack ratings but older rated
+   * rows exist.
+   */
+  const seasonFormSeries = buildFormSeriesFromMatches(recentMatches);
+  const engineFormSeries: FormSeriesPoint[] = (form?.recentMatches ?? [])
     .filter((m) => Number.isFinite(m.rating))
     .map((m) => ({
       matchId: m.matchId,
@@ -271,6 +280,8 @@ export async function loadPlayerHub(
         m.kickoffAt instanceof Date ? m.kickoffAt.toISOString() : String(m.kickoffAt),
     }))
     .reverse();
+  const formSeries =
+    seasonFormSeries.length > 0 ? seasonFormSeries : engineFormSeries;
 
   const identitySource = {
     nationality: player.nationality,

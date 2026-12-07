@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 
 import {
   FORM_CHART_MIN_MATCHES,
+  FORM_TREND_MIN_MATCHES,
+  buildFormSeriesFromMatches,
   buildSeasonStatsRadar,
   lastFiveRecord,
+  lastFiveSummaryKind,
   playerHubPath,
   shortPlayerName,
 } from "@/lib/player-hub-shared";
@@ -53,7 +56,8 @@ function run() {
     assert.ok(!/pace|shooting|skill|fifa/i.test(axis.labelEn), "no fake FIFA labels");
   }
 
-  assert.equal(FORM_CHART_MIN_MATCHES, 6);
+  assert.equal(FORM_CHART_MIN_MATCHES, 1);
+  assert.equal(FORM_TREND_MIN_MATCHES, 6);
 
   assert.equal(
     shortPlayerName({ name: "Victor Osimhen", firstName: "Victor", lastName: "Osimhen" }),
@@ -81,6 +85,48 @@ function run() {
     ]),
     { wins: 3, draws: 1, losses: 1, played: 5 },
   );
+
+  assert.equal(
+    lastFiveSummaryKind({ wins: 0, draws: 0, losses: 0, played: 0 }, {
+      seasonAppearances: 8,
+      matchRowCount: 0,
+    }),
+    "missing_match_rows",
+  );
+  assert.equal(
+    lastFiveSummaryKind({ wins: 0, draws: 0, losses: 0, played: 0 }, {
+      seasonAppearances: 8,
+      matchRowCount: 3,
+    }),
+    "no_scored_results",
+  );
+  assert.equal(
+    lastFiveSummaryKind({ wins: 0, draws: 0, losses: 0, played: 0 }, {
+      seasonAppearances: 0,
+      matchRowCount: 0,
+    }),
+    "no_scored_results",
+  );
+  assert.equal(
+    lastFiveSummaryKind({ wins: 2, draws: 1, losses: 2, played: 5 }, {
+      seasonAppearances: 8,
+      matchRowCount: 5,
+    }),
+    "record",
+  );
+
+  assert.deepEqual(
+    buildFormSeriesFromMatches([
+      { matchId: 3, rating: 7.1, kickoffAt: "2026-03-01T00:00:00.000Z" },
+      { matchId: 2, rating: null, kickoffAt: "2026-02-20T00:00:00.000Z" },
+      { matchId: 1, rating: 6.4, kickoffAt: "2026-02-10T00:00:00.000Z" },
+    ]),
+    [
+      { matchId: 1, rating: 6.4, kickoffAt: "2026-02-10T00:00:00.000Z" },
+      { matchId: 3, rating: 7.1, kickoffAt: "2026-03-01T00:00:00.000Z" },
+    ],
+  );
+  assert.equal(buildFormSeriesFromMatches([]).length, 0);
 
   console.log("player-hub.selftest: ok");
 }
