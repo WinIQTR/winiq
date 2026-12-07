@@ -22,6 +22,7 @@
     "seri-notlar:refresh": "tsx scripts/refresh-seri-notlar.ts",
     "test:seri-notlar": "tsx src/lib/seri-notlar/seri-notlar.selftest.ts",
     "test:match-crash": "tsx src/lib/seri-notlar/match-page-crash.selftest.ts",
+    "test:professional-fixtures": "tsx src/components/member-week-fixtures.selftest.ts",
     "test:team-streak": "tsx src/lib/team-streak-facts-shared.selftest.ts",
     "test:team-hub": "tsx src/lib/team-hub.selftest.ts",
     "value-bets": "tsx scripts/run-value-bet-archive.ts",

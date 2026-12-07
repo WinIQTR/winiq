@@ -16,7 +16,8 @@ import styles from "./member-week-fixtures.module.css";
 
 export type WeekFixtureRow = {
   id: number;
-  kickoffAt: Date;
+  /** RSC → client may deliver an ISO string instead of a Date. */
+  kickoffAt: Date | string;
   referee: string | null;
   refereeProfile: Pick<
     RefereeProfile,
@@ -51,7 +52,13 @@ export type WeekFixtureRow = {
   weather: MatchWeatherSummary | null;
 };
 
-function formatKickoffParts(date: Date, locale: "tr" | "en") {
+/** RSC → client serialization turns Date into ISO string. */
+function asDate(value: Date | string): Date {
+  return value instanceof Date ? value : new Date(value);
+}
+
+function formatKickoffParts(value: Date | string, locale: "tr" | "en") {
+  const date = asDate(value);
   const lang = locale === "tr" ? "tr-TR" : "en-GB";
   const dayMonth = new Intl.DateTimeFormat(lang, {
     timeZone: "Europe/Istanbul",
@@ -234,8 +241,9 @@ export function MemberWeekFixtures({
             const referee = row.referee?.trim() || null;
             const profile = row.refereeProfile;
             const weather = row.weather;
-            const dayPart = getMatchDayPart(row.kickoffAt);
-            const { dayMonth, time, weekday } = formatKickoffParts(row.kickoffAt, locale);
+            const kickoff = asDate(row.kickoffAt);
+            const dayPart = getMatchDayPart(kickoff);
+            const { dayMonth, time, weekday } = formatKickoffParts(kickoff, locale);
             const refereeHref = referee
               ? `/member/referees/${encodeURIComponent(slugifyRefereeName(referee))}`
               : null;
