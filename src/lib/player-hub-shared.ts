@@ -107,6 +107,53 @@ export function buildSeasonStatsRadar(
   return axes.length >= 3 ? axes : [];
 }
 
+/** Rated matches required before the form sparkline is shown. */
+export const FORM_CHART_MIN_MATCHES = 6;
+
+export function shortPlayerName(input: {
+  name: string;
+  firstName: string | null;
+  lastName: string | null;
+}): string {
+  const first = input.firstName?.trim();
+  const last = input.lastName?.trim();
+  if (first && last) {
+    return `${first.charAt(0).toLocaleUpperCase("tr-TR")}. ${last}`;
+  }
+  return input.name;
+}
+
+export type LastFiveRecord = {
+  wins: number;
+  draws: number;
+  losses: number;
+  played: number;
+};
+
+/** Team result of the player's last five scored appearances (G/B/M). */
+export function lastFiveRecord(
+  matches: Array<{
+    homeAway: "HOME" | "AWAY";
+    homeScore: number | null;
+    awayScore: number | null;
+  }>,
+): LastFiveRecord {
+  const scored = matches
+    .filter((match) => match.homeScore != null && match.awayScore != null)
+    .slice(0, 5);
+  let wins = 0;
+  let draws = 0;
+  let losses = 0;
+  for (const match of scored) {
+    const goalsFor = match.homeAway === "HOME" ? match.homeScore! : match.awayScore!;
+    const goalsAgainst = match.homeAway === "HOME" ? match.awayScore! : match.homeScore!;
+    if (goalsFor > goalsAgainst) wins += 1;
+    else if (goalsFor < goalsAgainst) losses += 1;
+    else draws += 1;
+  }
+  return { wins, draws, losses, played: scored.length };
+}
+
 export function playerHubPath(playerId: number): string {
   return `/member/players/${playerId}`;
 }

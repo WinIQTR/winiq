@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 
-import { buildSeasonStatsRadar, playerHubPath } from "@/lib/player-hub-shared";
+import {
+  FORM_CHART_MIN_MATCHES,
+  buildSeasonStatsRadar,
+  lastFiveRecord,
+  playerHubPath,
+  shortPlayerName,
+} from "@/lib/player-hub-shared";
 
 function run() {
   assert.equal(playerHubPath(42), "/member/players/42");
@@ -46,6 +52,35 @@ function run() {
     assert.ok(axis.value >= 0 && axis.value <= 100, `${axis.key} out of range`);
     assert.ok(!/pace|shooting|skill|fifa/i.test(axis.labelEn), "no fake FIFA labels");
   }
+
+  assert.equal(FORM_CHART_MIN_MATCHES, 6);
+
+  assert.equal(
+    shortPlayerName({ name: "Victor Osimhen", firstName: "Victor", lastName: "Osimhen" }),
+    "V. Osimhen",
+  );
+  assert.equal(
+    shortPlayerName({ name: "Osimhen", firstName: null, lastName: null }),
+    "Osimhen",
+  );
+  assert.equal(
+    shortPlayerName({ name: "İlkay Gündoğan", firstName: "ilkay", lastName: "Gündoğan" }),
+    "İ. Gündoğan",
+  );
+
+  assert.deepEqual(lastFiveRecord([]), { wins: 0, draws: 0, losses: 0, played: 0 });
+  assert.deepEqual(
+    lastFiveRecord([
+      { homeAway: "HOME", homeScore: 2, awayScore: 0 },
+      { homeAway: "AWAY", homeScore: 1, awayScore: 1 },
+      { homeAway: "AWAY", homeScore: 3, awayScore: 0 },
+      { homeAway: "HOME", homeScore: null, awayScore: null },
+      { homeAway: "HOME", homeScore: 1, awayScore: 0 },
+      { homeAway: "HOME", homeScore: 4, awayScore: 0 },
+      { homeAway: "HOME", homeScore: 5, awayScore: 0 },
+    ]),
+    { wins: 3, draws: 1, losses: 1, played: 5 },
+  );
 
   console.log("player-hub.selftest: ok");
 }
