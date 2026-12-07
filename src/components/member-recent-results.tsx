@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import styles from "@/app/member/professional/professional.module.css";
 
 export type RecentMatchStatSide = {
@@ -15,6 +17,8 @@ export type RecentMatchRow = {
   leagueName: string;
   homeName: string;
   awayName: string;
+  homeTeamId?: number;
+  awayTeamId?: number;
   homeScore: number | null;
   awayScore: number | null;
   homeStats: RecentMatchStatSide | null;
@@ -58,6 +62,16 @@ export function MemberRecentResults({
                 : `${match.homeScore} – ${match.awayScore}`;
             const home = match.homeStats;
             const away = match.awayStats;
+            const homeLabel = match.homeTeamId ? (
+              <Link href={`/member/teams/${match.homeTeamId}`}>{match.homeName}</Link>
+            ) : (
+              match.homeName
+            );
+            const awayLabel = match.awayTeamId ? (
+              <Link href={`/member/teams/${match.awayTeamId}`}>{match.awayName}</Link>
+            ) : (
+              match.awayName
+            );
             return (
               <details key={match.id} name="member-recent-result">
                 <summary>
@@ -65,9 +79,9 @@ export function MemberRecentResults({
                     {match.kickoffLabel} · {match.leagueName}
                   </small>
                   <b>
-                    {match.homeName}
+                    {homeLabel}
                     <strong>{score}</strong>
-                    {match.awayName}
+                    {awayLabel}
                   </b>
                   <span>Show statistics</span>
                 </summary>

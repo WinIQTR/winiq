@@ -6,7 +6,8 @@ import { MemberPortalHeader } from "@/components/member-smart-dashboard";
 import member from "@/components/member-smart-dashboard.module.css";
 import { readAppLocale } from "@/lib/app-locale-server";
 import { requireMember } from "@/lib/auth-session";
-import { loadTeamHub } from "@/lib/team-hub";
+import { playerHubPath } from "@/lib/player-hub-shared";
+import { loadTeamHub, type TeamHubFormPoint, type TeamHubXiBundle } from "@/lib/team-hub";
 import { formatStreakFact } from "@/lib/team-streak-facts-shared";
 import { translateUiText } from "@/i18n/dictionaries";
 
@@ -44,6 +45,119 @@ function bttsTone(flag: "Var" | "Yok" | null) {
   return undefined;
 }
 
+function positionLabel(position: string, tr: (s: string) => string) {
+  switch (position) {
+    case "GOALKEEPER":
+      return tr("Goalkeeper");
+    case "DEFENDER":
+      return tr("Defender");
+    case "MIDFIELDER":
+      return tr("Midfielder");
+    case "FORWARD":
+      return tr("Forward");
+    default:
+      return tr("Unknown");
+  }
+}
+
+function FormChart({ series }: { series: TeamHubFormPoint[] }) {
+  const rated = series.filter((s) => s.avgRating != null);
+  if (rated.length < 2) return null;
+  const w = 320;
+  const h = 120;
+  const padX = 12;
+  const padY = 16;
+  const values = rated.map((s) => s.avgRating as number);
+  const min = Math.min(...values, 5);
+  const max = Math.max(...values, 8);
+  const span = Math.max(max - min, 0.5);
+  const points = rated.map((s, i) => {
+    const x = padX + (i * (w - padX * 2)) / Math.max(rated.length - 1, 1);
+    const y = h - padY - (((s.avgRating as number) - min) / span) * (h - padY * 2);
+    return { x, y, rating: s.avgRating as number };
+  });
+  const line = points.map((p) => `${p.x},${p.y}`).join(" ");
+  const area = `${padX},${h - padY} ${line} ${points[points.length - 1]!.x},${h - padY}`;
+
+  return (
+    <div className={styles.chartWrap}>
+      <svg className={styles.chart} viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Form">
+        <polygon className={styles.chartArea} points={area} />
+        <polyline className={styles.chartLine} points={line} />
+        {points.map((p) => (
+          <circle key={`${p.x}-${p.y}`} className={styles.chartDot} cx={p.x} cy={p.y} r={3.5} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+function XiList({
+  title,
+  xi,
+  kind,
+  tr,
+}: {
+  title: string;
+  xi: TeamHubXiBundle;
+  kind: "starters" | "bench";
+  tr: (s: string) => string;
+}) {
+  const rows = kind === "starters" ? xi.starters : xi.bench;
+  if (!rows.length) {
+    return (
+      <section className={styles.panel}>
+        <h2>{title}</h2>
+        <p className={styles.empty}>{tr("No lineup data for this team yet.")}</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className={styles.panel}>
+      <div className={styles.panelHead}>
+        <h2>{title}</h2>
+        <span>
+          {kind === "starters"
+            ? xi.source === "lineup"
+              ? `${tr("From lineup")}${xi.formation ? ` · ${xi.formation}` : ""}`
+              : tr("Season Ideal XI")
+            : `${rows.length}`}
+        </span>
+      </div>
+      <ul className={styles.xiList}>
+        {rows.map((row) => (
+          <li key={`${kind}-${row.playerId}`}>
+            <Link className={styles.xiPlayer} href={playerHubPath(row.playerId)}>
+              {row.photoUrl ? (
+                <Image src={row.photoUrl} alt="" width={36} height={36} />
+              ) : (
+                <span className={styles.xiFall}>{row.name.charAt(0)}</span>
+              )}
+              <span className={styles.xiMeta}>
+                <strong>
+                  {row.shirtNumber != null ? `#${row.shirtNumber} ` : ""}
+                  {row.name}
+                </strong>
+                <small>
+                  {positionLabel(row.position, tr)}
+                  {row.averageRating != null
+                    ? ` · ${row.averageRating.toFixed(2)}`
+                    : ""}
+                  {row.captain ? ` · ${tr("Captain")}` : ""}
+                </small>
+              </span>
+              {row.injured ? (
+                <em className={styles.injChip}>{tr("OUT")}</em>
+              ) : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default async function MemberTeamHubPage({
   params,
 }: {
@@ -60,10 +174,23 @@ export default async function MemberTeamHubPage({
   const hub = await loadTeamHub(teamId);
   if (!hub) notFound();
 
-  const { profile, standing, matches, streakFacts } = hub;
+  const {
+    profile,
+    standing,
+    matches,
+    streakFacts,
+    xi,
+    injuries,
+    performance,
+    playStyle,
+    skill,
+    formSeries,
+  } = hub;
   const venueLine = [profile.venueName, profile.venueCity]
     .filter(Boolean)
     .join(" · ");
+
+  const formStrip = formSeries.slice(-5);
 
   return (
     <main className={member.shell}>
@@ -83,7 +210,7 @@ export default async function MemberTeamHubPage({
               height={64}
             />
           ) : (
-            <div className={styles.logo} style={{ width: 64, height: 64 }} />
+            <div className={styles.logoFall}>{profile.name.charAt(0)}</div>
           )}
           <div className={styles.heroMeta}>
             <p>{tr("Team hub")}</p>
@@ -93,6 +220,15 @@ export default async function MemberTeamHubPage({
                 .filter(Boolean)
                 .join(" · ") || tr("Profile from WinIQ database")}
             </span>
+            {skill ? (
+              <span className={styles.skillLine}>
+                {tr("Squad rating")}: <b>{skill.rating.toFixed(2)}</b>
+                <small>
+                  {" "}
+                  · {tr(skill.sourceEn)} · n={skill.sampleSize}
+                </small>
+              </span>
+            ) : null}
           </div>
           {standing ? (
             <div className={styles.rankBadge}>
@@ -189,6 +325,110 @@ export default async function MemberTeamHubPage({
           </section>
         </div>
 
+        <div className={styles.grid}>
+          <section className={styles.panel}>
+            <h2>{tr("Team performance")}</h2>
+            {performance ? (
+              <div className={styles.kv}>
+                <div>
+                  <span>{tr("Record")}</span>
+                  <strong>
+                    {[performance.won, performance.drawn, performance.lost]
+                      .map((v) => (v == null ? "—" : v))
+                      .join(" / ")}
+                  </strong>
+                </div>
+                <div>
+                  <span>GF / GA</span>
+                  <strong>
+                    {performance.goalsFor ?? "—"} / {performance.goalsAgainst ?? "—"}
+                  </strong>
+                </div>
+                <div>
+                  <span>{tr("Clean sheets")}</span>
+                  <strong>{performance.cleanSheet ?? "—"}</strong>
+                </div>
+                <div>
+                  <span>{tr("Failed to score")}</span>
+                  <strong>{performance.failedToScore ?? "—"}</strong>
+                </div>
+                <div>
+                  <span>{tr("Avg possession")}</span>
+                  <strong>
+                    {performance.avgPossession != null
+                      ? `${performance.avgPossession.toFixed(1)}%`
+                      : "—"}
+                  </strong>
+                </div>
+                <div>
+                  <span>{tr("Avg shots / SoT")}</span>
+                  <strong>
+                    {performance.avgShots != null
+                      ? performance.avgShots.toFixed(1)
+                      : "—"}
+                    {" / "}
+                    {performance.avgShotsOnTarget != null
+                      ? performance.avgShotsOnTarget.toFixed(1)
+                      : "—"}
+                  </strong>
+                </div>
+                <div>
+                  <span>{tr("Avg corners")}</span>
+                  <strong>
+                    {performance.avgCorners != null
+                      ? performance.avgCorners.toFixed(1)
+                      : "—"}
+                  </strong>
+                </div>
+                <div>
+                  <span>xG</span>
+                  <strong>
+                    {performance.avgXg != null
+                      ? performance.avgXg.toFixed(2)
+                      : "—"}
+                  </strong>
+                </div>
+              </div>
+            ) : (
+              <p className={styles.empty}>{tr("Performance stats not available yet.")}</p>
+            )}
+            {playStyle ? (
+              <p className={styles.styleBanner} data-style={playStyle.labelEn}>
+                <strong>{tr("Play style")}: {tr(playStyle.labelEn)}</strong>
+                <span>{playStyle.reasonEn}</span>
+              </p>
+            ) : null}
+          </section>
+
+          <section className={styles.panel}>
+            <h2>{tr("Form chart")}</h2>
+            {formStrip.length ? (
+              <div className={styles.formStrip} aria-label={tr("Last 5")}>
+                {formStrip.map((point) => (
+                  <i
+                    key={point.matchId}
+                    className={styles.formDot}
+                    data-result={point.result}
+                    title={
+                      point.avgRating != null
+                        ? point.avgRating.toFixed(2)
+                        : undefined
+                    }
+                  >
+                    {point.result}
+                  </i>
+                ))}
+              </div>
+            ) : (
+              <p className={styles.empty}>{tr("Form data not available yet")}</p>
+            )}
+            <FormChart series={formSeries} />
+            {formSeries.filter((s) => s.avgRating != null).length < 2 ? (
+              <p className={styles.empty}>{tr("Form chart needs more rated matches")}</p>
+            ) : null}
+          </section>
+        </div>
+
         {streakFacts.length ? (
           <section className={styles.facts} aria-label={tr("Series notes")}>
             {streakFacts.map((fact) => (
@@ -198,6 +438,49 @@ export default async function MemberTeamHubPage({
             ))}
           </section>
         ) : null}
+
+        <div className={styles.grid}>
+          {xi ? (
+            <>
+              <XiList title={tr("Ideal XI")} xi={xi} kind="starters" tr={tr} />
+              <XiList title={tr("Bench")} xi={xi} kind="bench" tr={tr} />
+            </>
+          ) : (
+            <section className={styles.panel}>
+              <h2>{tr("Ideal XI")}</h2>
+              <p className={styles.empty}>{tr("No lineup data for this team yet.")}</p>
+            </section>
+          )}
+        </div>
+
+        <section className={styles.panel}>
+          <h2>{tr("Injuries")}</h2>
+          {injuries.length === 0 ? (
+            <p className={styles.empty}>{tr("No active injuries stored for this team.")}</p>
+          ) : (
+            <ul className={styles.injuryList}>
+              {injuries.map((row) => (
+                <li key={`${row.playerId}-${row.status}`}>
+                  <Link href={playerHubPath(row.playerId)} className={styles.injuryRow}>
+                    {row.photoUrl ? (
+                      <Image src={row.photoUrl} alt="" width={32} height={32} />
+                    ) : (
+                      <span className={styles.xiFall}>{row.playerName.charAt(0)}</span>
+                    )}
+                    <span>
+                      <strong>{row.playerName}</strong>
+                      <small>
+                        {tr("OUT")}
+                        {row.injuryType ? ` · ${row.injuryType}` : ""}
+                        {` · ${row.status}`}
+                      </small>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section className={styles.matchesPanel}>
           <h2>{tr("Matches")}</h2>
@@ -228,10 +511,7 @@ export default async function MemberTeamHubPage({
                       <tr key={m.id}>
                         <td>{formatKickoff(m.kickoffAt, locale)}</td>
                         <td>
-                          <Link
-                            className={styles.opp}
-                            href={`/member/matches/${m.id}`}
-                          >
+                          <span className={styles.opp}>
                             {m.opponentLogoUrl ? (
                               <Image
                                 src={m.opponentLogoUrl}
@@ -240,13 +520,16 @@ export default async function MemberTeamHubPage({
                                 height={22}
                               />
                             ) : null}
-                            <span>
+                            <Link href={`/member/teams/${m.opponentId}`}>
                               {m.opponentName}{" "}
                               <span className={styles.ha}>
                                 ({m.isHome ? tr("H") : tr("A")})
                               </span>
-                            </span>
-                          </Link>
+                            </Link>
+                            <Link className={styles.matchLink} href={`/member/matches/${m.id}`}>
+                              {tr("Match")}
+                            </Link>
+                          </span>
                         </td>
                         <td className={styles.score}>{score}</td>
                         <td>

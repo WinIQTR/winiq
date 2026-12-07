@@ -174,7 +174,9 @@ function TeamBlock({
           <span className={styles.logoFallback} />
         )}
         <div className={styles.teamMeta}>
-          <b title={team.name}>{team.name}</b>
+          <Link href={`/member/teams/${team.id}`} title={team.name}>
+            <b>{team.name}</b>
+          </Link>
           <div className={styles.badges}>
             {team.isLeader ? <em className={styles.leader}>★ {t("Leader")}</em> : null}
             {team.isHot ? (

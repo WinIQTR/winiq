@@ -229,6 +229,16 @@
   min-width: 0;
 }
 
+.teamMeta a {
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.teamMeta a:hover b {
+  color: #0b7a4b;
+}
+
 .teamMeta b {
   color: #0b1f3a;
   font-size: 14px;

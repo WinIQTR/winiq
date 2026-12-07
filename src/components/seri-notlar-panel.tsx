@@ -404,12 +404,16 @@ export function SeriNotlarPanel({
       <div className={styles.matchup} aria-label={`${report.homeTeam} vs ${report.awayTeam}`}>
         <div className={styles.teamCard}>
           <TeamMark src={homeLogoUrl} name={report.homeTeam} size={32} />
-          <strong>{report.homeTeam}</strong>
+          <strong>
+            <Link href={`/member/teams/${report.homeTeamId}`}>{report.homeTeam}</Link>
+          </strong>
         </div>
         <span className={styles.vs}>vs</span>
         <div className={styles.teamCard}>
           <TeamMark src={awayLogoUrl} name={report.awayTeam} size={32} />
-          <strong>{report.awayTeam}</strong>
+          <strong>
+            <Link href={`/member/teams/${report.awayTeamId}`}>{report.awayTeam}</Link>
+          </strong>
         </div>
       </div>
 
@@ -495,7 +499,9 @@ export function SeriNotlarPanel({
           <div className={styles.col}>
             <div className={styles.colHead}>
               <TeamMark src={homeLogoUrl} name={report.homeTeam} size={24} />
-              <strong>{report.homeTeam}</strong>
+              <strong>
+                <Link href={`/member/teams/${report.homeTeamId}`}>{report.homeTeam}</Link>
+              </strong>
             </div>
             {homeBlock ? (
               <StatRows block={homeBlock} t={t} />
@@ -506,7 +512,9 @@ export function SeriNotlarPanel({
           <div className={styles.col}>
             <div className={styles.colHead}>
               <TeamMark src={awayLogoUrl} name={report.awayTeam} size={24} />
-              <strong>{report.awayTeam}</strong>
+              <strong>
+                <Link href={`/member/teams/${report.awayTeamId}`}>{report.awayTeam}</Link>
+              </strong>
             </div>
             {awayBlock ? (
               <StatRows block={awayBlock} t={t} />
@@ -542,7 +550,9 @@ export function SeriNotlarPanel({
                   <div className={styles.col}>
                     <div className={styles.colHead}>
                       <TeamMark src={homeLogoUrl} name={report.homeTeam} size={24} />
-                      <strong>{report.homeTeam}</strong>
+                      <strong>
+                        <Link href={`/member/teams/${report.homeTeamId}`}>{report.homeTeam}</Link>
+                      </strong>
                     </div>
                     {homePen ? (
                       <StatRows block={homePen} t={t} />
@@ -553,7 +563,9 @@ export function SeriNotlarPanel({
                   <div className={styles.col}>
                     <div className={styles.colHead}>
                       <TeamMark src={awayLogoUrl} name={report.awayTeam} size={24} />
-                      <strong>{report.awayTeam}</strong>
+                      <strong>
+                        <Link href={`/member/teams/${report.awayTeamId}`}>{report.awayTeam}</Link>
+                      </strong>
                     </div>
                     {awayPen ? (
                       <StatRows block={awayPen} t={t} />

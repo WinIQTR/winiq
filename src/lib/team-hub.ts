@@ -6,11 +6,25 @@
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
 import { prisma } from "@/lib/prisma";
 import {
+  buildXiFromLineupPlayers,
+  derivePlayStyle,
+  deriveTeamSkill,
+  pickIdealXiFromSeason,
+  teamHubPath,
+  type IdealXiCandidate,
+  type TeamHubPlayStyle,
+  type TeamHubSkill,
+  type TeamHubXiBundle,
+} from "@/lib/team-hub-shared";
+import {
   buildTeamStreakFacts,
   samplesFromScores,
   type StreakFact,
   type TeamMatchSample,
 } from "@/lib/team-streak-facts-shared";
+
+export { teamHubPath };
+export type { TeamHubPlayStyle, TeamHubSkill, TeamHubXiBundle };
 
 export type TeamHubMatchRow = {
   id: number;
@@ -69,11 +83,53 @@ export type TeamHubProfile = {
   coachName: string | null;
 };
 
+export type TeamHubInjury = {
+  playerId: number;
+  playerName: string;
+  photoUrl: string | null;
+  status: string;
+  injuryType: string | null;
+  startDate: string | null;
+  expectedReturnDate: string | null;
+};
+
+export type TeamHubPerformance = {
+  played: number | null;
+  won: number | null;
+  drawn: number | null;
+  lost: number | null;
+  goalsFor: number | null;
+  goalsAgainst: number | null;
+  cleanSheet: number | null;
+  failedToScore: number | null;
+  form: string | null;
+  avgPossession: number | null;
+  avgShots: number | null;
+  avgShotsOnTarget: number | null;
+  avgCorners: number | null;
+  avgXg: number | null;
+  matchStatSamples: number;
+};
+
+export type TeamHubFormPoint = {
+  matchId: number;
+  kickoffAt: string;
+  result: "G" | "B" | "M";
+  /** Team-average player rating for that match when Neon has rows. */
+  avgRating: number | null;
+};
+
 export type TeamHubData = {
   profile: TeamHubProfile;
   standing: TeamHubStanding | null;
   matches: TeamHubMatchRow[];
   streakFacts: StreakFact[];
+  xi: TeamHubXiBundle | null;
+  injuries: TeamHubInjury[];
+  performance: TeamHubPerformance | null;
+  playStyle: TeamHubPlayStyle | null;
+  skill: TeamHubSkill | null;
+  formSeries: TeamHubFormPoint[];
 };
 
 function formatHt(
@@ -103,6 +159,11 @@ function deriveMarketFlags(input: {
   };
 }
 
+function mean(values: number[]): number | null {
+  if (!values.length) return null;
+  return values.reduce((a, b) => a + b, 0) / values.length;
+}
+
 /**
  * Load member team hub from Neon only.
  */
@@ -111,6 +172,8 @@ export async function loadTeamHub(
   options: { matchLimit?: number } = {},
 ): Promise<TeamHubData | null> {
   const matchLimit = options.matchLimit ?? 40;
+
+  if (!Number.isInteger(teamId) || teamId <= 0) return null;
 
   const team = await prisma.team.findUnique({
     where: { id: teamId },
@@ -126,32 +189,132 @@ export async function loadTeamHub(
   });
   if (!team) return null;
 
-  const standingRow = await prisma.leagueStanding.findFirst({
-    where: {
-      teamId,
-      season: { year: ACTIVE_SEASON_YEAR },
-    },
-    orderBy: [{ seasonId: "desc" }, { rank: "asc" }],
-    include: {
-      season: {
-        include: { league: { select: { name: true } } },
+  const [
+    standingRow,
+    matches,
+    seasonStats,
+    injuries,
+    seasonApi,
+    matchStats,
+    recentLineups,
+  ] = await Promise.all([
+    prisma.leagueStanding.findFirst({
+      where: {
+        teamId,
+        season: { year: ACTIVE_SEASON_YEAR },
       },
-    },
-  });
-
-  const matches = await prisma.match.findMany({
-    where: {
-      OR: [{ homeTeamId: teamId }, { awayTeamId: teamId }],
-      season: { year: ACTIVE_SEASON_YEAR },
-    },
-    orderBy: { kickoffAt: "desc" },
-    take: matchLimit,
-    include: {
-      homeTeam: { select: { id: true, name: true, logoUrl: true } },
-      awayTeam: { select: { id: true, name: true, logoUrl: true } },
-      season: { include: { league: { select: { name: true } } } },
-    },
-  });
+      orderBy: [{ seasonId: "desc" }, { rank: "asc" }],
+      include: {
+        season: {
+          include: { league: { select: { name: true } } },
+        },
+      },
+    }),
+    prisma.match.findMany({
+      where: {
+        OR: [{ homeTeamId: teamId }, { awayTeamId: teamId }],
+        season: { year: ACTIVE_SEASON_YEAR },
+      },
+      orderBy: { kickoffAt: "desc" },
+      take: matchLimit,
+      include: {
+        homeTeam: { select: { id: true, name: true, logoUrl: true } },
+        awayTeam: { select: { id: true, name: true, logoUrl: true } },
+        season: { include: { league: { select: { name: true } } } },
+      },
+    }),
+    prisma.playerSeasonStatistic.findMany({
+      where: {
+        teamId,
+        season: { year: ACTIVE_SEASON_YEAR },
+        appearances: { gt: 0 },
+      },
+      orderBy: [
+        { starts: "desc" },
+        { minutes: "desc" },
+        { averageRating: "desc" },
+      ],
+      take: 60,
+      include: {
+        player: {
+          select: {
+            id: true,
+            name: true,
+            photoUrl: true,
+            position: true,
+            detailedPosition: true,
+            shirtNumber: true,
+            injuries: {
+              where: { actualReturnDate: null },
+              take: 1,
+              select: { id: true },
+            },
+          },
+        },
+      },
+    }),
+    prisma.injury.findMany({
+      where: { teamId, actualReturnDate: null },
+      orderBy: { updatedAt: "desc" },
+      take: 20,
+      include: {
+        player: { select: { id: true, name: true, photoUrl: true } },
+      },
+    }),
+    prisma.teamSeasonApiStatistic.findFirst({
+      where: {
+        teamId,
+        season: { year: ACTIVE_SEASON_YEAR },
+      },
+      orderBy: { updatedAt: "desc" },
+    }),
+    prisma.matchTeamStatistic.findMany({
+      where: {
+        teamId,
+        match: {
+          status: "FINISHED",
+          season: { year: ACTIVE_SEASON_YEAR },
+        },
+      },
+      orderBy: { match: { kickoffAt: "desc" } },
+      take: 20,
+      select: {
+        shots: true,
+        shotsOnTarget: true,
+        possession: true,
+        corners: true,
+        expectedGoals: true,
+        matchId: true,
+      },
+    }),
+    prisma.lineup.findMany({
+      where: { teamId },
+      orderBy: [{ isConfirmed: "desc" }, { match: { kickoffAt: "desc" } }],
+      take: 6,
+      include: {
+        match: { select: { id: true, kickoffAt: true, status: true } },
+        players: {
+          include: {
+            player: {
+              select: {
+                id: true,
+                name: true,
+                photoUrl: true,
+                position: true,
+                detailedPosition: true,
+                shirtNumber: true,
+                injuries: {
+                  where: { actualReturnDate: null },
+                  take: 1,
+                  select: { id: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
+  ]);
 
   const matchRows: TeamHubMatchRow[] = matches.map((m) => {
     const isHome = m.homeTeamId === teamId;
@@ -218,6 +381,196 @@ export async function loadTeamHub(
     maxFacts: 6,
   });
 
+  const seasonByPlayer = new Map(
+    seasonStats.map((row) => [
+      row.playerId,
+      {
+        averageRating: row.averageRating,
+        starts: row.starts,
+        minutes: row.minutes,
+        goals: row.goals,
+        assists: row.assists,
+      },
+    ]),
+  );
+
+  let xi: TeamHubXiBundle | null = null;
+  for (const lineup of recentLineups) {
+    const built = buildXiFromLineupPlayers(
+      lineup.players.map((lp) => {
+        const season = seasonByPlayer.get(lp.playerId);
+        return {
+          playerId: lp.playerId,
+          name: lp.player.name,
+          photoUrl: lp.player.photoUrl,
+          position: lp.position ?? lp.player.position,
+          detailedPosition:
+            lp.player.detailedPosition ?? lp.formationPosition ?? null,
+          shirtNumber: lp.shirtNumber ?? lp.player.shirtNumber,
+          starter: lp.starter,
+          captain: lp.captain,
+          averageRating: season?.averageRating ?? null,
+          starts: season?.starts ?? 0,
+          minutes: season?.minutes ?? 0,
+          goals: season?.goals ?? 0,
+          assists: season?.assists ?? 0,
+          injured: (lp.player.injuries?.length ?? 0) > 0,
+        };
+      }),
+      {
+        formation: lineup.formation,
+        matchId: lineup.match.id,
+        kickoffAt: lineup.match.kickoffAt.toISOString(),
+      },
+    );
+    if (built) {
+      xi = built;
+      break;
+    }
+  }
+
+  if (!xi) {
+    const candidates: IdealXiCandidate[] = seasonStats.map((row) => ({
+      playerId: row.playerId,
+      name: row.player.name,
+      photoUrl: row.player.photoUrl,
+      position: row.player.position,
+      detailedPosition: row.player.detailedPosition,
+      shirtNumber: row.player.shirtNumber,
+      starts: row.starts,
+      minutes: row.minutes,
+      averageRating: row.averageRating,
+      goals: row.goals,
+      assists: row.assists,
+      injured: row.player.injuries.length > 0,
+    }));
+    if (candidates.length >= 8) {
+      xi = pickIdealXiFromSeason(candidates);
+    }
+  }
+
+  const finishedDesc = [...finishedChrono].reverse().slice(0, 12);
+  const finishedIds = finishedDesc.map((m) => m.id);
+  const ratingRows =
+    finishedIds.length === 0
+      ? []
+      : await prisma.playerMatchPerformance.findMany({
+          where: {
+            teamId,
+            matchId: { in: finishedIds },
+            rating: { not: null },
+          },
+          select: { matchId: true, rating: true },
+        });
+  const ratingsByMatch = new Map<number, number[]>();
+  for (const row of ratingRows) {
+    if (row.rating == null) continue;
+    const list = ratingsByMatch.get(row.matchId) ?? [];
+    list.push(row.rating);
+    ratingsByMatch.set(row.matchId, list);
+  }
+
+  const formSeries: TeamHubFormPoint[] = finishedDesc
+    .map((m) => {
+      const isHome = m.homeTeamId === teamId;
+      const gf = isHome ? m.homeScore! : m.awayScore!;
+      const ga = isHome ? m.awayScore! : m.homeScore!;
+      const result: "G" | "B" | "M" = gf > ga ? "G" : gf < ga ? "M" : "B";
+      const avg = mean(ratingsByMatch.get(m.id) ?? []);
+      return {
+        matchId: m.id,
+        kickoffAt: m.kickoffAt.toISOString(),
+        result,
+        avgRating: avg == null ? null : Math.round(avg * 100) / 100,
+      };
+    })
+    .reverse();
+
+  const possessionVals = matchStats
+    .map((r) => r.possession)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  const shotsVals = matchStats
+    .map((r) => r.shots)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  const sotVals = matchStats
+    .map((r) => r.shotsOnTarget)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  const cornerVals = matchStats
+    .map((r) => r.corners)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  const xgVals = matchStats
+    .map((r) => r.expectedGoals)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+
+  const played =
+    seasonApi?.played ?? standingRow?.played ?? finishedChrono.length;
+  const goalsFor =
+    seasonApi?.goalsFor ?? standingRow?.goalsFor ?? null;
+  const goalsAgainst =
+    seasonApi?.goalsAgainst ?? standingRow?.goalsAgainst ?? null;
+
+  const performance: TeamHubPerformance | null =
+    played || matchStats.length
+      ? {
+          played: seasonApi?.played ?? standingRow?.played ?? null,
+          won: seasonApi?.wins ?? standingRow?.won ?? null,
+          drawn: seasonApi?.draws ?? standingRow?.drawn ?? null,
+          lost: seasonApi?.losses ?? standingRow?.lost ?? null,
+          goalsFor,
+          goalsAgainst,
+          cleanSheet: seasonApi?.cleanSheet ?? null,
+          failedToScore: seasonApi?.failedToScore ?? null,
+          form: seasonApi?.form ?? standingRow?.form ?? null,
+          avgPossession: mean(possessionVals),
+          avgShots: mean(shotsVals),
+          avgShotsOnTarget: mean(sotVals),
+          avgCorners: mean(cornerVals),
+          avgXg: mean(xgVals),
+          matchStatSamples: matchStats.length,
+        }
+      : null;
+
+  const gfPerGame =
+    goalsFor != null && played && played > 0 ? goalsFor / played : null;
+  const gaPerGame =
+    goalsAgainst != null && played && played > 0
+      ? goalsAgainst / played
+      : null;
+
+  const playStyle =
+    gfPerGame != null && gaPerGame != null
+      ? derivePlayStyle({
+          gfPerGame,
+          gaPerGame,
+          possessionAvg: mean(possessionVals),
+          shotsPerGame: mean(shotsVals),
+          sampleSize: Math.max(played ?? 0, matchStats.length),
+        })
+      : null;
+
+  const xiRatings =
+    xi?.starters
+      .map((s) => s.averageRating)
+      .filter((r): r is number => r != null) ?? [];
+  const skill =
+    deriveTeamSkill(xiRatings, "Ideal XI ratings") ??
+    deriveTeamSkill(
+      seasonStats
+        .filter((r) => r.minutes >= 450 && r.averageRating != null)
+        .map((r) => r.averageRating as number),
+      "Season regulars",
+    );
+
+  const injuryRows: TeamHubInjury[] = injuries.map((row) => ({
+    playerId: row.player.id,
+    playerName: row.player.name,
+    photoUrl: row.player.photoUrl,
+    status: row.status,
+    injuryType: row.injuryType,
+    startDate: row.startDate?.toISOString() ?? null,
+    expectedReturnDate: row.expectedReturnDate?.toISOString() ?? null,
+  }));
+
   return {
     profile: {
       id: team.id,
@@ -253,5 +606,11 @@ export async function loadTeamHub(
       : null,
     matches: matchRows,
     streakFacts: streak.facts,
+    xi,
+    injuries: injuryRows,
+    performance,
+    playStyle,
+    skill,
+    formSeries,
   };
 }

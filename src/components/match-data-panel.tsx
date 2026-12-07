@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { MatchCompareSignals } from "@/lib/match-compare-signals";
 import type { MatchDataPanelBundle } from "@/lib/match-data-panel";
 import { playerHubPath } from "@/lib/player-hub-shared";
+import { teamHubPath } from "@/lib/team-hub-shared";
 import {
   normalizeDisplayProbabilities,
   pickFormWindow,
@@ -184,7 +185,9 @@ export function MatchDataPanel({
         >
           <div className={styles.twoCol}>
             <div>
-              <strong>{panel.homeTeamName}</strong>
+              <strong>
+                <Link href={teamHubPath(panel.homeTeamId)}>{panel.homeTeamName}</Link>
+              </strong>
               {homeRecent.length ? (
                 <FormSquares results={homeRecent} />
               ) : (
@@ -206,7 +209,9 @@ export function MatchDataPanel({
               </p>
             </div>
             <div>
-              <strong>{panel.awayTeamName}</strong>
+              <strong>
+                <Link href={teamHubPath(panel.awayTeamId)}>{panel.awayTeamName}</Link>
+              </strong>
               {awayRecent.length ? (
                 <FormSquares results={awayRecent} />
               ) : (
@@ -238,7 +243,9 @@ export function MatchDataPanel({
             <div className={styles.twoCol}>
               {[compareSignals.home, compareSignals.away].map((side) => (
                 <div key={side.teamId}>
-                  <strong>{side.teamName}</strong>
+                  <strong>
+                    <Link href={teamHubPath(side.teamId)}>{side.teamName}</Link>
+                  </strong>
                   <p className={styles.meta}>
                     {side.xg
                       ? `G ${side.xg.avgGoals.toFixed(2)} · xG ${side.xg.avgXg.toFixed(2)} · Δ ${
@@ -264,7 +271,9 @@ export function MatchDataPanel({
         >
           <div className={styles.twoCol}>
             <div>
-              <strong>{panel.homeTeamName}</strong>
+              <strong>
+                <Link href={teamHubPath(panel.homeTeamId)}>{panel.homeTeamName}</Link>
+              </strong>
               {homeInj.length ? (
                 <ul className={styles.list}>
                   {homeInj.slice(0, 6).map((row) => (
@@ -279,7 +288,9 @@ export function MatchDataPanel({
               )}
             </div>
             <div>
-              <strong>{panel.awayTeamName}</strong>
+              <strong>
+                <Link href={teamHubPath(panel.awayTeamId)}>{panel.awayTeamName}</Link>
+              </strong>
               {awayInj.length ? (
                 <ul className={styles.list}>
                   {awayInj.slice(0, 6).map((row) => (
@@ -302,7 +313,9 @@ export function MatchDataPanel({
         >
           <div className={styles.twoCol}>
             <div>
-              <strong>{panel.homeTeamName}</strong>
+              <strong>
+                <Link href={teamHubPath(panel.homeTeamId)}>{panel.homeTeamName}</Link>
+              </strong>
               <p className={styles.bigStat}>
                 {panel.homeRestDays != null
                   ? `${panel.homeRestDays} ${tr("days")}`
@@ -310,7 +323,9 @@ export function MatchDataPanel({
               </p>
             </div>
             <div>
-              <strong>{panel.awayTeamName}</strong>
+              <strong>
+                <Link href={teamHubPath(panel.awayTeamId)}>{panel.awayTeamName}</Link>
+              </strong>
               <p className={styles.bigStat}>
                 {panel.awayRestDays != null
                   ? `${panel.awayRestDays} ${tr("days")}`
