@@ -4,6 +4,7 @@ import {
   buildXiFromLineupPlayers,
   derivePlayStyle,
   deriveTeamSkill,
+  isSquadStarPlayer,
   pickIdealXiFromSeason,
   scoreIdealXiCandidate,
   teamHubPath,
@@ -53,6 +54,18 @@ function candidate(
 
 function run() {
   assert.equal(teamHubPath(65), "/member/teams/65");
+  assert.equal(
+    isSquadStarPlayer({ averageRating: 7.5, goals: 0, assists: 0 }),
+    true,
+  );
+  assert.equal(
+    isSquadStarPlayer({ averageRating: 7.4, goals: 6, assists: 4 }),
+    true,
+  );
+  assert.equal(
+    isSquadStarPlayer({ averageRating: 7.2, goals: 2, assists: 1 }),
+    false,
+  );
 
   assert.deepEqual(
     derive({ homeScore: 2, awayScore: 1, isHome: true }),

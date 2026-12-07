@@ -9,6 +9,7 @@ import {
   buildXiFromLineupPlayers,
   derivePlayStyle,
   deriveTeamSkill,
+  isSquadStarPlayer,
   pickIdealXiFromSeason,
   teamHubPath,
   type IdealXiCandidate,
@@ -119,6 +120,41 @@ export type TeamHubFormPoint = {
   avgRating: number | null;
 };
 
+/** Squad card row — Neon PlayerSeasonStatistic + player identity only. */
+export type TeamHubSquadPlayer = {
+  playerId: number;
+  name: string;
+  photoUrl: string | null;
+  position: string;
+  detailedPosition: string | null;
+  nationality: string | null;
+  country: { name: string | null; code: string | null; flagUrl: string | null } | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  marketValue: number | null;
+  marketValueCurrency: string | null;
+  injured: boolean;
+  appearances: number;
+  starts: number;
+  minutes: number;
+  goals: number;
+  assists: number;
+  shots: number;
+  shotsOnTarget: number;
+  passes: number;
+  passAccuracy: number | null;
+  keyPasses: number;
+  successfulDribbles: number;
+  dribbleAttempts: number;
+  duelsWon: number;
+  duels: number;
+  yellowCards: number;
+  redCards: number;
+  averageRating: number | null;
+  /** ★ when rating ≥ 7.5 or G+A ≥ 10 — same rule as Pro Oyuncu Merkezi. */
+  star: boolean;
+};
+
 export type TeamHubData = {
   profile: TeamHubProfile;
   standing: TeamHubStanding | null;
@@ -130,6 +166,7 @@ export type TeamHubData = {
   playStyle: TeamHubPlayStyle | null;
   skill: TeamHubSkill | null;
   formSeries: TeamHubFormPoint[];
+  squad: TeamHubSquadPlayer[];
 };
 
 function formatHt(
@@ -230,11 +267,11 @@ export async function loadTeamHub(
         appearances: { gt: 0 },
       },
       orderBy: [
-        { starts: "desc" },
-        { minutes: "desc" },
+        { appearances: "desc" },
         { averageRating: "desc" },
+        { minutes: "desc" },
       ],
-      take: 60,
+      take: 80,
       include: {
         player: {
           select: {
@@ -244,6 +281,12 @@ export async function loadTeamHub(
             position: true,
             detailedPosition: true,
             shirtNumber: true,
+            nationality: true,
+            heightCm: true,
+            weightKg: true,
+            marketValue: true,
+            marketValueCurrency: true,
+            country: { select: { name: true, code: true, flagUrl: true } },
             injuries: {
               where: { actualReturnDate: null },
               take: 1,
@@ -571,6 +614,50 @@ export async function loadTeamHub(
     expectedReturnDate: row.expectedReturnDate?.toISOString() ?? null,
   }));
 
+  const squad: TeamHubSquadPlayer[] = seasonStats.map((row) => ({
+    playerId: row.playerId,
+    name: row.player.name,
+    photoUrl: row.player.photoUrl,
+    position: row.player.position,
+    detailedPosition: row.player.detailedPosition,
+    nationality: row.player.nationality,
+    country: row.player.country
+      ? {
+          name: row.player.country.name,
+          code: row.player.country.code,
+          flagUrl: row.player.country.flagUrl,
+        }
+      : null,
+    heightCm: row.player.heightCm,
+    weightKg: row.player.weightKg,
+    marketValue:
+      row.player.marketValue == null ? null : Number(row.player.marketValue),
+    marketValueCurrency: row.player.marketValueCurrency,
+    injured: row.player.injuries.length > 0,
+    appearances: row.appearances,
+    starts: row.starts,
+    minutes: row.minutes,
+    goals: row.goals,
+    assists: row.assists,
+    shots: row.shots,
+    shotsOnTarget: row.shotsOnTarget,
+    passes: row.passes,
+    passAccuracy: row.passAccuracy,
+    keyPasses: row.keyPasses,
+    successfulDribbles: row.successfulDribbles,
+    dribbleAttempts: row.dribbleAttempts,
+    duelsWon: row.duelsWon,
+    duels: row.duels,
+    yellowCards: row.yellowCards,
+    redCards: row.redCards,
+    averageRating: row.averageRating,
+    star: isSquadStarPlayer({
+      averageRating: row.averageRating,
+      goals: row.goals,
+      assists: row.assists,
+    }),
+  }));
+
   return {
     profile: {
       id: team.id,
@@ -612,5 +699,6 @@ export async function loadTeamHub(
     playStyle,
     skill,
     formSeries,
+    squad,
   };
 }

@@ -4,10 +4,16 @@ import { notFound } from "next/navigation";
 
 import { MemberPortalHeader } from "@/components/member-smart-dashboard";
 import member from "@/components/member-smart-dashboard.module.css";
+import { PlayerCardIdentity } from "@/components/player-card-identity";
 import { readAppLocale } from "@/lib/app-locale-server";
 import { requireMember } from "@/lib/auth-session";
 import { playerHubPath } from "@/lib/player-hub-shared";
-import { loadTeamHub, type TeamHubFormPoint, type TeamHubXiBundle } from "@/lib/team-hub";
+import {
+  loadTeamHub,
+  type TeamHubFormPoint,
+  type TeamHubSquadPlayer,
+  type TeamHubXiBundle,
+} from "@/lib/team-hub";
 import { formatStreakFact } from "@/lib/team-streak-facts-shared";
 import { translateUiText } from "@/i18n/dictionaries";
 
@@ -158,6 +164,167 @@ function XiList({
   );
 }
 
+function BlockIcon({ kind }: { kind: "play" | "attack" | "duel" | "other" }) {
+  if (kind === "play") {
+    return (
+      <svg className={styles.blockIcon} viewBox="0 0 24 24" aria-hidden>
+        <rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
+  if (kind === "attack") {
+    return (
+      <svg className={styles.blockIcon} viewBox="0 0 24 24" aria-hidden>
+        <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (kind === "duel") {
+    return (
+      <svg className={styles.blockIcon} viewBox="0 0 24 24" aria-hidden>
+        <circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="16" cy="8" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M4 19c1.2-3 3.2-4.5 5-4.5S12.8 16 14 19M13 14.5c1.1-.4 2.3-.5 3.5 0 .9.4 1.7 1.3 2.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg className={styles.blockIcon} viewBox="0 0 24 24" aria-hidden>
+      <rect x="5" y="4" width="14" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function SquadStatBlock({
+  title,
+  kind,
+  rows,
+}: {
+  title: string;
+  kind: "play" | "attack" | "duel" | "other";
+  rows: Array<{ label: string; value: string }>;
+}) {
+  return (
+    <div className={styles.squadBlock}>
+      <header>
+        <BlockIcon kind={kind} />
+        <strong>{title}</strong>
+      </header>
+      {rows.map((row) => (
+        <div key={row.label}>
+          <span>{row.label}</span>
+          <b>{row.value}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SquadCard({
+  player,
+  locale,
+}: {
+  player: TeamHubSquadPlayer;
+  locale: "tr" | "en";
+}) {
+  const ratingHi = (player.averageRating ?? 0) >= 7.5;
+  return (
+    <Link
+      className={`${styles.squadCard} ${player.star ? styles.squadStar : ""}`}
+      href={playerHubPath(player.playerId)}
+    >
+      <div className={styles.squadCardHead}>
+        <PlayerCardIdentity
+          name={player.name}
+          photoUrl={player.photoUrl}
+          star={player.star}
+          injury={player.injured}
+          locale={locale}
+          source={{
+            nationality: player.nationality,
+            position: player.position,
+            detailedPosition: player.detailedPosition,
+            marketValue: player.marketValue,
+            marketValueCurrency: player.marketValueCurrency,
+            country: player.country,
+          }}
+        />
+        <strong className={styles.squadGa}>
+          {player.goals} gol · {player.assists} asist
+        </strong>
+        <em
+          className={styles.ratingBadge}
+          data-hi={ratingHi ? "true" : undefined}
+          title="Rating"
+        >
+          {player.averageRating != null ? player.averageRating.toFixed(2) : "—"}
+        </em>
+      </div>
+      <div className={styles.squadBlocks}>
+        <SquadStatBlock
+          title="Oynama"
+          kind="play"
+          rows={[
+            {
+              label: "Maç / ilk 11",
+              value: `${player.appearances} / ${player.starts}`,
+            },
+            { label: "Dakika", value: String(player.minutes) },
+          ]}
+        />
+        <SquadStatBlock
+          title="Hücum"
+          kind="attack"
+          rows={[
+            {
+              label: "Şut / isabet",
+              value: `${player.shots} / ${player.shotsOnTarget}`,
+            },
+            {
+              label: "Pas / isabet %",
+              value: `${player.passes} / ${
+                player.passAccuracy != null ? `${Math.round(player.passAccuracy)}%` : "—"
+              }`,
+            },
+            { label: "Kilit pas", value: String(player.keyPasses) },
+          ]}
+        />
+        <SquadStatBlock
+          title="Mücadele"
+          kind="duel"
+          rows={[
+            {
+              label: "Dribbling",
+              value: `${player.successfulDribbles} / ${player.dribbleAttempts}`,
+            },
+            {
+              label: "İkili mücadele",
+              value: `${player.duelsWon} / ${player.duels}`,
+            },
+          ]}
+        />
+        <SquadStatBlock
+          title="Diğer"
+          kind="other"
+          rows={[
+            {
+              label: "Kart (S / K)",
+              value: `${player.yellowCards} / ${player.redCards}`,
+            },
+            {
+              label: "Boy / kilo",
+              value: `${player.heightCm ?? "—"} / ${player.weightKg ?? "—"}`,
+            },
+          ]}
+        />
+      </div>
+    </Link>
+  );
+}
+
 export default async function MemberTeamHubPage({
   params,
 }: {
@@ -185,6 +352,7 @@ export default async function MemberTeamHubPage({
     playStyle,
     skill,
     formSeries,
+    squad,
   } = hub;
   const venueLine = [profile.venueName, profile.venueCity]
     .filter(Boolean)
@@ -239,6 +407,50 @@ export default async function MemberTeamHubPage({
             </div>
           ) : null}
         </header>
+
+        {/* Visual priority — mockup: Kadro ve sezon performansı */}
+        <section className={styles.squadPanel} aria-label={tr("Squad and season performance")}>
+          <header className={styles.squadHead}>
+            <div>
+              <h2>{tr("Squad and season performance")}</h2>
+              <p>
+                ★ {tr("Star player: rating 7.50+ or 10+ goal contributions")}
+              </p>
+            </div>
+            <strong className={styles.squadCount}>
+              {squad.length} {tr("players")}
+            </strong>
+          </header>
+
+          <div className={styles.abbrevBar} role="note">
+            <b>{tr("Abbreviations")}</b>
+            <span>
+              <em>Maç / ilk 11</em> · {tr("Apps / starts")}
+            </span>
+            <span>
+              <em>Şut / isabet</em> · {tr("Shots / on target")}
+            </span>
+            <span>
+              <em>Pas / isabet</em> · {tr("Pass accuracy")}
+            </span>
+            <span>
+              <em>Kart (S / K)</em> · {tr("Cards Y/R")}
+            </span>
+            <span>
+              <em>—</em> · {tr("No data")}
+            </span>
+          </div>
+
+          {squad.length === 0 ? (
+            <p className={styles.empty}>{tr("Season stats not available yet")}</p>
+          ) : (
+            <div className={styles.squadGrid}>
+              {squad.map((player) => (
+                <SquadCard key={player.playerId} player={player} locale={locale} />
+              ))}
+            </div>
+          )}
+        </section>
 
         <div className={styles.grid}>
           <section className={styles.panel}>

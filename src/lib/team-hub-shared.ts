@@ -73,6 +73,15 @@ export function teamHubPath(teamId: number): string {
   return `/member/teams/${teamId}`;
 }
 
+/** Same star rule as Pro Oyuncu Merkezi — real Neon rating / G+A only. */
+export function isSquadStarPlayer(input: {
+  averageRating: number | null;
+  goals: number;
+  assists: number;
+}): boolean {
+  return (input.averageRating ?? 0) >= 7.5 || input.goals + input.assists >= 10;
+}
+
 function normalizePosition(position: string | null | undefined): string {
   if (
     position === "GOALKEEPER" ||
