@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { useLanguage } from "@/components/language-provider";
@@ -292,7 +293,19 @@ function StatRows({
               <StatIcon statKey={stat.key} />
             </span>
             <div className={styles.statCopy}>
-              <span className={styles.statLabel}>{t(stat.labelEn)}</span>
+              <span className={styles.statLabel}>
+                {(() => {
+                  const playerMatch = /^player_(\d+)$/.exec(stat.key);
+                  const injuryMatch = /^injury_(\d+)$/.exec(stat.key);
+                  const playerId = Number(playerMatch?.[1] ?? injuryMatch?.[1] ?? 0);
+                  if (playerId > 0) {
+                    return (
+                      <Link href={`/member/players/${playerId}`}>{t(stat.labelEn)}</Link>
+                    );
+                  }
+                  return t(stat.labelEn);
+                })()}
+              </span>
               <small>
                 {periodLabel(stat.period, t)} · N={stat.sampleSize}
                 {stat.lowSample ? ` · ${t("Low sample")}` : ""}

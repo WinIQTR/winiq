@@ -780,7 +780,14 @@ export default async function MemberMatchDetailPage({
                         </strong>
                         {side.recentIns[0] ? (
                           <span className={styles.squadMeta}>
-                            {tr("In")}: {side.recentIns[0].playerName}
+                            {tr("In")}:{" "}
+                            {side.recentIns[0].playerId ? (
+                              <Link href={`/member/players/${side.recentIns[0].playerId}`}>
+                                {side.recentIns[0].playerName}
+                              </Link>
+                            ) : (
+                              side.recentIns[0].playerName
+                            )}
                             {side.recentIns.length > 1
                               ? ` +${side.recentIns.length - 1}`
                               : ""}
@@ -788,7 +795,14 @@ export default async function MemberMatchDetailPage({
                         ) : null}
                         {side.recentOuts[0] ? (
                           <span className={styles.squadMeta}>
-                            {tr("Out")}: {side.recentOuts[0].playerName}
+                            {tr("Out")}:{" "}
+                            {side.recentOuts[0].playerId ? (
+                              <Link href={`/member/players/${side.recentOuts[0].playerId}`}>
+                                {side.recentOuts[0].playerName}
+                              </Link>
+                            ) : (
+                              side.recentOuts[0].playerName
+                            )}
                             {side.recentOuts.length > 1
                               ? ` +${side.recentOuts.length - 1}`
                               : ""}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 type PlayerRow = {
   id: number;
@@ -168,7 +169,9 @@ export function PlayerPositionAccordion({
                         )}
 
                         <div>
-                          <strong>{player.name}</strong>
+                          <strong>
+                            <Link href={`/member/players/${player.id}`}>{player.name}</Link>
+                          </strong>
 
                           {idealXiSet.has(player.id) ? (
                             <span className="ideal-xi-badge">İDEAL 11</span>

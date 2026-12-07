@@ -1,0 +1,112 @@
+/**
+ * Pure helpers for player hub (no DB / Prisma).
+ */
+
+export type PlayerHubRadarAxis = {
+  key: string;
+  labelEn: string;
+  /** 0–100 normalized from real season rates; omitted axes stay off the chart. */
+  value: number;
+};
+
+type SeasonRadarInput = {
+  minutes: number;
+  shots: number;
+  shotsOnTarget: number;
+  passAccuracy: number | null;
+  keyPasses: number;
+  successfulDribbles: number;
+  dribbleAttempts: number;
+  duels: number;
+  duelsWon: number;
+  tackles: number;
+  yellowCards: number;
+  redCards: number;
+  goals: number;
+  assists: number;
+};
+
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+function pct(part: number, whole: number): number | null {
+  if (!Number.isFinite(part) || !Number.isFinite(whole) || whole <= 0) return null;
+  return clamp01(part / whole) * 100;
+}
+
+/**
+ * Build a stats radar from real season rates only — no FIFA skill labels.
+ * Axes with insufficient samples are dropped.
+ */
+export function buildSeasonStatsRadar(
+  season: SeasonRadarInput | null,
+): PlayerHubRadarAxis[] {
+  if (!season || season.minutes < 90) return [];
+
+  const axes: PlayerHubRadarAxis[] = [];
+  const sot = pct(season.shotsOnTarget, season.shots);
+  if (sot != null && season.shots >= 5) {
+    axes.push({ key: "sot", labelEn: "Shots on target %", value: Math.round(sot) });
+  }
+
+  if (season.passAccuracy != null && season.minutes >= 180) {
+    axes.push({
+      key: "pass",
+      labelEn: "Pass accuracy %",
+      value: Math.round(clamp01(season.passAccuracy / 100) * 100),
+    });
+  }
+
+  const duel = pct(season.duelsWon, season.duels);
+  if (duel != null && season.duels >= 10) {
+    axes.push({ key: "duels", labelEn: "Duels won %", value: Math.round(duel) });
+  }
+
+  const dribble = pct(season.successfulDribbles, season.dribbleAttempts);
+  if (dribble != null && season.dribbleAttempts >= 5) {
+    axes.push({ key: "dribbles", labelEn: "Dribbles won %", value: Math.round(dribble) });
+  }
+
+  if (season.minutes >= 180) {
+    const tacklesPer90 = (season.tackles * 90) / season.minutes;
+    axes.push({
+      key: "tackles",
+      labelEn: "Tackles / 90",
+      value: Math.round(clamp01(tacklesPer90 / 4) * 100),
+    });
+  }
+
+  if (season.minutes >= 180) {
+    const gaPer90 = ((season.goals + season.assists) * 90) / season.minutes;
+    axes.push({
+      key: "ga",
+      labelEn: "G+A / 90",
+      value: Math.round(clamp01(gaPer90 / 1) * 100),
+    });
+  }
+
+  if (season.minutes >= 180) {
+    const cardsPer90 = ((season.yellowCards + season.redCards * 2) * 90) / season.minutes;
+    axes.push({
+      key: "discipline",
+      labelEn: "Discipline",
+      value: Math.round(clamp01(1 - cardsPer90 / 1.2) * 100),
+    });
+  }
+
+  if (season.minutes >= 180 && season.keyPasses > 0) {
+    const kp = (season.keyPasses * 90) / season.minutes;
+    axes.push({
+      key: "keyPasses",
+      labelEn: "Key passes / 90",
+      value: Math.round(clamp01(kp / 3) * 100),
+    });
+  }
+
+  return axes.length >= 3 ? axes : [];
+}
+
+export function playerHubPath(playerId: number): string {
+  return `/member/players/${playerId}`;
+}

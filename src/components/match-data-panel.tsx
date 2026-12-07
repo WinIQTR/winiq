@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import type { MatchCompareSignals } from "@/lib/match-compare-signals";
 import type { MatchDataPanelBundle } from "@/lib/match-data-panel";
+import { playerHubPath } from "@/lib/player-hub-shared";
 import {
   normalizeDisplayProbabilities,
   pickFormWindow,
@@ -266,8 +268,8 @@ export function MatchDataPanel({
               {homeInj.length ? (
                 <ul className={styles.list}>
                   {homeInj.slice(0, 6).map((row) => (
-                    <li key={`${row.teamId}-${row.playerName}`}>
-                      {row.playerName}
+                    <li key={`${row.teamId}-${row.playerId}`}>
+                      <Link href={playerHubPath(row.playerId)}>{row.playerName}</Link>
                       {row.injuryType ? ` · ${row.injuryType}` : ""} · {row.status}
                     </li>
                   ))}
@@ -281,8 +283,8 @@ export function MatchDataPanel({
               {awayInj.length ? (
                 <ul className={styles.list}>
                   {awayInj.slice(0, 6).map((row) => (
-                    <li key={`${row.teamId}-${row.playerName}`}>
-                      {row.playerName}
+                    <li key={`${row.teamId}-${row.playerId}`}>
+                      <Link href={playerHubPath(row.playerId)}>{row.playerName}</Link>
                       {row.injuryType ? ` · ${row.injuryType}` : ""} · {row.status}
                     </li>
                   ))}

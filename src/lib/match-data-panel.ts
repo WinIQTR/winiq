@@ -10,6 +10,7 @@ export {
 
 export type MatchDataInjuryRow = {
   teamId: number;
+  playerId: number;
   playerName: string;
   status: string;
   injuryType: string | null;
@@ -130,11 +131,12 @@ export async function loadMatchDataPanel(
         take: 24,
         select: {
           teamId: true,
+          playerId: true,
           status: true,
           injuryType: true,
           source: true,
           updatedAt: true,
-          player: { select: { name: true } },
+          player: { select: { id: true, name: true } },
         },
       }),
       resolveMatchWeatherBatch(
@@ -198,6 +200,7 @@ export async function loadMatchDataPanel(
     weather: weatherMap.get(match.id) ?? null,
     injuries: injuryRows.map((row) => ({
       teamId: row.teamId,
+      playerId: row.playerId,
       playerName: row.player.name,
       status: row.status,
       injuryType: row.injuryType,

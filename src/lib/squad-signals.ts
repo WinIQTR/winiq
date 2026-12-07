@@ -9,8 +9,18 @@ export type TeamSquadSignal = {
   coachName: string | null;
   coachStartDate: Date | null;
   isNewCoach: boolean;
-  recentIns: Array<{ playerName: string; transferDate: Date; fromTeamName: string | null }>;
-  recentOuts: Array<{ playerName: string; transferDate: Date; toTeamName: string | null }>;
+  recentIns: Array<{
+    playerId: number | null;
+    playerName: string;
+    transferDate: Date;
+    fromTeamName: string | null;
+  }>;
+  recentOuts: Array<{
+    playerId: number | null;
+    playerName: string;
+    transferDate: Date;
+    toTeamName: string | null;
+  }>;
 };
 
 export type SquadSignalTip = {
@@ -51,6 +61,7 @@ async function loadTeamSignal(
       orderBy: { transferDate: "desc" },
       take: 8,
       select: {
+        playerId: true,
         playerName: true,
         direction: true,
         transferDate: true,
@@ -86,6 +97,7 @@ async function loadTeamSignal(
     recentIns: transfers
       .filter((row) => row.direction === "IN")
       .map((row) => ({
+        playerId: row.playerId,
         playerName: row.playerName,
         transferDate: row.transferDate,
         fromTeamName: row.fromTeamName,
@@ -93,6 +105,7 @@ async function loadTeamSignal(
     recentOuts: transfers
       .filter((row) => row.direction === "OUT")
       .map((row) => ({
+        playerId: row.playerId,
         playerName: row.playerName,
         transferDate: row.transferDate,
         toTeamName: row.toTeamName,

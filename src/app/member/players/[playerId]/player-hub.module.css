@@ -1,0 +1,453 @@
+.back {
+  margin-bottom: 14px;
+}
+
+.back a {
+  color: #2563eb;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.back a:hover {
+  color: #43e3a1;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 20px 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(67, 227, 161, 0.1), transparent 55%),
+    linear-gradient(165deg, #ffffff 0%, #f7fafc 55%, #f1f5f9 100%);
+  box-shadow: 0 4px 16px rgba(15, 35, 70, 0.06);
+}
+
+.photo {
+  border-radius: 14px;
+  object-fit: cover;
+  background: #eef3f9;
+  border: 1px solid #d5deea;
+}
+
+.photoFall {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  background: #0b1f3a;
+  color: #43e3a1;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.heroMeta p {
+  margin: 0 0 6px;
+  color: #6b7c93;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.heroMeta h1 {
+  margin: 0;
+  color: #0b1f3a;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.heroMeta span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: #6b7c93;
+  font-size: 13px;
+}
+
+.flag {
+  border-radius: 2px;
+}
+
+.teamLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0b1f3a;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.teamLink:hover {
+  color: #43e3a1;
+}
+
+.teamLink img {
+  border-radius: 50%;
+}
+
+.injuryBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #f0a8a8;
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: #fff1f1;
+  color: #b42318;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.shirtBadge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 72px;
+}
+
+.shirtBadge strong {
+  font-size: 28px;
+  color: #0b1f3a;
+  line-height: 1;
+}
+
+.shirtBadge small {
+  color: #6b7c93;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 16px 18px;
+  box-shadow: 0 4px 16px rgba(15, 35, 70, 0.06);
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  color: #0b1f3a;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.kv div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kv span {
+  color: #6b7c93;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kv strong {
+  color: #0b1f3a;
+  font-size: 14px;
+}
+
+.seasonGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seasonGrid > div {
+  display: grid;
+  gap: 4px;
+  border-radius: 10px;
+  padding: 10px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+}
+
+.seasonGrid span {
+  color: #6b7c93;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.seasonGrid strong {
+  color: #0b1f3a;
+  font-size: 15px;
+}
+
+.formMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.formChip {
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #f8fafc;
+  color: #0b1f3a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.formChip[data-tone="up"] {
+  border-color: #86efac;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.formChip[data-tone="down"] {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.chartWrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.chart {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+.chartLine {
+  fill: none;
+  stroke: #43e3a1;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chartArea {
+  fill: rgba(67, 227, 161, 0.14);
+}
+
+.chartDot {
+  fill: #0b1f3a;
+  stroke: #43e3a1;
+  stroke-width: 2;
+}
+
+.radarWrap {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+}
+
+.radar {
+  width: min(100%, 280px);
+  height: auto;
+}
+
+.radarPoly {
+  fill: rgba(37, 99, 235, 0.18);
+  stroke: #2563eb;
+  stroke-width: 2;
+}
+
+.radarAxis {
+  stroke: #d5deea;
+  stroke-width: 1;
+}
+
+.radarLabel {
+  fill: #6b7c93;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.matchesPanel {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(15, 35, 70, 0.06);
+}
+
+.matchesPanel h2 {
+  margin: 0 0 12px;
+  color: #0b1f3a;
+  font-size: 15px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 720px;
+}
+
+.table th {
+  text-align: left;
+  color: #6b7c93;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.table td {
+  padding: 10px 6px;
+  border-bottom: 1px solid #eef2f7;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.table a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.table a:hover {
+  color: #43e3a1;
+}
+
+.opp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.opp img {
+  border-radius: 50%;
+  background: #eef3f9;
+}
+
+.ha {
+  color: #6b7c93;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rating {
+  font-weight: 800;
+  color: #0b1f3a;
+}
+
+.rating[data-tone="hi"] {
+  color: #047857;
+}
+
+.rating[data-tone="lo"] {
+  color: #b91c1c;
+}
+
+.empty {
+  color: #6b7c93;
+  font-size: 13px;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    grid-template-columns: auto 1fr;
+  }
+
+  .shirtBadge {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .seasonGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .kv {
+    grid-template-columns: 1fr;
+  }
+}
+
+:global(html[data-theme="dark"]) .hero,
+:global(html[data-theme="dark"]) .panel,
+:global(html[data-theme="dark"]) .matchesPanel {
+  background: #08192a;
+  border-color: #1d3b53;
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .heroMeta h1,
+:global(html[data-theme="dark"]) .panel h2,
+:global(html[data-theme="dark"]) .matchesPanel h2,
+:global(html[data-theme="dark"]) .kv strong,
+:global(html[data-theme="dark"]) .seasonGrid strong,
+:global(html[data-theme="dark"]) .shirtBadge strong,
+:global(html[data-theme="dark"]) .rating,
+:global(html[data-theme="dark"]) .teamLink {
+  color: #f5f9ff;
+}
+
+:global(html[data-theme="dark"]) .heroMeta p,
+:global(html[data-theme="dark"]) .heroMeta span,
+:global(html[data-theme="dark"]) .kv span,
+:global(html[data-theme="dark"]) .seasonGrid span,
+:global(html[data-theme="dark"]) .empty,
+:global(html[data-theme="dark"]) .ha,
+:global(html[data-theme="dark"]) .back a {
+  color: #9db6ca;
+}
+
+:global(html[data-theme="dark"]) .seasonGrid > div,
+:global(html[data-theme="dark"]) .formChip {
+  background: #0f2436;
+  border-color: #29465e;
+  color: #d7e7f4;
+}
+
+:global(html[data-theme="dark"]) .table th {
+  color: #7f9db5;
+  border-bottom-color: #1d3b53;
+}
+
+:global(html[data-theme="dark"]) .table td {
+  color: #d7e7f4;
+  border-bottom-color: #122738;
+}
