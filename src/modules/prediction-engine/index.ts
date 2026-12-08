@@ -1,5 +1,9 @@
 export {
+  CLASSIC_ENGINE_ID,
+  CLASSIC_ENGINE_NAME,
+  CLASSIC_MODEL_VERSION,
   generateMatchPrediction,
+  PRODUCTION_MODEL_VERSION,
 } from "./generate-match-prediction";
 
 export {

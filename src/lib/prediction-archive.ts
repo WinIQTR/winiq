@@ -22,6 +22,10 @@ import {
 } from "@/lib/market-line-move";
 
 import { prisma } from "@/lib/prisma";
+import {
+  publishSignalPredictions,
+  type SignalPublicationSummary,
+} from "@/lib/signal-prediction-archive";
 
 const MAXIMUM_PUBLISHABLE_MATCHES = 300;
 
@@ -45,6 +49,8 @@ export type PredictionSettlementSummary = {
 
 export type PredictionArchiveAutomationSummary = {
   publication: PredictionPublicationSummary;
+  /** Parallel WinIQ Signal stream — does not replace Classic publish. */
+  signalPublication: SignalPublicationSummary;
   settlement: PredictionSettlementSummary;
   dashboardSnapshot: DashboardSnapshotWriteResult;
 };
@@ -126,6 +132,13 @@ export async function attachArchivedPredictionResults(
         in: matchIds,
       },
       rank: 1,
+      // Classic dashboard settlement must ignore parallel WinIQ Signal rows.
+      NOT: {
+        OR: [
+          { modelName: "WinIQ Signal" },
+          { modelVersion: { startsWith: "v0.1-signal-blend" } },
+        ],
+      },
     },
     select: {
       matchId: true,
@@ -453,6 +466,10 @@ export async function runPredictionArchiveAutomation(): Promise<
   const publication =
     await publishUpcomingPredictions();
 
+  // Parallel Signal challenger archive (own modelVersion). Classic remains default.
+  const signalPublication =
+    await publishSignalPredictions();
+
   // Publication has already populated the in-process prediction cache.
   // Reusing it here is fast and keeps web requests read-only.
   const dashboardPredictions =
@@ -542,6 +559,7 @@ export async function runPredictionArchiveAutomation(): Promise<
 
   return {
     publication,
+    signalPublication,
     settlement,
     dashboardSnapshot,
   };

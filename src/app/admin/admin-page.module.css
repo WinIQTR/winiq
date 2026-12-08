@@ -1,0 +1,73 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #3b82f6;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+.header h1 {
+  margin: 0 0 6px;
+  color: #12325a;
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 42rem;
+  color: #5b6f8a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions a {
+  padding: 10px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 50, 90, 0.14);
+  background: #fff;
+  color: #12325a;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.actions a[data-accent="neon"] {
+  border-color: rgba(49, 217, 150, 0.45);
+  background: rgba(49, 217, 150, 0.14);
+  color: #066848;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.note {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(18, 50, 90, 0.1);
+  background: #fff;
+  color: #5b6f8a;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.note strong {
+  color: #12325a;
+}

@@ -83,6 +83,14 @@ export type MatchPredictionResult = {
     productionModelName:
       string;
 
+    /** WinIQ Classic engine id (`classic`). */
+    productionEngineId?:
+      "classic";
+
+    /** Display name: WinIQ Classic. */
+    productionEngineName?:
+      string;
+
     status:
       PredictionModelStatus;
   };

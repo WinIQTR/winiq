@@ -23,7 +23,14 @@ import { calculatePoissonConfidence } from "./poisson-confidence";
 import { applyRatingProbabilityAdjustment } from "./rating-probability-adjustment";
 import type { MatchPredictionResult } from "./types";
 
-const PRODUCTION_MODEL_VERSION = "v1.1-20-80-dc-temp";
+/**
+ * WinIQ Classic — production publish/default tip engine.
+ * Identity aligned with signal-engine constants (do not diverge).
+ */
+export const CLASSIC_ENGINE_ID = "classic" as const;
+export const CLASSIC_ENGINE_NAME = "WinIQ Classic" as const;
+export const PRODUCTION_MODEL_VERSION = "v1.1-20-80-dc-temp";
+export const CLASSIC_MODEL_VERSION = PRODUCTION_MODEL_VERSION;
 
 function round(value: number, decimals = 2): number {
   const factor = 10 ** decimals;
@@ -296,6 +303,8 @@ export async function generateMatchPrediction(options: {
       productionModelName: mlProbabilities
         ? PRODUCTION_MODEL_VERSION
         : `${PRODUCTION_MODEL_VERSION}-poisson-fallback`,
+      productionEngineId: CLASSIC_ENGINE_ID,
+      productionEngineName: CLASSIC_ENGINE_NAME,
       status: "PRODUCTION",
     },
     rawProbabilities: rawResult.probabilities,
