@@ -1,10 +1,10 @@
 /*
- * Admin chrome: compact page headers + light-theme readable text.
+ * Admin chrome: compact page headers + night-only admin shell.
  * Scoped to .page-shell (admin layout). Member shell is untouched.
- * Dark theme: only header scale; intentional dark colors stay.
+ * Admin is locked to dark via ForceAdminDarkTheme + html[data-theme=dark].
  */
 
-/* —— Minimal headers (both themes) —— */
+/* —— Minimal headers (both themes; admin always paints dark) —— */
 .page-shell .topbar,
 .page-shell .dashboard-topbar,
 .page-shell .admin-header {
@@ -67,62 +67,42 @@
   padding: 0 24px 8px !important;
 }
 
-/* —— Light theme: readable tokens inside admin shell —— */
-html[data-theme="light"] .page-shell,
-html:not([data-theme]) .page-shell {
-  --secondary: #334155;
-  --muted: #475569;
-  --text: #0b1f3a;
-  color: #0b1f3a;
+/* —— Admin shell: always night tokens (belt + suspenders vs leftover light) —— */
+.page-shell[data-theme="dark"],
+.page-shell[data-admin-shell="true"],
+html[data-theme="dark"] .page-shell,
+html[data-admin-dark="1"] .page-shell {
+  --mh-navy: #050d18;
+  --mh-page: #070f1c;
+  --mh-card: #0f1a2c;
+  --mh-card-soft: #0a1526;
+  --mh-text: #eef4ff;
+  --mh-muted: #8aa3c4;
+  --mh-border: rgba(70, 110, 170, 0.38);
+  --mh-border-strong: rgba(70, 100, 145, 0.55);
+  --mh-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --background: #07101f;
+  --panel: #0d1829;
+  --panel-soft: #111f33;
+  --panel-hover: #15263d;
+  --border: rgba(148, 163, 184, 0.14);
+  --text: #f8fafc;
+  --secondary: #94a3b8;
+  --muted: #64748b;
+  color: var(--text);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  color-scheme: dark;
 }
 
-html[data-theme="light"] .page-shell .topbar h1,
-html:not([data-theme]) .page-shell .topbar h1,
-html[data-theme="light"] .page-shell .dashboard-topbar h1,
-html:not([data-theme]) .page-shell .dashboard-topbar h1,
-html[data-theme="light"] .page-shell .admin-header h1,
-html:not([data-theme]) .page-shell .admin-header h1 {
-  color: #0b1f3a !important;
+/* Kill white card islands that ignore theme tokens inside admin shell */
+.page-shell[data-admin-shell="true"] .prediction-card-smart,
+html[data-admin-dark="1"] .page-shell .prediction-card-smart {
+  border-color: rgba(56, 101, 160, 0.55) !important;
+  background: linear-gradient(145deg, rgba(10, 31, 55, 0.98), rgba(7, 24, 43, 0.99)) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18) !important;
 }
 
-html[data-theme="light"] .page-shell .subtitle,
-html:not([data-theme]) .page-shell .subtitle {
-  color: #334155 !important;
-  font-weight: 500;
-}
-
-html[data-theme="light"] .page-shell .eyebrow,
-html:not([data-theme]) .page-shell .eyebrow {
-  color: #1d4ed8 !important;
-}
-
-/* Tables / coverage rows often inherit pale hardcoded colours */
-html[data-theme="light"] .page-shell .players-row,
-html:not([data-theme]) .page-shell .players-row,
-html[data-theme="light"] .page-shell .players-row > span,
-html:not([data-theme]) .page-shell .players-row > span,
-html[data-theme="light"] .page-shell .players-row > strong,
-html:not([data-theme]) .page-shell .players-row > strong {
-  color: #0b1f3a !important;
-  font-weight: 500;
-}
-
-html[data-theme="light"] .page-shell .players-header-row,
-html:not([data-theme]) .page-shell .players-header-row,
-html[data-theme="light"] .page-shell .players-header-row > span,
-html:not([data-theme]) .page-shell .players-header-row > span {
-  color: #334155 !important;
-  font-weight: 700;
-}
-
-/* Keep neon CTA accents */
-html[data-theme="light"] .page-shell .primary-button,
-html:not([data-theme]) .page-shell .primary-button {
-  color: #ffffff !important;
-}
-
-/* —— Shared admin content helpers (theme-safe) —— */
+/* Shared admin content helpers (theme-safe) */
 .page-shell .admin-inline-form {
   display: flex;
   flex-wrap: wrap;
@@ -188,7 +168,7 @@ html:not([data-theme]) .page-shell .primary-button {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
-/* Membership preview switch — readable in both themes */
+/* Membership preview switch — dark-readable (preview keeps member toggle) */
 .membership-preview-switch {
   border-bottom-color: var(--border) !important;
   background: color-mix(in srgb, var(--panel) 92%, transparent) !important;
@@ -205,27 +185,27 @@ html:not([data-theme]) .page-shell .primary-button {
   color: var(--text) !important;
 }
 
-html[data-theme="light"] .membership-preview-switch,
-html:not([data-theme]) .membership-preview-switch {
-  background: rgba(255, 255, 255, 0.94) !important;
-}
-
-html[data-theme="light"] .membership-preview-switch a.active,
-html:not([data-theme]) .membership-preview-switch a.active {
-  color: #0b1f3a !important;
-}
-
 /* Dark theme: ensure page-shell headers stay light ink */
 html[data-theme="dark"] .page-shell .topbar h1,
 html[data-theme="dark"] .page-shell .dashboard-topbar h1,
-html[data-theme="dark"] .page-shell .admin-header h1 {
+html[data-theme="dark"] .page-shell .admin-header h1,
+.page-shell[data-admin-shell="true"] .topbar h1,
+.page-shell[data-admin-shell="true"] .dashboard-topbar h1,
+.page-shell[data-admin-shell="true"] .admin-header h1 {
   color: var(--text) !important;
 }
 
-html[data-theme="dark"] .page-shell .subtitle {
+html[data-theme="dark"] .page-shell .subtitle,
+.page-shell[data-admin-shell="true"] .subtitle {
   color: var(--secondary) !important;
 }
 
-html[data-theme="dark"] .page-shell .eyebrow {
+html[data-theme="dark"] .page-shell .eyebrow,
+.page-shell[data-admin-shell="true"] .eyebrow {
   color: #93c5fd !important;
+}
+
+/* Keep neon CTA accents readable on dark admin */
+.page-shell .primary-button {
+  color: #ffffff !important;
 }

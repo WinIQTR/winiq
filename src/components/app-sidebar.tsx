@@ -7,7 +7,6 @@ import { useEffect, useId, useState } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useLanguage } from "@/components/language-provider";
 import { LogoutButton } from "@/components/logout-button";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 type NavItem = { href: string; label: string };
 type NavGroup = { title: string; items: NavItem[] };
@@ -135,7 +134,6 @@ export function AppSidebar() {
               marginBottom: 10,
             }}
           >
-            <ThemeToggle />
             <LanguageSwitcher hideLabel />
           </div>
           <LogoutButton />
@@ -146,7 +144,6 @@ export function AppSidebar() {
       <header className="admin-mobile-bar">
         <BrandBlock />
         <div className="admin-mobile-bar-actions">
-          <ThemeToggle />
           <LanguageSwitcher hideLabel />
           <button
             type="button"

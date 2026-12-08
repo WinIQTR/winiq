@@ -10,7 +10,12 @@ import {
   type ReactNode,
 } from "react";
 
-import { APP_THEME_COOKIE, parseAppTheme, type AppTheme } from "@/lib/app-theme";
+import {
+  APP_THEME_COOKIE,
+  isAdminDarkLocked,
+  parseAppTheme,
+  type AppTheme,
+} from "@/lib/app-theme";
 
 type ThemeContextValue = {
   theme: AppTheme;
@@ -32,16 +37,27 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    applyTheme(theme);
-    window.localStorage.setItem(APP_THEME_COOKIE, theme);
+    // Persist member/public preference always; do not paint light over admin lock.
+    try {
+      window.localStorage.setItem(APP_THEME_COOKIE, theme);
+    } catch {
+      /* ignore quota / private mode */
+    }
     document.cookie = `${APP_THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;
+    if (isAdminDarkLocked()) {
+      applyTheme("dark");
+      return;
+    }
+    applyTheme(theme);
   }, [theme]);
 
   const setTheme = useCallback((next: AppTheme) => {
+    if (isAdminDarkLocked() && next === "light") return;
     setThemeState(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
+    if (isAdminDarkLocked()) return;
     setThemeState((prev) => (prev === "light" ? "dark" : "light"));
   }, []);
 

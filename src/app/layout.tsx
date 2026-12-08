@@ -61,7 +61,7 @@ export default async function RootLayout({
       <body className={`${geistSans.className} min-h-full flex flex-col`}>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k='bet-project-theme';var t=localStorage.getItem(k);if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )bet-project-theme=([^;]*)/);t=m?decodeURIComponent(m[1]):'light';}if(t!=='dark')t='light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme='light';}})();`,
+            __html: `(function(){try{var p=location.pathname||'';var preview=p==='/admin/members/preview'||p.indexOf('/admin/members/preview/')===0;var admin=!preview&&(p==='/admin'||p.indexOf('/admin/')===0||['/predictions','/special','/coupons','/evaluation','/operations','/settings','/prediction-results','/match-result-performance','/teams','/top-scorers','/value-bets','/players','/fixtures'].some(function(r){return p===r||p.indexOf(r+'/')===0;}));if(admin){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';return;}var k='bet-project-theme';var t=localStorage.getItem(k);if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )bet-project-theme=([^;]*)/);t=m?decodeURIComponent(m[1]):'light';}if(t!=='dark')t='light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme='light';}})();`,
           }}
         />
         <ThemeProvider>
