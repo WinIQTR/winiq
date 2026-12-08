@@ -442,10 +442,15 @@
 }
 
 :global(html[data-theme="dark"]) .hero,
+:global(html[data-admin-dark="1"]) .hero,
 :global(html[data-theme="dark"]) .card,
+:global(html[data-admin-dark="1"]) .card,
 :global(html[data-theme="dark"]) .emptyRow,
+:global(html[data-admin-dark="1"]) .emptyRow,
 :global(html[data-theme="dark"]) .chip,
-:global(html[data-theme="dark"]) .metaPill {
+:global(html[data-admin-dark="1"]) .chip,
+:global(html[data-theme="dark"]) .metaPill,
+:global(html[data-admin-dark="1"]) .metaPill {
   background: linear-gradient(145deg, #0c1b30, #0b192b);
   border-color: rgb(47 73 111 / 70%);
   box-shadow: none;

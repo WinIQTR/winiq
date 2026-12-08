@@ -522,3 +522,59 @@
   background: rgb(47 73 111 / 55%);
   color: #cbd5e1;
 }
+
+:global(html[data-theme="dark"]) .card,
+:global(html[data-admin-dark="1"]) .card {
+  --ink: #eef4ff;
+  --muted: #8aa3c4;
+  --line: rgba(70, 110, 170, 0.38);
+  --soft: #111f33;
+  --warn-soft: rgba(217, 119, 6, 0.18);
+}
+
+:global(html[data-theme="dark"]) .warnPill,
+:global(html[data-admin-dark="1"]) .warnPill {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+:global(html[data-theme="dark"]) .okPill,
+:global(html[data-admin-dark="1"]) .okPill {
+  background: rgba(16, 185, 129, 0.18);
+  color: #86efac;
+}
+
+:global(html[data-theme="dark"]) .errorPill,
+:global(html[data-admin-dark="1"]) .errorPill {
+  background: rgba(220, 38, 38, 0.2);
+  color: #fca5a5;
+}
+
+:global(html[data-theme="dark"]) .pendingPill,
+:global(html[data-admin-dark="1"]) .pendingPill {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .panelWarn,
+:global(html[data-admin-dark="1"]) .panelWarn {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+:global(html[data-theme="dark"]) .panelOk,
+:global(html[data-admin-dark="1"]) .panelOk {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+:global(html[data-theme="dark"]) .panelWarn span,
+:global(html[data-admin-dark="1"]) .panelWarn span,
+:global(html[data-theme="dark"]) .panelOk span,
+:global(html[data-admin-dark="1"]) .panelOk span,
+:global(html[data-theme="dark"]) .optionNums,
+:global(html[data-admin-dark="1"]) .optionNums,
+:global(html[data-theme="dark"]) .checks li,
+:global(html[data-admin-dark="1"]) .checks li {
+  color: #94a3b8;
+}

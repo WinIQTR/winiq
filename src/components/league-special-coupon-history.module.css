@@ -311,3 +311,86 @@
     grid-template-columns: 1fr;
   }
 }
+
+:global(html[data-theme="dark"]) .history,
+:global(html[data-admin-dark="1"]) .history {
+  --ink: #eef4ff;
+  --muted: #8aa3c4;
+  --line: rgba(70, 110, 170, 0.38);
+  --soft: #111f33;
+}
+
+:global(html[data-theme="dark"]) .hero,
+:global(html[data-admin-dark="1"]) .hero {
+  border-color: var(--line);
+  background: linear-gradient(180deg, #0d1829 0%, #0a1526 60%);
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .lead,
+:global(html[data-admin-dark="1"]) .lead {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .winRate,
+:global(html[data-admin-dark="1"]) .winRate {
+  border-color: rgba(52, 211, 153, 0.28);
+  background: rgba(6, 78, 59, 0.28);
+}
+
+:global(html[data-theme="dark"]) .winRate span,
+:global(html[data-admin-dark="1"]) .winRate span {
+  color: #6ee7b7;
+}
+
+:global(html[data-theme="dark"]) .metrics article,
+:global(html[data-admin-dark="1"]) .metrics article,
+:global(html[data-theme="dark"]) .card,
+:global(html[data-admin-dark="1"]) .card,
+:global(html[data-theme="dark"]) .leg,
+:global(html[data-admin-dark="1"]) .leg {
+  border-color: var(--line);
+  background: #0f1a2c;
+}
+
+:global(html[data-theme="dark"]) .legs,
+:global(html[data-admin-dark="1"]) .legs {
+  border-top-color: var(--line);
+  background: #0a1526;
+}
+
+:global(html[data-theme="dark"]) .horizonTag,
+:global(html[data-admin-dark="1"]) .horizonTag {
+  background: rgba(37, 99, 235, 0.2);
+  color: #93c5fd;
+}
+
+:global(html[data-theme="dark"]) .resultPENDING .status,
+:global(html[data-admin-dark="1"]) .resultPENDING .status {
+  background: rgba(37, 99, 235, 0.2);
+  color: #93c5fd;
+}
+
+:global(html[data-theme="dark"]) .resultWON .status,
+:global(html[data-admin-dark="1"]) .resultWON .status {
+  background: rgba(16, 185, 129, 0.18);
+  color: #86efac;
+}
+
+:global(html[data-theme="dark"]) .resultLOST .status,
+:global(html[data-admin-dark="1"]) .resultLOST .status {
+  background: rgba(220, 38, 38, 0.2);
+  color: #fca5a5;
+}
+
+:global(html[data-theme="dark"]) .resultVOID .status,
+:global(html[data-admin-dark="1"]) .resultVOID .status {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .empty,
+:global(html[data-admin-dark="1"]) .empty {
+  border-color: var(--line);
+  background: var(--soft);
+}

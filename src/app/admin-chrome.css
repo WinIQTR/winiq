@@ -209,3 +209,97 @@ html[data-theme="dark"] .page-shell .eyebrow,
 .page-shell .primary-button {
   color: #ffffff !important;
 }
+
+/* —— White-island purge (belt + suspenders under admin dark lock) ——
+ * Module CSS owns hashed class dark overrides; this catches shared
+ * chrome, native controls, and leftover near-white surfaces.
+ */
+.page-shell[data-admin-shell="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+.page-shell[data-admin-shell="true"] select,
+.page-shell[data-admin-shell="true"] textarea,
+html[data-admin-dark="1"] .page-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+html[data-admin-dark="1"] .page-shell select,
+html[data-admin-dark="1"] .page-shell textarea {
+  background-color: var(--panel-soft) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  color-scheme: dark;
+}
+
+.page-shell[data-admin-shell="true"] input::placeholder,
+.page-shell[data-admin-shell="true"] textarea::placeholder,
+html[data-admin-dark="1"] .page-shell input::placeholder,
+html[data-admin-dark="1"] .page-shell textarea::placeholder {
+  color: var(--muted) !important;
+}
+
+.page-shell[data-admin-shell="true"] option,
+html[data-admin-dark="1"] .page-shell option {
+  background-color: #0a1526;
+  color: #eef4ff;
+}
+
+/* Secondary / reset / ghost / export actions that hardcode white */
+.page-shell[data-admin-shell="true"] button[class*="secondary"],
+.page-shell[data-admin-shell="true"] button[class*="ghost"],
+.page-shell[data-admin-shell="true"] button[class*="reset"],
+.page-shell[data-admin-shell="true"] a[class*="secondary"],
+.page-shell[data-admin-shell="true"] a[class*="ghost"],
+.page-shell[data-admin-shell="true"] a[class*="export"],
+html[data-admin-dark="1"] .page-shell button[class*="secondary"],
+html[data-admin-dark="1"] .page-shell button[class*="ghost"],
+html[data-admin-dark="1"] .page-shell button[class*="reset"],
+html[data-admin-dark="1"] .page-shell a[class*="secondary"],
+html[data-admin-dark="1"] .page-shell a[class*="ghost"],
+html[data-admin-dark="1"] .page-shell a[class*="export"] {
+  background: var(--panel-soft) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+/* Near-white panel catch-all for leftover hardcoded cards under shell */
+.page-shell[data-admin-shell="true"] [style*="background: #fff"],
+.page-shell[data-admin-shell="true"] [style*="background:#fff"],
+.page-shell[data-admin-shell="true"] [style*="background: #ffffff"],
+.page-shell[data-admin-shell="true"] [style*="background:#ffffff"],
+.page-shell[data-admin-shell="true"] [style*="background-color: #fff"],
+.page-shell[data-admin-shell="true"] [style*="background-color:#fff"],
+.page-shell[data-admin-shell="true"] [style*="background-color: #ffffff"],
+.page-shell[data-admin-shell="true"] [style*="background-color:#ffffff"],
+html[data-admin-dark="1"] .page-shell [style*="background: #fff"],
+html[data-admin-dark="1"] .page-shell [style*="background:#fff"],
+html[data-admin-dark="1"] .page-shell [style*="background: #ffffff"],
+html[data-admin-dark="1"] .page-shell [style*="background:#ffffff"],
+html[data-admin-dark="1"] .page-shell [style*="background-color: #fff"],
+html[data-admin-dark="1"] .page-shell [style*="background-color:#fff"],
+html[data-admin-dark="1"] .page-shell [style*="background-color: #ffffff"],
+html[data-admin-dark="1"] .page-shell [style*="background-color:#ffffff"] {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+}
+
+/* Admin card / panel helpers */
+.page-shell[data-admin-shell="true"] .admin-card,
+.page-shell[data-admin-shell="true"] .players-panel,
+.page-shell[data-admin-shell="true"] .prediction-control-bar,
+html[data-admin-dark="1"] .page-shell .admin-card,
+html[data-admin-dark="1"] .page-shell .players-panel,
+html[data-admin-dark="1"] .page-shell .prediction-control-bar {
+  background: var(--panel) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+/* Keep neon green / blue CTAs vivid on dark */
+.page-shell[data-admin-shell="true"] .primary-button,
+.page-shell[data-admin-shell="true"] a.primary-button,
+.page-shell[data-admin-shell="true"] button[class*="primaryBtn"],
+.page-shell[data-admin-shell="true"] a[class*="primaryBtn"],
+html[data-admin-dark="1"] .page-shell .primary-button,
+html[data-admin-dark="1"] .page-shell a.primary-button,
+html[data-admin-dark="1"] .page-shell button[class*="primaryBtn"],
+html[data-admin-dark="1"] .page-shell a[class*="primaryBtn"] {
+  color: #ffffff !important;
+}

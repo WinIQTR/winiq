@@ -101,3 +101,54 @@
   font-size: 0.78rem;
   line-height: 1.4;
 }
+
+:global(html[data-theme="dark"]) .root,
+:global(html[data-admin-dark="1"]) .root {
+  border-color: rgba(70, 110, 170, 0.38);
+  background: #0f1a2c;
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .root[data-sample="true"],
+:global(html[data-admin-dark="1"]) .root[data-sample="true"] {
+  border-color: rgba(59, 130, 246, 0.4);
+  background: #111f33;
+}
+
+:global(html[data-theme="dark"]) .eyebrow,
+:global(html[data-admin-dark="1"]) .eyebrow {
+  color: #93c5fd;
+}
+
+:global(html[data-theme="dark"]) .head h3,
+:global(html[data-admin-dark="1"]) .head h3,
+:global(html[data-theme="dark"]) .list li strong,
+:global(html[data-admin-dark="1"]) .list li strong {
+  color: #eef4ff;
+}
+
+:global(html[data-theme="dark"]) .meta,
+:global(html[data-admin-dark="1"]) .meta,
+:global(html[data-theme="dark"]) .body,
+:global(html[data-admin-dark="1"]) .body,
+:global(html[data-theme="dark"]) .disclaimer,
+:global(html[data-admin-dark="1"]) .disclaimer {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .badge,
+:global(html[data-admin-dark="1"]) .badge {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+:global(html[data-theme="dark"]) .badge[data-tone="pending"],
+:global(html[data-admin-dark="1"]) .badge[data-tone="pending"] {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+}
+
+:global(html[data-theme="dark"]) .list li span,
+:global(html[data-admin-dark="1"]) .list li span {
+  color: #7dd3fc;
+}

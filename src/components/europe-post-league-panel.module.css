@@ -272,3 +272,85 @@
     display: none;
   }
 }
+
+/* Admin / dark shell — no white card islands */
+:global(html[data-theme="dark"]) .panel,
+:global(html[data-admin-dark="1"]) .panel {
+  --panel-ink: #eef4ff;
+  --panel-muted: #8aa3c4;
+  --panel-line: rgba(70, 110, 170, 0.38);
+  --panel-soft: #111f33;
+  --panel-card: #0f1a2c;
+  border-color: var(--panel-line);
+  background: linear-gradient(180deg, #0d1829 0%, #0a1526 55%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+:global(html[data-theme="dark"]) .subtitle,
+:global(html[data-admin-dark="1"]) .subtitle,
+:global(html[data-theme="dark"]) .empty,
+:global(html[data-admin-dark="1"]) .empty {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .statCard,
+:global(html[data-admin-dark="1"]) .statCard {
+  border-color: var(--panel-line);
+  background: var(--panel-card);
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .statIcon,
+:global(html[data-admin-dark="1"]) .statIcon {
+  background: rgba(37, 99, 235, 0.18);
+  color: #93c5fd;
+}
+
+:global(html[data-theme="dark"]) .row,
+:global(html[data-admin-dark="1"]) .row {
+  border-color: rgba(70, 110, 170, 0.32);
+  background: #0f1a2c;
+  color: var(--panel-ink);
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .rest,
+:global(html[data-admin-dark="1"]) .rest {
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .cup[data-cup="UCL"],
+:global(html[data-admin-dark="1"]) .cup[data-cup="UCL"] {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+:global(html[data-theme="dark"]) .cup[data-cup="UEL"],
+:global(html[data-admin-dark="1"]) .cup[data-cup="UEL"] {
+  background: rgba(249, 115, 22, 0.18);
+  color: #fdba74;
+}
+
+:global(html[data-theme="dark"]) .cup[data-cup="UECL"],
+:global(html[data-admin-dark="1"]) .cup[data-cup="UECL"] {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+}
+
+:global(html[data-theme="dark"]) .resultPill[data-result="W"],
+:global(html[data-admin-dark="1"]) .resultPill[data-result="W"] {
+  background: rgba(22, 163, 74, 0.2);
+  color: #86efac;
+}
+
+:global(html[data-theme="dark"]) .resultPill[data-result="D"],
+:global(html[data-admin-dark="1"]) .resultPill[data-result="D"] {
+  background: rgba(217, 119, 6, 0.2);
+  color: #fcd34d;
+}
+
+:global(html[data-theme="dark"]) .resultPill[data-result="L"],
+:global(html[data-admin-dark="1"]) .resultPill[data-result="L"] {
+  background: rgba(220, 38, 38, 0.2);
+  color: #fca5a5;
+}
