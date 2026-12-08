@@ -1,6 +1,11 @@
 import { requireAdmin } from "@/lib/auth-session";
 
 import {
+  AdminMetric,
+  AdminPageHeader,
+  adminUiStyles,
+} from "@/components/admin-ui";
+import {
   PageShell,
 } from "@/components/page-shell";
 
@@ -131,84 +136,94 @@ export default async function DataCoveragePage() {
     });
   }
 
+  const leaguesReady = rows.filter((row) => row.leagueImported && row.seasonImported).length;
+  const fixturesTotal = rows.reduce((sum, row) => sum + row.fixtureCount, 0);
+  const missingFixtures = rows.filter((row) => row.fixtureCount === 0).length;
+
   return (
     <PageShell>
-      <header className="topbar dashboard-topbar">
-        <div>
-          <p className="eyebrow">VERİ KAPSAMI</p>
-          <h1>{ACTIVE_SEASON_YEAR} Sezonu — Lig Bazlı İçe Aktarma Durumu</h1>
-          <p className="subtitle">
-            Bu tablo doğrudan sizin veritabanınızı sorgular. &quot;Veri
-            yok&quot; görünen bir satır, o lig için ilgili import
-            endpoint&apos;inin henüz hiç çalıştırılmadığı anlamına gelir.
-          </p>
-        </div>
-
+      <AdminPageHeader
+        eyebrow="VERİ KAPSAMI"
+        title={`${ACTIVE_SEASON_YEAR} Sezonu — Lig bazlı içe aktarma`}
+        subtitle='Bu tablo doğrudan veritabanını sorgular. "Veri yok" görünen satır, o lig için ilgili import endpoint’inin henüz çalıştırılmadığı anlamına gelir.'
+      >
         <span className="mode-badge">ADMIN ONLY</span>
-      </header>
+      </AdminPageHeader>
 
-      <section className="players-panel">
-        <div className="players-table coverage-table">
-          <div className="players-row players-header-row">
-            <span>Lig</span>
-            <span>Lig kaydı</span>
-            <span>Sezon kaydı</span>
-            <span>Takım</span>
-            <span>Fikstür</span>
-            <span>Biten</span>
-            <span>İleri istatistik</span>
-            <span>Oyuncu</span>
-            <span>Sakatlık</span>
-          </div>
-
-          {rows.map((row) => {
-            const team = statusLabel(row.teamCount);
-            const fixture = statusLabel(row.fixtureCount);
-            const advanced = statusLabel(row.advancedStatisticsCount);
-            const player = statusLabel(row.playerCount);
-            const injury = statusLabel(row.injuryCount);
-
-            return (
-              <div className="players-row" key={row.apiId}>
-                <strong>{row.name}</strong>
-
-                <span className={row.leagueImported ? "coverage-ok" : "coverage-error"}>
-                  {row.leagueImported ? "Var" : "Yok"}
-                </span>
-
-                <span className={row.seasonImported ? "coverage-ok" : "coverage-error"}>
-                  {row.seasonImported ? "Var" : "Yok"}
-                </span>
-
-                <span className={`coverage-${team.tone}`}>{team.label}</span>
-                <span className={`coverage-${fixture.tone}`}>{fixture.label}</span>
-                <span>{row.finishedCount}</span>
-                <span className={`coverage-${advanced.tone}`}>
-                  {advanced.label} / {row.finishedCount}
-                </span>
-                <span className={`coverage-${player.tone}`}>{player.label}</span>
-                <span className={`coverage-${injury.tone}`}>{injury.label}</span>
-              </div>
-            );
-          })}
+      <div className={adminUiStyles.stack}>
+        <div className={adminUiStyles.cardGrid} aria-label="Kapsam özeti">
+          <AdminMetric value={`${leaguesReady}/${rows.length}`} label="Lig hazır" />
+          <AdminMetric value={fixturesTotal} label="Toplam fikstür" tone="info" />
+          <AdminMetric
+            value={missingFixtures}
+            label="Fikstürsüz lig"
+            tone={missingFixtures > 0 ? "warn" : "accent"}
+          />
         </div>
-      </section>
 
-      <section className="dashboard-muted" style={{ marginTop: 18 }}>
-        <p>
-          Eksik bir lig için sırasıyla şu endpoint&apos;leri çağırın (her
-          biri admin oturumu gerektirir):
-        </p>
-        <ol>
-          <li><code>POST /api/admin/import/league</code></li>
-          <li><code>POST /api/admin/import/teams</code></li>
-          <li><code>POST /api/admin/import/fixtures</code></li>
-          <li><code>POST /api/admin/import/players</code></li>
-          <li><code>POST /api/admin/import/injuries</code> (opsiyonel)</li>
-          <li><code>pnpm run statistics:import-v9</code> (korner, ofsayt, kart ve şut)</li>
-          <li><code>pnpm run statistics:coverage-v9</code> (kapsam kontrolü)</li>
-        </ol>
-      </section>
+        <section className="players-panel">
+          <div className="players-table coverage-table">
+            <div className="players-row players-header-row">
+              <span>Lig</span>
+              <span>Lig kaydı</span>
+              <span>Sezon kaydı</span>
+              <span>Takım</span>
+              <span>Fikstür</span>
+              <span>Biten</span>
+              <span>İleri istatistik</span>
+              <span>Oyuncu</span>
+              <span>Sakatlık</span>
+            </div>
+
+            {rows.map((row) => {
+              const team = statusLabel(row.teamCount);
+              const fixture = statusLabel(row.fixtureCount);
+              const advanced = statusLabel(row.advancedStatisticsCount);
+              const player = statusLabel(row.playerCount);
+              const injury = statusLabel(row.injuryCount);
+
+              return (
+                <div className="players-row" key={row.apiId}>
+                  <strong>{row.name}</strong>
+
+                  <span className={row.leagueImported ? "coverage-ok" : "coverage-error"}>
+                    {row.leagueImported ? "Var" : "Yok"}
+                  </span>
+
+                  <span className={row.seasonImported ? "coverage-ok" : "coverage-error"}>
+                    {row.seasonImported ? "Var" : "Yok"}
+                  </span>
+
+                  <span className={`coverage-${team.tone}`}>{team.label}</span>
+                  <span className={`coverage-${fixture.tone}`}>{fixture.label}</span>
+                  <span>{row.finishedCount}</span>
+                  <span className={`coverage-${advanced.tone}`}>
+                    {advanced.label} / {row.finishedCount}
+                  </span>
+                  <span className={`coverage-${player.tone}`}>{player.label}</span>
+                  <span className={`coverage-${injury.tone}`}>{injury.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className={adminUiStyles.note}>
+          <p>
+            <strong>Eksik lig için sıra:</strong> aşağıdaki endpoint’leri admin
+            oturumuyla çağırın.
+          </p>
+          <ol>
+            <li><code>POST /api/admin/import/league</code></li>
+            <li><code>POST /api/admin/import/teams</code></li>
+            <li><code>POST /api/admin/import/fixtures</code></li>
+            <li><code>POST /api/admin/import/players</code></li>
+            <li><code>POST /api/admin/import/injuries</code> (opsiyonel)</li>
+            <li><code>pnpm run statistics:import-v9</code> (korner, ofsayt, kart ve şut)</li>
+            <li><code>pnpm run statistics:coverage-v9</code> (kapsam kontrolü)</li>
+          </ol>
+        </section>
+      </div>
     </PageShell>
   );
 }

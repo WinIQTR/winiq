@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { AdminPageHeader } from "@/components/admin-ui";
 import { PageShell } from "@/components/page-shell";
 import { loadCouponSuccessBaselines } from "@/lib/coupon-success-baselines";
 import { loadWeeklyCouponSuccess } from "@/lib/coupon-success-weekly";
@@ -59,19 +58,14 @@ export default async function AdminCouponSuccessPage() {
 
   return (
     <PageShell>
-      <header className="topbar dashboard-topbar">
-        <div>
-          <p className="eyebrow">ADMIN · KARŞILAŞTIRMA</p>
-          <h1>Kupon başarı yüzdesi</h1>
-          <p className="subtitle">
-            Baseline kilitli tarih + haftalık tutma oranı raporu. ✓↑ artış, ↓
-            düşüş.
-          </p>
-        </div>
-        <Link className={styles.back} href="/coupons?view=performance">
-          Kupon performansı →
-        </Link>
-      </header>
+      <AdminPageHeader
+        eyebrow="ADMIN · KARŞILAŞTIRMA"
+        title="Kupon başarı yüzdesi"
+        subtitle="Baseline kilitli tarih + haftalık tutma oranı raporu. ✓↑ artış, ↓ düşüş."
+        actions={[
+          { href: "/coupons?view=performance", label: "Kupon performansı →" },
+        ]}
+      />
 
       {!file || !baseline ? (
         <section className={styles.empty}>

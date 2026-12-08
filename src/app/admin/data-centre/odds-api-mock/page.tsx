@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { AdminMetric, AdminPageHeader, adminUiStyles } from "@/components/admin-ui";
 import { PageShell } from "@/components/page-shell";
 import { requireAdmin } from "@/lib/auth-session";
 import {
@@ -14,24 +13,24 @@ export default async function AdminOddsApiMockPage() {
 
   return (
     <PageShell>
-      <header className="topbar dashboard-topbar">
-        <div>
-          <p className="eyebrow">VERİ</p>
-          <h1>odds-api mock harness</h1>
-          <p className="subtitle">
-            OpenAPI-shaped fixture → WinIQ oran araştırması karşılaştırması.
-            Ücretli odds vendor yok; canlı kaynak API-Football + Neon.
-          </p>
-        </div>
-        <Link className="member-plan-link" href="/admin/data-centre">
-          ← Veri merkezi
-        </Link>
-      </header>
+      <AdminPageHeader
+        eyebrow="VERİ"
+        title="odds-api mock harness"
+        subtitle="OpenAPI-shaped fixture → WinIQ oran araştırması karşılaştırması. Ücretli odds vendor yok; canlı kaynak API-Football + Neon."
+        actions={[{ href: "/admin/data-centre", label: "← Veri merkezi" }]}
+        metric={
+          <AdminMetric
+            value={report.oranSapmasiCount}
+            label={`${report.quoteCount} quote · ${report.comparableBuckets} bucket`}
+            tone={report.oranSapmasiCount > 0 ? "warn" : "accent"}
+          />
+        }
+      />
 
-      <section style={{ padding: "0 24px 32px", display: "grid", gap: 16 }}>
-        <article className="admin-card">
-          <h2>Sözleşme / mock</h2>
-          <p className="admin-description">
+      <div className={adminUiStyles.stack}>
+        <article className={adminUiStyles.section}>
+          <h2 className={adminUiStyles.sectionTitle}>Sözleşme / mock</h2>
+          <p className={adminUiStyles.sectionSubtitle}>
             İlham:{" "}
             <a
               href="https://github.com/odds-api/odds-api"
@@ -43,7 +42,7 @@ export default async function AdminOddsApiMockPage() {
             (`ODDS_API_MOCK=1`, OpenAPI snapshot). Fixture:{" "}
             <code>{DEFAULT_MOCK_FIXTURE_PATH}</code>
           </p>
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
+          <ul className="admin-result-list">
             <li>contractOk: {report.contractOk ? "true" : "false"}</li>
             <li>event_id: {report.eventId}</li>
             <li>winiqMatchId: {report.winiqMatchId}</li>
@@ -52,13 +51,13 @@ export default async function AdminOddsApiMockPage() {
             <li>oran sapması: {report.oranSapmasiCount}</li>
             <li>books: {report.bookmakerKeys.join(", ")}</li>
           </ul>
-          <p className="admin-description">{report.disclaimerTr}</p>
+          <p className={adminUiStyles.sectionSubtitle}>{report.disclaimerTr}</p>
         </article>
 
-        <article className="admin-card">
-          <h2>Oran sapması (mock)</h2>
+        <article className={adminUiStyles.section}>
+          <h2 className={adminUiStyles.sectionTitle}>Oran sapması (mock)</h2>
           {top.length ? (
-            <ul style={{ margin: 0, paddingLeft: 18 }}>
+            <ul className="admin-result-list">
               {top.map((row) => (
                 <li key={`${row.bookmaker}-${row.marketKey}-${row.selectionKey}-${row.line}`}>
                   <strong>{row.bookmaker}</strong> · {row.marketKey}/
@@ -73,19 +72,21 @@ export default async function AdminOddsApiMockPage() {
               ))}
             </ul>
           ) : (
-            <p className="admin-description">Mock örnekte oran sapması yok.</p>
+            <p className={adminUiStyles.sectionSubtitle}>
+              Mock örnekte oran sapması yok.
+            </p>
           )}
         </article>
 
-        <article className="admin-card">
-          <h2>Doğrulama</h2>
-          <p className="admin-description">
+        <article className={adminUiStyles.section}>
+          <h2 className={adminUiStyles.sectionTitle}>Doğrulama</h2>
+          <p className={adminUiStyles.sectionSubtitle}>
             <code>ODDS_API_MOCK=1 npm run test:odds-api-mock-v4</code>
             {" · "}
             <code>npm run test:odds-research</code>
           </p>
         </article>
-      </section>
+      </div>
     </PageShell>
   );
 }

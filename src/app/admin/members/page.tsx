@@ -1,4 +1,5 @@
 import { AdminMembersManager } from "@/components/admin-members-manager";
+import { AdminMetric, AdminPageHeader } from "@/components/admin-ui";
 import { PageShell } from "@/components/page-shell";
 import { requireAdmin } from "@/lib/auth-session";
 import { prisma } from "@/lib/prisma";
@@ -36,10 +37,26 @@ export default async function AdminMembersPage() {
 
   return (
     <PageShell>
-      <header className="topbar dashboard-topbar">
-        <div><p className="eyebrow">MEMBERSHIP CONTROL</p><h1>Üye yönetimi</h1><p className="subtitle">Kullanıcı erişimleri, paketler ve oturumlar tek merkezden yönetilir.</p></div>
-        <div className="member-actions"><a className="member-plan-link" href="/admin/members/preview?plan=BASIC">Üye arayüzlerini kontrol et</a><span className="mode-badge">ADMIN ONLY</span></div>
-      </header>
+      <AdminPageHeader
+        eyebrow="MEMBERSHIP CONTROL"
+        title="Üye yönetimi"
+        subtitle="Kullanıcı erişimleri, paketler ve oturumlar tek merkezden yönetilir."
+        actions={[
+          {
+            href: "/admin/members/preview?plan=BASIC",
+            label: "Üye arayüzlerini kontrol et",
+          },
+        ]}
+        metric={
+          <AdminMetric
+            value={members.length}
+            label={`${upgradeRequests.length} yükseltme bekliyor`}
+            tone={upgradeRequests.length > 0 ? "warn" : "accent"}
+          />
+        }
+      >
+        <span className="mode-badge">ADMIN ONLY</span>
+      </AdminPageHeader>
       <AdminMembersManager members={members.map((member) => ({
         id: member.id,
         name: member.name,

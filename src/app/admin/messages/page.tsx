@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { AdminMessageReply } from "@/components/admin-message-reply";
 import { AdminUpgradeInbox } from "@/components/admin-upgrade-inbox";
+import { AdminMetric, AdminPageHeader } from "@/components/admin-ui";
 import { PageShell } from "@/components/page-shell";
 import { prisma } from "@/lib/prisma";
 
@@ -78,19 +79,18 @@ export default async function AdminMessagesPage({
 
   return (
     <PageShell>
-      <header className="topbar dashboard-topbar">
-        <div>
-          <p className="eyebrow">GELEN KUTUSU</p>
-          <h1>Mesajlar ve yükseltme talepleri</h1>
-          <p className="subtitle">
-            Üye mesajları ile paket yükseltme talepleri tek ekranda.
-          </p>
-        </div>
-        <div className="message-admin-count">
-          <strong>{waitingCount + upgradeRequests.length}</strong>
-          <span>bekleyen iş</span>
-        </div>
-      </header>
+      <AdminPageHeader
+        eyebrow="GELEN KUTUSU"
+        title="Mesajlar ve yükseltme talepleri"
+        subtitle="Üye mesajları ile paket yükseltme talepleri tek ekranda."
+        metric={
+          <AdminMetric
+            value={waitingCount + upgradeRequests.length}
+            label="bekleyen iş"
+            tone={waitingCount + upgradeRequests.length > 0 ? "warn" : "accent"}
+          />
+        }
+      />
 
       <nav className="coupon-center-tabs" aria-label="Gelen kutusu sekmeleri">
         <Link

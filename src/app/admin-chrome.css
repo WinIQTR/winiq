@@ -121,3 +121,111 @@ html[data-theme="light"] .page-shell .primary-button,
 html:not([data-theme]) .page-shell .primary-button {
   color: #ffffff !important;
 }
+
+/* —— Shared admin content helpers (theme-safe) —— */
+.page-shell .admin-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.page-shell .admin-inline-form input,
+.page-shell .admin-inline-form select {
+  min-height: 40px;
+  min-width: 0;
+  flex: 1 1 160px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.page-shell .admin-inline-form button {
+  cursor: pointer;
+}
+
+.page-shell .admin-result-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.page-shell .admin-result-list li + li {
+  margin-top: 0.35rem;
+}
+
+.page-shell .admin-result-list span,
+.page-shell .admin-result-list div {
+  color: var(--secondary);
+}
+
+.page-shell .admin-code-block {
+  margin: 8px 0 0;
+  padding: 12px;
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-soft);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.page-shell .admin-card,
+.page-shell .players-panel {
+  min-width: 0;
+}
+
+.page-shell .admin-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+/* Membership preview switch — readable in both themes */
+.membership-preview-switch {
+  border-bottom-color: var(--border) !important;
+  background: color-mix(in srgb, var(--panel) 92%, transparent) !important;
+}
+
+.membership-preview-switch a {
+  border-color: var(--border) !important;
+  color: var(--secondary) !important;
+}
+
+.membership-preview-switch a.active {
+  border-color: rgba(59, 130, 246, 0.55) !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="light"] .membership-preview-switch,
+html:not([data-theme]) .membership-preview-switch {
+  background: rgba(255, 255, 255, 0.94) !important;
+}
+
+html[data-theme="light"] .membership-preview-switch a.active,
+html:not([data-theme]) .membership-preview-switch a.active {
+  color: #0b1f3a !important;
+}
+
+/* Dark theme: ensure page-shell headers stay light ink */
+html[data-theme="dark"] .page-shell .topbar h1,
+html[data-theme="dark"] .page-shell .dashboard-topbar h1,
+html[data-theme="dark"] .page-shell .admin-header h1 {
+  color: var(--text) !important;
+}
+
+html[data-theme="dark"] .page-shell .subtitle {
+  color: var(--secondary) !important;
+}
+
+html[data-theme="dark"] .page-shell .eyebrow {
+  color: #93c5fd !important;
+}

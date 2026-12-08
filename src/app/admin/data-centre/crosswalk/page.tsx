@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { AdminMetric, AdminPageHeader, adminUiStyles } from "@/components/admin-ui";
 import { PageShell } from "@/components/page-shell";
 import { requireAdmin } from "@/lib/auth-session";
 import { getEntityCrosswalk } from "@/lib/entity-crosswalk";
@@ -58,59 +57,55 @@ export default async function EntityCrosswalkAdminPage({
 
   return (
     <PageShell>
-      <header className="topbar dashboard-topbar">
-        <div>
-          <p className="eyebrow">VERİ</p>
-          <h1>Entity crosswalk</h1>
-          <p className="subtitle">
-            API-Football odaklı kimlik köprüsü — yerel seed + config overlay.
-            Toplu API refetch yok. Sürüm {registry.version} · {registry.size}{" "}
-            kayıt ({teamCount} takım · {competitions.length} lig).
-          </p>
-        </div>
-        <Link className="member-plan-link" href="/admin/data-centre">
-          ← Veri merkezi
-        </Link>
-      </header>
+      <AdminPageHeader
+        eyebrow="VERİ"
+        title="Entity crosswalk"
+        subtitle={`API-Football odaklı kimlik köprüsü — yerel seed + config overlay. Toplu API refetch yok. Sürüm ${registry.version}.`}
+        actions={[{ href: "/admin/data-centre", label: "← Veri merkezi" }]}
+        metric={
+          <AdminMetric
+            value={registry.size}
+            label={`${teamCount} takım · ${competitions.length} lig`}
+            tone="info"
+          />
+        }
+      />
 
-      <section style={{ padding: "0 24px 16px", display: "grid", gap: 16 }}>
-        <article className="admin-card">
-          <h2>İsim / alias ara</h2>
-          <p className="admin-description">
+      <div className={adminUiStyles.stack}>
+        <article className={adminUiStyles.section}>
+          <h2 className={adminUiStyles.sectionTitle}>İsim / alias ara</h2>
+          <p className={adminUiStyles.sectionSubtitle}>
             Reep tarzı normalizer: diakritik, FC/AS önekleri, soft alias.
           </p>
-          <form method="get" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <form method="get" className="admin-inline-form">
             <input
               name="q"
               defaultValue={q}
               placeholder="örn. Man Utd, Galatasaray, Süper Lig"
-              style={{ minWidth: 220, flex: 1 }}
             />
             <select name="kind" defaultValue={kind ?? ""}>
               <option value="">Tüm türler</option>
               <option value="team">Takım</option>
               <option value="competition">Lig</option>
             </select>
-            <button type="submit" className="member-plan-link">
+            <button type="submit" className={adminUiStyles.actionLink}>
               Ara
             </button>
           </form>
 
           {q && nameHits.length === 0 ? (
-            <p className="admin-description" style={{ marginTop: 12 }}>
-              Eşleşme yok.
-            </p>
+            <p className={adminUiStyles.sectionSubtitle}>Eşleşme yok.</p>
           ) : null}
 
           {nameHits.length > 0 ? (
-            <ul style={{ marginTop: 12, paddingLeft: 18 }}>
+            <ul className="admin-result-list">
               {nameHits.map((hit) => (
                 <li key={`${hit.entity.id}-${hit.matchedAs}`}>
                   <strong>{hit.entity.name}</strong>{" "}
-                  <span className="admin-description">
+                  <span>
                     ({hit.entity.kind} · skor {hit.score} · “{hit.matchedAs}”)
                   </span>
-                  <div className="admin-description">
+                  <div>
                     api_football={hit.entity.externalIds.api_football ?? "—"} ·
                     tm={hit.entity.externalIds.transfermarkt ?? "—"} · fbref=
                     {hit.entity.externalIds.fbref ?? "—"}
@@ -121,13 +116,13 @@ export default async function EntityCrosswalkAdminPage({
           ) : null}
         </article>
 
-        <article className="admin-card">
-          <h2>Provider ID çöz</h2>
-          <p className="admin-description">
+        <article className={adminUiStyles.section}>
+          <h2 className={adminUiStyles.sectionTitle}>Provider ID çöz</h2>
+          <p className={adminUiStyles.sectionSubtitle}>
             Bir kaynaktaki ID → api_football / diğer anahtarlar (batch resolve
             çekirdeği).
           </p>
-          <form method="get" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <form method="get" className="admin-inline-form">
             <select name="provider" defaultValue={providerRaw}>
               <option value="api_football">api_football</option>
               <option value="transfermarkt">transfermarkt</option>
@@ -141,57 +136,43 @@ export default async function EntityCrosswalkAdminPage({
               name="id"
               defaultValue={id}
               placeholder="örn. 645 veya 141"
-              style={{ minWidth: 140 }}
             />
             <select name="kind" defaultValue={kind ?? ""}>
               <option value="">Tür (ops.)</option>
               <option value="team">Takım</option>
               <option value="competition">Lig</option>
             </select>
-            <button type="submit" className="member-plan-link">
+            <button type="submit" className={adminUiStyles.actionLink}>
               Çöz
             </button>
           </form>
 
           {idHit && "entity" in idHit ? (
-            <div style={{ marginTop: 12 }}>
+            <div>
               <strong>{idHit.entity.name}</strong>
-              <pre
-                style={{
-                  marginTop: 8,
-                  padding: 12,
-                  overflow: "auto",
-                  fontSize: 13,
-                  background: "rgba(15, 23, 42, 0.04)",
-                  borderRadius: 8,
-                }}
-              >
+              <pre className="admin-code-block">
                 {JSON.stringify(idHit.entity.externalIds, null, 2)}
               </pre>
             </div>
           ) : null}
 
           {idHit && "error" in idHit ? (
-            <p className="admin-description" style={{ marginTop: 12 }}>
-              Sonuç: {idHit.error}
-            </p>
+            <p className={adminUiStyles.sectionSubtitle}>Sonuç: {idHit.error}</p>
           ) : null}
         </article>
 
-        <article className="admin-card">
-          <h2>Kapsanan ligler (seed)</h2>
-          <ul style={{ paddingLeft: 18 }}>
+        <article className={adminUiStyles.section}>
+          <h2 className={adminUiStyles.sectionTitle}>Kapsanan ligler (seed)</h2>
+          <ul className="admin-result-list">
             {competitions.map((c) => (
               <li key={c.id}>
                 {c.name}{" "}
-                <span className="admin-description">
-                  api_football={c.externalIds.api_football ?? "—"}
-                </span>
+                <span>api_football={c.externalIds.api_football ?? "—"}</span>
               </li>
             ))}
           </ul>
         </article>
-      </section>
+      </div>
     </PageShell>
   );
 }

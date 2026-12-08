@@ -50,7 +50,7 @@ export function SignalVsClassicInfographic({
   return (
     <section className={styles.panel} aria-label="WinIQ Classic vs Signal">
       <header className={styles.header}>
-        <div>
+        <div className={styles.headerMain}>
           <p className={styles.eyebrow}>ENGINE COMPARE</p>
           <h2>WinIQ Classic vs WinIQ Signal</h2>
           <p className={styles.subtitle}>

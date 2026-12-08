@@ -1,19 +1,20 @@
 .panel {
-  --panel-bg: #f7f9fc;
-  --panel-ink: #0f2744;
-  --panel-muted: #5b6f8a;
-  --panel-line: rgba(15, 39, 68, 0.1);
+  --panel-bg: var(--panel-soft);
+  --panel-ink: var(--text);
+  --panel-muted: var(--secondary);
+  --panel-line: var(--border);
   --neon: #31d996;
   --neon-soft: rgba(49, 217, 150, 0.16);
-  --navy: #12325a;
+  --navy: var(--text);
 
   border: 1px solid var(--panel-line);
   border-radius: 18px;
   padding: 22px 22px 16px;
   background:
     radial-gradient(circle at 100% 0%, var(--neon-soft), transparent 42%),
-    linear-gradient(180deg, #ffffff, var(--panel-bg));
+    var(--panel);
   color: var(--panel-ink);
+  min-width: 0;
 }
 
 .header {
@@ -22,11 +23,17 @@
   gap: 16px;
   align-items: flex-start;
   margin-bottom: 18px;
+  min-width: 0;
+}
+
+.headerMain {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .eyebrow {
   margin: 0 0 6px;
-  color: #3b82f6;
+  color: #60a5fa;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.14em;
@@ -34,9 +41,12 @@
 
 .header h2 {
   margin: 0 0 6px;
-  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 650;
   letter-spacing: -0.02em;
+  line-height: 1.25;
   color: var(--navy);
+  overflow-wrap: break-word;
 }
 
 .subtitle {
@@ -48,13 +58,17 @@
 }
 
 .deltaBadge {
-  flex-shrink: 0;
+  flex-shrink: 1;
+  max-width: min(100%, 16rem);
   padding: 10px 14px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.02em;
   border: 1px solid transparent;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: break-word;
 }
 
 .deltaUp {
@@ -75,13 +89,27 @@
   border-color: rgba(59, 130, 246, 0.28);
 }
 
+:global(html[data-theme="dark"]) .deltaUp {
+  color: #6ee7b7;
+}
+
+:global(html[data-theme="dark"]) .deltaDown {
+  color: #fda4af;
+}
+
+:global(html[data-theme="light"]) .eyebrow,
+:global(html:not([data-theme])) .eyebrow {
+  color: #1d4ed8;
+}
+
 .empty {
   margin: 0 0 16px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(15, 39, 68, 0.04);
+  background: var(--panel-soft);
   color: var(--panel-muted);
   font-size: 13px;
+  line-height: 1.45;
 }
 
 .lanes {
@@ -95,7 +123,7 @@
   padding: 16px;
   border-radius: 14px;
   border: 1px solid var(--panel-line);
-  background: #fff;
+  background: var(--panel-soft);
 }
 
 .laneSignal {
@@ -108,22 +136,26 @@
   flex-direction: column;
   gap: 4px;
   margin-bottom: 12px;
+  min-width: 0;
 }
 
 .laneHead small {
   color: var(--panel-muted);
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 .engineTag {
   display: inline-flex;
   width: fit-content;
+  max-width: 100%;
   padding: 5px 9px;
   border-radius: 999px;
-  background: rgba(18, 50, 90, 0.08);
+  background: rgba(59, 130, 246, 0.12);
   color: var(--navy);
   font-size: 11px;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .engineTagSignal {
@@ -131,11 +163,16 @@
   color: #066848;
 }
 
+:global(html[data-theme="dark"]) .engineTagSignal {
+  color: #6ee7b7;
+}
+
 .metric {
   display: block;
   margin: 0;
   font-size: clamp(1.8rem, 3vw, 2.35rem);
   letter-spacing: -0.04em;
+  line-height: 1.05;
   color: var(--navy);
 }
 
@@ -152,7 +189,7 @@
 .barTrack {
   height: 10px;
   border-radius: 999px;
-  background: rgba(15, 39, 68, 0.08);
+  background: color-mix(in srgb, var(--panel-muted) 18%, transparent);
   overflow: hidden;
   margin-bottom: 14px;
 }
@@ -196,6 +233,7 @@
   color: var(--panel-ink);
   font-size: 14px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .footer {
@@ -206,11 +244,17 @@
   margin-top: 14px;
   color: var(--panel-muted);
   font-size: 11px;
+  line-height: 1.4;
 }
 
 @media (max-width: 820px) {
   .header {
     flex-direction: column;
+  }
+
+  .deltaBadge {
+    max-width: 100%;
+    text-align: left;
   }
 
   .lanes {

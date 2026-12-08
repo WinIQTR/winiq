@@ -1,0 +1,300 @@
+/* Shared admin UI primitives — theme-aware via --mh-* / --text tokens.
+ * Neon CTA accents stay on --mh-neon-cta / green soft fills. */
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.pageHeaderMain {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #60a5fa;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 4px;
+  color: var(--text);
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  word-break: normal;
+  max-width: 100%;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 52rem;
+  color: var(--secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.actionLink,
+.actionLinkNeon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.actionLinkNeon {
+  border-color: rgba(49, 217, 150, 0.45);
+  background: rgba(49, 217, 150, 0.14);
+  color: #066848;
+}
+
+:global(html[data-theme="dark"]) .actionLinkNeon {
+  color: #6ee7b7;
+}
+
+.metricHighlight {
+  display: grid;
+  min-width: 120px;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(49, 217, 150, 0.35);
+  background: rgba(49, 217, 150, 0.1);
+  text-align: left;
+}
+
+.metricHighlight[data-tone="warn"] {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.metricHighlight[data-tone="info"] {
+  border-color: rgba(59, 130, 246, 0.35);
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.metricValue {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.metricHighlight[data-tone="accent"] .metricValue,
+.metricHighlight:not([data-tone]) .metricValue {
+  color: #059669;
+}
+
+:global(html[data-theme="dark"]) .metricHighlight[data-tone="accent"] .metricValue,
+:global(html[data-theme="dark"]) .metricHighlight:not([data-tone]) .metricValue {
+  color: #6ee7b7;
+}
+
+.metricHighlight[data-tone="warn"] .metricValue {
+  color: #d97706;
+}
+
+:global(html[data-theme="dark"]) .metricHighlight[data-tone="warn"] .metricValue {
+  color: #fbbf24;
+}
+
+.metricHighlight[data-tone="info"] .metricValue {
+  color: #2563eb;
+}
+
+:global(html[data-theme="dark"]) .metricHighlight[data-tone="info"] .metricValue {
+  color: #93c5fd;
+}
+
+.metricLabel {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.section {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.sectionSubtitle {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.note {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--panel-soft);
+  color: var(--secondary);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.note strong {
+  color: var(--text);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  min-width: 0;
+}
+
+.card h2,
+.cardTitle {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.cardDesc {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.listTable {
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: auto;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.listRow {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.875rem;
+  min-width: 0;
+}
+
+.listRow:last-child {
+  border-bottom: 0;
+}
+
+.listHeader {
+  color: var(--secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--panel-soft);
+}
+
+:global(html[data-theme="light"]) .eyebrow,
+:global(html:not([data-theme])) .eyebrow {
+  color: #1d4ed8;
+}
+
+:global(html[data-theme="light"]) .title,
+:global(html:not([data-theme])) .title,
+:global(html[data-theme="light"]) .sectionTitle,
+:global(html:not([data-theme])) .sectionTitle,
+:global(html[data-theme="light"]) .cardTitle,
+:global(html:not([data-theme])) .cardTitle,
+:global(html[data-theme="light"]) .card h2,
+:global(html:not([data-theme])) .card h2 {
+  color: #0b1f3a;
+}
+
+@media (max-width: 860px) {
+  .pageHeader {
+    flex-direction: column;
+  }
+
+  .title {
+    font-size: 1.35rem;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .metricHighlight {
+    width: 100%;
+  }
+}

@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { AdminMetric, AdminPageHeader, adminUiStyles } from "@/components/admin-ui";
 import { PageShell } from "@/components/page-shell";
 import { VaepInsightPanel } from "@/components/vaep-insight-panel";
 import { requireAdmin } from "@/lib/auth-session";
@@ -28,24 +27,24 @@ export default async function AdminVaepFoundationPage() {
 
   return (
     <PageShell>
-      <header className="topbar dashboard-topbar">
-        <div>
-          <p className="eyebrow">VERİ</p>
-          <h1>VAEP / xT foundation</h1>
-          <p className="subtitle">
-            socceraction-inspired offline StatsBomb → SPADL → foundation xT.
-            API-Football kotası kullanılmaz. Canlı maçlara uydurma skor yok.
-          </p>
-        </div>
-        <Link className="member-plan-link" href="/admin/data-centre">
-          ← Veri merkezi
-        </Link>
-      </header>
+      <AdminPageHeader
+        eyebrow="VERİ"
+        title="VAEP / xT foundation"
+        subtitle="socceraction-inspired offline StatsBomb → SPADL → foundation xT. API-Football kotası kullanılmaz. Canlı maçlara uydurma skor yok."
+        actions={[{ href: "/admin/data-centre", label: "← Veri merkezi" }]}
+        metric={
+          <AdminMetric
+            value={report.spadlCount}
+            label={`SPADL · +ΔxT ${report.xt.totalPositiveDelta.toFixed(3)}`}
+            tone="info"
+          />
+        }
+      />
 
-      <section style={{ padding: "0 24px 32px", display: "grid", gap: 16 }}>
-        <article className="admin-card">
-          <h2>Adapter notu</h2>
-          <p className="admin-description">
+      <div className={adminUiStyles.stack}>
+        <article className={adminUiStyles.section}>
+          <h2 className={adminUiStyles.sectionTitle}>Adapter notu</h2>
+          <p className={adminUiStyles.sectionSubtitle}>
             Kaynak ilham:{" "}
             <a
               href="https://github.com/ML-KULeuven/socceraction"
@@ -58,19 +57,19 @@ export default async function AdminVaepFoundationPage() {
             foundation grid + çevrimdışı örnek pipeline. VAEP skor modeli{" "}
             <strong>foundation_pending</strong>. Sofascore/Understat scrape yok.
           </p>
-          <p className="admin-description">
+          <p className={adminUiStyles.sectionSubtitle}>
             Örnek dosya: <code>{samplePossessionPath()}</code>
           </p>
         </article>
 
-        <article className="admin-card">
-          <h2>Offline örnek özeti</h2>
-          <p className="admin-description">
+        <article className={adminUiStyles.section}>
+          <h2 className={adminUiStyles.sectionTitle}>Offline örnek özeti</h2>
+          <p className={adminUiStyles.sectionSubtitle}>
             {sample.label} · {sample.sampleId} · events {sample.events.length} →
             SPADL {report.spadlCount} · +ΔxT {report.xt.totalPositiveDelta.toFixed(4)}{" "}
             · VAEP {report.vaep.status}
           </p>
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
+          <ul className="admin-result-list">
             {[...typeCounts.entries()]
               .sort((a, b) => b[1] - a[1])
               .map(([type, count]) => (
@@ -83,7 +82,7 @@ export default async function AdminVaepFoundationPage() {
 
         <VaepInsightPanel insight={demoInsight} locale="tr" />
         <VaepInsightPanel insight={liveGate} locale="tr" />
-      </section>
+      </div>
     </PageShell>
   );
 }

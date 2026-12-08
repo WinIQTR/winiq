@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "@/components/admin-ui";
 import { OddsResearchBoardView } from "@/components/odds-research-board";
 import { PageShell } from "@/components/page-shell";
 import { requireAdmin } from "@/lib/auth-session";
@@ -54,6 +55,11 @@ export default async function AdminOddsResearchPage({
 
   return (
     <PageShell>
+      <AdminPageHeader
+        eyebrow="ORAN · ARAŞTIRMA"
+        title="Oran Araştırması"
+        subtitle="Lig, tarih ve pazar filtreleriyle oran sapması ve kaçırma vurguları."
+      />
       <OddsResearchBoardView
         board={board}
         title="Oran Araştırması"

@@ -2,27 +2,38 @@
   display: grid;
   gap: 16px;
   padding: 0 0 28px;
+  min-width: 0;
 }
 
 .back {
   align-self: start;
-  color: #2563eb;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .lockCard {
   display: grid;
   gap: 10px;
-  border: 1px solid #dbe7f5;
+  border: 1px solid var(--border);
   border-radius: 18px;
   padding: 18px 20px;
-  background: linear-gradient(180deg, #f8fbff, #fff);
+  background: var(--panel);
+  min-width: 0;
 }
 
 .lockCard p {
   margin: 0;
-  color: #2563eb;
+  color: #60a5fa;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -30,16 +41,24 @@
 
 .lockCard h2 {
   margin: 4px 0 0;
-  color: #0b1f3a;
-  font-size: 1.6rem;
+  color: var(--text);
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
 .lockCard span,
 .lockCard > p:last-child {
-  color: #64748b;
+  color: var(--secondary);
   font-size: 0.88rem;
   letter-spacing: 0;
   font-weight: 500;
+  line-height: 1.45;
+}
+
+:global(html[data-theme="light"]) .lockCard p,
+:global(html:not([data-theme])) .lockCard p {
+  color: #1d4ed8;
 }
 
 .compare {
@@ -51,15 +70,16 @@
 .snapshot {
   display: grid;
   gap: 6px;
-  border: 1px solid #dbe7f5;
+  border: 1px solid var(--border);
   border-radius: 18px;
   padding: 18px;
-  background: #fff;
+  background: var(--panel);
+  min-width: 0;
 }
 
 .snapshot p {
   margin: 0;
-  color: #64748b;
+  color: var(--secondary);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -68,21 +88,27 @@
   color: #059669;
   font-size: clamp(2rem, 4vw, 2.8rem);
   line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+:global(html[data-theme="dark"]) .snapshot strong {
+  color: #6ee7b7;
 }
 
 .snapshot span,
 .snapshot small {
-  color: #475569;
+  color: var(--secondary);
   font-size: 0.84rem;
+  line-height: 1.4;
 }
 
 .pendingSlot {
   border-style: dashed;
-  background: #f8fafc;
+  background: var(--panel-soft);
 }
 
 .pendingSlot strong {
-  color: #94a3b8;
+  color: var(--muted);
 }
 
 .grid {
@@ -95,27 +121,30 @@
 .bandGrid article {
   display: grid;
   gap: 4px;
-  border: 1px solid #dbe7f5;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px;
-  background: #fff;
+  background: var(--panel);
+  min-width: 0;
 }
 
 .grid span,
 .bandGrid span {
-  color: #64748b;
+  color: var(--secondary);
   font-size: 0.74rem;
 }
 
 .grid strong,
 .bandGrid strong {
-  color: #0b1f3a;
-  font-size: 1.35rem;
+  color: var(--text);
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .grid small,
 .bandGrid small {
-  color: #64748b;
+  color: var(--secondary);
   font-size: 0.74rem;
 }
 
@@ -126,13 +155,16 @@
 
 .bands header h3 {
   margin: 0;
-  color: #0b1f3a;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 650;
 }
 
 .bands header p {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--secondary);
   font-size: 0.86rem;
+  line-height: 1.45;
 }
 
 .bandGrid {
@@ -142,22 +174,23 @@
 }
 
 .empty {
-  border: 1px dashed #c7d7ea;
+  border: 1px dashed var(--border);
   border-radius: 16px;
   padding: 24px;
-  background: #f8fbff;
+  background: var(--panel-soft);
   text-align: center;
 }
 
 .empty strong {
   display: block;
   margin-bottom: 6px;
-  color: #0b1f3a;
+  color: var(--text);
 }
 
 .empty p {
   margin: 0;
-  color: #64748b;
+  color: var(--secondary);
+  line-height: 1.5;
 }
 
 .weekly {
@@ -167,13 +200,16 @@
 
 .weekly header h3 {
   margin: 0;
-  color: #0b1f3a;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 650;
 }
 
 .weekly header p {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--secondary);
   font-size: 0.86rem;
+  line-height: 1.45;
 }
 
 .weekList {
@@ -189,20 +225,22 @@
   grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.9fr);
   gap: 12px;
   align-items: center;
-  border: 1px solid #dbe7f5;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--panel);
+  min-width: 0;
 }
 
 .weekLabel strong {
   display: block;
-  color: #0b1f3a;
+  color: var(--text);
   font-size: 0.92rem;
+  overflow-wrap: break-word;
 }
 
 .weekLabel span {
-  color: #64748b;
+  color: var(--secondary);
   font-size: 0.74rem;
 }
 
@@ -210,24 +248,26 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  min-width: 0;
 }
 
 .weekRates div {
   display: grid;
   gap: 2px;
-  border: 1px solid #e8f0fa;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 8px 10px;
-  background: #fbfdff;
+  background: var(--panel-soft);
+  min-width: 0;
 }
 
 .weekRates small {
-  color: #64748b;
+  color: var(--secondary);
   font-size: 0.68rem;
 }
 
 .weekRates b {
-  color: #0b1f3a;
+  color: var(--text);
   font-size: 1.05rem;
 }
 
@@ -246,11 +286,23 @@
 }
 
 .trendFlat {
-  color: #64748b;
+  color: var(--secondary);
 }
 
 .trendNew {
   color: #2563eb;
+}
+
+:global(html[data-theme="dark"]) .trendUp {
+  color: #6ee7b7;
+}
+
+:global(html[data-theme="dark"]) .trendDown {
+  color: #fda4af;
+}
+
+:global(html[data-theme="dark"]) .trendNew {
+  color: #93c5fd;
 }
 
 @media (max-width: 900px) {

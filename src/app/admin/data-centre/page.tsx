@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AdminPageHeader, adminUiStyles } from "@/components/admin-ui";
 import { PageShell } from "@/components/page-shell";
 import { requireAdmin } from "@/lib/auth-session";
 
@@ -31,20 +32,18 @@ export default async function AdminDataCentrePage() {
 
   return (
     <PageShell>
-      <header className="topbar dashboard-topbar">
-        <div>
-          <p className="eyebrow">VERİ</p>
-          <h1>Veri merkezi</h1>
-          <p className="subtitle">Fikstür, takım, oyuncu ve kapsam — tek giriş.</p>
-        </div>
-      </header>
+      <AdminPageHeader
+        eyebrow="VERİ"
+        title="Veri merkezi"
+        subtitle="Fikstür, takım, oyuncu ve kapsam — tek giriş."
+      />
 
-      <section className="admin-grid" style={{ padding: "0 24px 32px" }}>
+      <section className={adminUiStyles.cardGrid} aria-label="Veri merkezi bağlantıları">
         {links.map((item) => (
-          <article className="admin-card" key={item.href}>
-            <h2>{item.title}</h2>
-            <p className="admin-description">{item.desc}</p>
-            <Link className="member-plan-link" href={item.href}>
+          <article className={adminUiStyles.card} key={item.href}>
+            <h2 className={adminUiStyles.cardTitle}>{item.title}</h2>
+            <p className={adminUiStyles.cardDesc}>{item.desc}</p>
+            <Link className={adminUiStyles.actionLink} href={item.href}>
               Aç →
             </Link>
           </article>

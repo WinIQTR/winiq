@@ -1,29 +1,29 @@
 .workspace { display: grid; gap: 18px; }
-.panel { padding: 22px; border: 1px solid #273b58; border-radius: 18px; background: #101d32; }
-.panel h2 { margin: 0 0 5px; }
-.panel p { margin: 0 0 18px; color: #86a2c6; }
-.message { padding: 13px 16px; border: 1px solid #2c70d7; border-radius: 12px; background: #112d56; color: #b9d7ff; }
+.panel { padding: 22px; border: 1px solid var(--border); border-radius: 18px; background: var(--panel); color: var(--text); min-width: 0; }
+.panel h2 { margin: 0 0 5px; color: var(--text); font-size: 1.12rem; font-weight: 650; letter-spacing: -0.02em; }
+.panel p { margin: 0 0 18px; color: var(--secondary); }
+.message { padding: 13px 16px; border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 12px; background: rgba(37, 99, 235, 0.12); color: var(--text); }
 .createForm, .accessForm { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
-.createForm label, .accessForm label { display: grid; gap: 6px; color: #9fb8d8; font-size: 12px; font-weight: 800; }
-.createForm input, .createForm select, .accessForm input, .accessForm select, .securityActions input { min-height: 42px; padding: 0 11px; border: 1px solid #2b4262; border-radius: 9px; background: #09172a; color: white; }
+.createForm label, .accessForm label { display: grid; gap: 6px; color: var(--secondary); font-size: 12px; font-weight: 800; }
+.createForm input, .createForm select, .accessForm input, .accessForm select, .securityActions input { min-height: 42px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-soft); color: var(--text); }
 .createForm button, .accessForm button, .securityActions button { min-height: 42px; padding: 0 14px; border: 0; border-radius: 9px; background: #2864e8; color: white; font-weight: 800; cursor: pointer; }
 .createForm button:disabled, .accessForm button:disabled, .securityActions button:disabled { opacity: .55; }
 .wide { grid-column: span 2; }
 .memberList { display: grid; gap: 12px; }
-.memberCard { display: grid; gap: 14px; padding: 17px; border: 1px solid #243a58; border-radius: 14px; background: #0b192d; }
-.identity { display: grid; gap: 4px; }
-.identity span, .identity small { color: #86a2c6; }
+.memberCard { display: grid; gap: 14px; padding: 17px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-soft); min-width: 0; }
+.identity { display: grid; gap: 4px; color: var(--text); }
+.identity span, .identity small { color: var(--secondary); }
 .securityActions { display: flex; gap: 9px; }
 .securityActions input { flex: 1; }
 .securityActions button:last-child { background: #31445e; }
 .empty { margin: 0 !important; }
 .priceGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.priceCard { display: grid; gap: 10px; padding: 15px; border: 1px solid #243a58; border-radius: 13px; background: #0b192d; }
-.priceCard label, .requestForm label { display: grid; gap: 6px; color: #9fb8d8; font-size: 12px; font-weight: 800; }
-.priceCard input, .requestForm input, .requestForm select { min-height: 42px; padding: 0 11px; border: 1px solid #2b4262; border-radius: 9px; background: #09172a; color: white; }
+.priceCard { display: grid; gap: 10px; padding: 15px; border: 1px solid var(--border); border-radius: 13px; background: var(--panel-soft); min-width: 0; color: var(--text); }
+.priceCard label, .requestForm label { display: grid; gap: 6px; color: var(--secondary); font-size: 12px; font-weight: 800; }
+.priceCard input, .requestForm input, .requestForm select { min-height: 42px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel); color: var(--text); }
 .priceCard button, .requestForm button { min-height: 42px; padding: 0 14px; border: 0; border-radius: 9px; background: #2864e8; color: white; font-weight: 800; cursor: pointer; }
 .requestList { display: grid; gap: 12px; }
-.requestCard { display: grid; grid-template-columns: minmax(220px, .8fr) 2fr; gap: 15px; padding: 17px; border: 1px solid #284263; border-radius: 14px; background: #0b192d; }
+.requestCard { display: grid; grid-template-columns: minmax(220px, .8fr) 2fr; gap: 15px; padding: 17px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-soft); min-width: 0; color: var(--text); }
 .requestCard p { margin: 7px 0 0; }
 .requestForm { display: grid; grid-template-columns: 0.9fr 1fr 1fr auto auto auto; align-items: end; gap: 9px; }
 .requestForm button:nth-of-type(2) { background: #31445e; }
@@ -36,30 +36,41 @@
 /* V6.8 premium/minimal membership administration */
 .memberPlanBadge { display: inline-flex; width: fit-content; margin-top: 7px; padding: 5px 8px; border: 1px solid rgb(96 165 250 / 30%); border-radius: 999px; background: rgb(37 99 235 / 12%); color: #9fc5ff; font-size: 12px; }
 .workspace { gap: 16px; }
-.panel { position: relative; overflow: hidden; padding: 24px; border-color: rgba(112, 157, 222, .2); background: radial-gradient(circle at 100% 0, rgba(62, 129, 239, .09), transparent 34%), linear-gradient(145deg, #101f36, #09182b); box-shadow: inset 0 1px rgba(255,255,255,.04), 0 18px 45px rgba(0,0,0,.16); }
+.panel { position: relative; overflow: hidden; padding: 24px; border-color: var(--border); background: var(--panel); box-shadow: none; }
 .panel::before { content:""; position:absolute; inset:0 auto auto 24px; width:64px; height:2px; background:linear-gradient(90deg,#4f8cff,transparent); }
-.panel h2 { font-size:1.12rem; font-weight:650; letter-spacing:-.02em; }
-.panel p { font-size:.84rem; line-height:1.55; }
-.memberCard,.priceCard,.requestCard { border-color:rgba(105,151,215,.18); background:rgba(5,19,36,.58); box-shadow:inset 0 1px rgba(255,255,255,.025); }
-.memberCard:hover,.priceCard:hover,.requestCard:hover { border-color:rgba(79,140,255,.4); }
-.heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
-.eyebrow { color:#6daaff; font-size:.68rem; font-weight:900; letter-spacing:.11em; }
-.paymentCount { flex:0 0 auto; border:1px solid rgb(52 211 153 / 32%); border-radius:999px; padding:7px 10px; background:rgb(16 185 129 / 10%); color:#6ee7b7; font-size:.72rem; font-weight:900; }
+.panel h2 { font-size:1.12rem; font-weight:650; letter-spacing:-.02em; color: var(--text); }
+.panel p { font-size:.84rem; line-height:1.55; color: var(--secondary); }
+.memberCard,.priceCard,.requestCard { border-color: var(--border); background: var(--panel-soft); box-shadow: none; }
+.memberCard:hover,.priceCard:hover,.requestCard:hover { border-color: rgba(79,140,255,.4); }
+.heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; min-width: 0; }
+.eyebrow { color:#60a5fa; font-size:.68rem; font-weight:900; letter-spacing:.11em; }
+.paymentCount { flex:0 0 auto; border:1px solid rgb(52 211 153 / 32%); border-radius:999px; padding:7px 10px; background:rgb(16 185 129 / 10%); color:#059669; font-size:.72rem; font-weight:900; }
 .paymentGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
-.paymentGrid article { display:grid; min-width:0; gap:12px; padding:16px; border:1px solid #29415f; border-radius:14px; background:#08182c; }
+.paymentGrid article { display:grid; min-width:0; gap:12px; padding:16px; border:1px solid var(--border); border-radius:14px; background: var(--panel-soft); color: var(--text); }
 .paymentGrid article>div { display:grid; gap:4px; }
-.paymentGrid b { color:#eff6ff; font-size:1rem; }
-.paymentGrid span,.paymentGrid small { color:#7891b0; font-size:.72rem; overflow-wrap:anywhere; }
+.paymentGrid b { color: var(--text); font-size:1rem; }
+.paymentGrid span,.paymentGrid small { color: var(--secondary); font-size:.72rem; overflow-wrap:anywhere; }
 .paymentGrid strong { width:fit-content; border-radius:999px; padding:5px 8px; font-size:.62rem; letter-spacing:.06em; }
 .paymentActive { border-color:rgb(52 211 153 / 34%)!important; }
-.paymentActive strong { background:rgb(16 185 129 / 14%); color:#6ee7b7; }
-.paymentWaiting strong { background:rgb(245 158 11 / 14%); color:#fcd34d; }
-.paymentFlow { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:14px; padding:13px; border-radius:12px; background:rgb(5 18 34 / 62%); color:#91a8c5; font-size:.74rem; }
+.paymentActive strong { background:rgb(16 185 129 / 14%); color:#059669; }
+.paymentWaiting strong { background:rgb(245 158 11 / 14%); color:#d97706; }
+.paymentFlow { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:14px; padding:13px; border-radius:12px; background: var(--panel-soft); color: var(--secondary); font-size:.74rem; border: 1px solid var(--border); }
 .paymentFlow span { display:flex; align-items:center; gap:7px; }
-.paymentFlow b { display:grid; width:22px; height:22px; place-items:center; border-radius:7px; background:rgb(37 99 235 / 20%); color:#9fc5ff; }
-.paymentFlow i { color:#3e5d82; font-style:normal; }
+.paymentFlow b { display:grid; width:22px; height:22px; place-items:center; border-radius:7px; background:rgb(37 99 235 / 20%); color:#2563eb; }
+.paymentFlow i { color: var(--muted); font-style:normal; }
 @media (max-width:900px) { .paymentGrid{grid-template-columns:1fr;} .paymentFlow{align-items:stretch;flex-direction:column}.paymentFlow i{display:none} }
-.createForm input,.createForm select,.accessForm input,.accessForm select,.securityActions input,.priceCard input,.requestForm input { border-color:rgba(103,148,211,.25); background:#07162a; transition:border-color .18s,box-shadow .18s; }
+.createForm input,.createForm select,.accessForm input,.accessForm select,.securityActions input,.priceCard input,.requestForm input { border-color: var(--border); background: var(--panel-soft); color: var(--text); transition:border-color .18s,box-shadow .18s; }
+:global(html[data-theme="dark"]) .paymentCount,
+:global(html[data-theme="dark"]) .paymentActive strong { color:#6ee7b7; }
+:global(html[data-theme="dark"]) .paymentWaiting strong { color:#fcd34d; }
+:global(html[data-theme="dark"]) .paymentFlow b { color:#9fc5ff; }
+:global(html[data-theme="dark"]) .panel::before { opacity: 1; }
+:global(html[data-theme="light"]) .panel::before,
+:global(html:not([data-theme])) .panel::before { opacity: 0.55; }
+:global(html[data-theme="light"]) .eyebrow,
+:global(html:not([data-theme])) .eyebrow { color:#1d4ed8; }
+:global(html[data-theme="light"]) .memberPlanBadge,
+:global(html:not([data-theme])) .memberPlanBadge { color:#1d4ed8; }
 .createForm input:focus,.createForm select:focus,.accessForm input:focus,.accessForm select:focus,.priceCard input:focus,.requestForm input:focus { outline:0; border-color:#4f8cff; box-shadow:0 0 0 3px rgba(79,140,255,.12); }
 .createForm button,.accessForm button,.securityActions button,.priceCard button,.requestForm button { border-radius:10px; background:linear-gradient(135deg,#3475ef,#2455c9); box-shadow:0 8px 20px rgba(24,78,183,.18); }
 
