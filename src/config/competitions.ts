@@ -21,9 +21,11 @@ export type TargetCompetition = {
  * V1 COMPETITION SCOPE = günlük maç listesi kapsamı
  *
  * Gün görünümü (Önerilen · Tümü) bu listedeki liglerin
- * o İstanbul günündeki TÜM maçlarını eksiksiz gösterir:
- * İngiltere · İspanya · Türkiye · İtalya · Fransa · Almanya
- * · Şampiyonlar Ligi · Avrupa Ligi · Konferans Ligi.
+ * o İstanbul günündeki TÜM maçlarını eksiksiz gösterir.
+ *
+ * Chip order (first → last):
+ * EPL → La Liga → Bundesliga → Serie A → Ligue 1 →
+ * Süper Lig → UCL → UEL → UECL
  *
  * Yeni bir lig eklemek gerektiğinde importer / prediction /
  * learning dosyalarına dokunmak yerine yalnızca bu listeye
@@ -76,22 +78,22 @@ export const TARGET_COMPETITIONS:
 },
 
   {
-    apiId: 203,
+    apiId: 78,
 
     name:
-      "Süper Lig",
+      "Bundesliga",
 
     shortName:
-      "TUR",
+      "GER",
 
     country:
-      "Türkiye",
+      "Germany",
 
     kind:
       "DOMESTIC_LEAGUE",
 
     priority:
-      2,
+      3,
 
     enabled:
       true,
@@ -113,7 +115,7 @@ export const TARGET_COMPETITIONS:
       "DOMESTIC_LEAGUE",
 
     priority:
-      3,
+      4,
 
     enabled:
       true,
@@ -142,22 +144,22 @@ export const TARGET_COMPETITIONS:
 },
 
   {
-    apiId: 78,
+    apiId: 203,
 
     name:
-      "Bundesliga",
+      "Süper Lig",
 
     shortName:
-      "GER",
+      "TUR",
 
     country:
-      "Germany",
+      "Türkiye",
 
     kind:
       "DOMESTIC_LEAGUE",
 
     priority:
-      4,
+      6,
 
     enabled:
       true,
@@ -179,7 +181,7 @@ export const TARGET_COMPETITIONS:
       "EUROPEAN_CUP",
 
     priority:
-      5,
+      7,
 
     enabled:
       true,
@@ -201,7 +203,7 @@ export const TARGET_COMPETITIONS:
       "EUROPEAN_CUP",
 
     priority:
-      6,
+      8,
 
     enabled:
       true,
@@ -223,7 +225,7 @@ export const TARGET_COMPETITIONS:
       "EUROPEAN_CUP",
 
     priority:
-      7,
+      9,
 
     enabled:
       true,
@@ -246,6 +248,10 @@ export const ACTIVE_COMPETITIONS =
         left.priority -
         right.priority,
     );
+
+/** Default selected league for member hubs / directory chips (Premier League). */
+export const DEFAULT_COMPETITION_API_ID =
+  ACTIVE_COMPETITIONS[0]?.apiId ?? 39;
 
 export const ACTIVE_COMPETITION_API_IDS =
   ACTIVE_COMPETITIONS.map(
@@ -308,4 +314,21 @@ export function getEuropeanCompetitions():
         "EUROPEAN_CUP",
     )
   );
+}
+
+/** Sort DB league rows to match ACTIVE_COMPETITIONS chip order. */
+export function sortLeaguesByCompetitionPriority<
+  T extends { apiId: number; name: string },
+>(leagues: T[]): T[] {
+  const order = new Map(
+    ACTIVE_COMPETITIONS.map((item, index) => [item.apiId, index]),
+  );
+  return [...leagues].sort((left, right) => {
+    const leftRank = order.get(left.apiId);
+    const rightRank = order.get(right.apiId);
+    if (leftRank != null && rightRank != null) return leftRank - rightRank;
+    if (leftRank != null) return -1;
+    if (rightRank != null) return 1;
+    return left.name.localeCompare(right.name, "tr");
+  });
 }
