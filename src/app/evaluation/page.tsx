@@ -1,12 +1,10 @@
 import { AdminPerformanceTabs } from "@/components/admin-performance-tabs";
+import { AdminMetric, AdminPageHeader } from "@/components/admin-ui";
 import { PageShell } from "@/components/page-shell";
-import type { CSSProperties } from "react";
 import { PredictionHistoryWorkspace } from "@/components/prediction-history-workspace";
+import { ACTIVE_SEASON_LABEL, ACTIVE_SEASON_YEAR } from "@/config/season";
+import { formatLeagueDisplayLabel } from "@/lib/league-display-label";
 import { evaluatePredictions } from "@/lib/prediction-evaluation";
-import {
-  ACTIVE_SEASON_LABEL,
-  ACTIVE_SEASON_YEAR,
-} from "@/config/season";
 import {
   buildPredictionAuditReport,
   softPredictionsToOneXTwo,
@@ -25,10 +23,6 @@ function formatSignedPercentage(value: number): string {
   return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
 }
 
-function formatOdds(value: number | null): string {
-  return value === null ? "—" : value.toFixed(2);
-}
-
 function formatMarketName(value: string): string {
   return value
     .replace(/^Home Team Goals/i, "Ev Sahibi Takım Golleri")
@@ -44,7 +38,6 @@ function formatMarketName(value: string): string {
 
 function getCalibrationClass(gap: number): string {
   const absoluteGap = Math.abs(gap);
-
   if (absoluteGap <= 5) return styles.calibrationGood;
   if (absoluteGap <= 10) return styles.calibrationMedium;
   return styles.calibrationPoor;
@@ -60,36 +53,19 @@ export default async function EvaluationPage() {
   const settledBuckets = summary.probabilityBuckets.filter(
     (bucket) => bucket.settledPredictions > 0,
   );
-  const weightedCalibrationGap = settledBuckets.length > 0
-    ? settledBuckets.reduce(
-        (total, bucket) =>
-          total + Math.abs(bucket.calibrationGap) * bucket.settledPredictions,
-        0,
-      ) / settledBuckets.reduce(
-        (total, bucket) => total + bucket.settledPredictions,
-        0,
-      )
-    : 0;
-  const bestMarket = [...summary.marketPerformance]
-    .filter((market) => market.settledPredictions > 0)
-    .sort((left, right) =>
-      right.accuracy - left.accuracy ||
-      right.settledPredictions - left.settledPredictions,
-    )[0] ?? null;
-  const modelHealth = summary.settledPredictions < 30
-    ? "VERİ BİRİKİYOR"
-    : summary.accuracy >= 65
-      ? "GÜÇLÜ"
-      : summary.accuracy >= 52
-        ? "DENGELİ"
-        : "GELİŞTİRİLMELİ";
-  const modelHealthTone = summary.settledPredictions < 30
-    ? styles.healthStable
-    : summary.accuracy >= 65
-      ? styles.healthStrong
-      : summary.accuracy >= 52
-        ? styles.healthStable
-        : styles.healthReview;
+  const weightedCalibrationGap =
+    settledBuckets.length > 0
+      ? settledBuckets.reduce(
+          (total, bucket) =>
+            total + Math.abs(bucket.calibrationGap) * bucket.settledPredictions,
+          0,
+        ) /
+        settledBuckets.reduce(
+          (total, bucket) => total + bucket.settledPredictions,
+          0,
+        )
+      : 0;
+
   const auditRows = softPredictionsToOneXTwo(
     predictions.map((prediction) => ({
       matchId: prediction.matchId,
@@ -139,51 +115,37 @@ export default async function EvaluationPage() {
   const formatBrier = (value: number | null) =>
     value === null ? "—" : value.toFixed(4);
 
+  const kickoffRate = formatRate(track.loggedBeforeKickoffRate);
+  const hitRate = formatRate(track.hitRate);
+  const clvRaw =
+    track.clv.meanRawClvPct === null
+      ? "—"
+      : `${track.clv.meanRawClvPct.toFixed(2)}%`;
+  const clvDevig =
+    track.clv.meanDeVigClvPct === null
+      ? "—"
+      : `${track.clv.meanDeVigClvPct.toFixed(2)}%`;
+  const valueFlagsLabel = `${track.liveValueFlags}/${track.replayValueFlags}`;
+
   return (
     <PageShell>
       <main className={styles.page}>
         <AdminPerformanceTabs active="model" />
-        <header className={styles.hero}>
-          <div className={styles.headerCopy}>
-            <p className={styles.eyebrow}>
-              ÜRETİM ARŞİVİ • {ACTIVE_SEASON_LABEL}
-            </p>
-            <h1 className={styles.title}>Model performansı</h1>
-            <p className={styles.subtitle}>
-              Yayımlanmış tahminlerin gerçek maç sonuçlarına göre doğrulanmış,
-              sade ve karşılaştırılabilir performans merkezi. Yalnızca maçtan
-              önce arşivlenen {ACTIVE_SEASON_LABEL} kayıtları kullanılır.
-            </p>
-            <div className={styles.heroChips}>
-              <span>%20 ML / %80 POISSON</span>
-              <span>{uniqueMatches} SONUÇLANMIŞ MAÇ</span>
-              <span>DEĞİŞMEZ ARŞİV</span>
-            </div>
-          </div>
 
-          {hasHistoricalData ? (
-            <aside className={`${styles.healthCard} ${modelHealthTone}`}>
-              <div
-                className={styles.accuracyRing}
-                style={{ "--accuracy": `${summary.accuracy * 3.6}deg` } as CSSProperties}
-              >
-                <div>
-                  <strong>{formatPercentage(summary.accuracy)}</strong>
-                  <span>BAŞARI</span>
-                </div>
-              </div>
-              <div className={styles.healthCopy}>
-                <span>MODEL SAĞLIĞI</span>
-                <strong>{modelHealth}</strong>
-                <small>
-                  {summary.wonPredictions} kazandı · {summary.lostPredictions} kaybetti
-                </small>
-              </div>
-            </aside>
-          ) : (
-            <span className={styles.modeBadge}>{ACTIVE_SEASON_LABEL} ARŞİVİ</span>
-          )}
-        </header>
+        <AdminPageHeader
+          eyebrow={`WINIQ · PERFORMANS DENETİMİ · ${ACTIVE_SEASON_LABEL}`}
+          title="Performans Denetimi"
+          subtitle="Yayımlanmış tahminlerin kickoff öncesi arşive göre doğrulanmış denetim özeti. Yalnızca maçtan önce kaydedilen ve sonuçlanan gerçek Neon arşiv verisi kullanılır."
+          metric={
+            hasHistoricalData ? (
+              <AdminMetric
+                value={formatPercentage(summary.accuracy)}
+                label="Genel isabet"
+                tone="accent"
+              />
+            ) : undefined
+          }
+        />
 
         {!hasHistoricalData ? (
           <section className={styles.emptyState}>
@@ -195,308 +157,92 @@ export default async function EvaluationPage() {
             <p>
               Veri çalışması tahminleri maç başlamadan yayımlamalı, kesin skorlar
               geldikten sonra sonuçlandırmalıdır. Geçmiş maçlara sonradan tahmin
-              üretilmez.
+              üretilmez — sahte metrik gösterilmez.
             </p>
           </section>
         ) : (
           <>
-            <section className={styles.kpiGrid}>
+            <section className={styles.auditKpiGrid} aria-label="Track record KPI">
               <article className={`${styles.kpiCard} ${styles.kpiBlue}`}>
-                <div className={styles.kpiIcon}>01</div>
                 <div className={styles.kpiContent}>
-                  <span>ARŞİVLENEN TAHMİN</span>
-                  <strong>{summary.totalPredictions}</strong>
-                  <small>{uniqueMatches} farklı maçta kayıtlı</small>
+                  <span>KICKOFF ÖNCESİ</span>
+                  <strong>{kickoffRate}</strong>
+                  <small>logged_before_kickoff · {track.rows} satır</small>
                 </div>
               </article>
-
               <article className={`${styles.kpiCard} ${styles.kpiGreen}`}>
-                <div className={styles.kpiIcon}>02</div>
                 <div className={styles.kpiContent}>
-                  <span>GENEL BAŞARI</span>
-                  <strong>{formatPercentage(summary.accuracy)}</strong>
+                  <span>İSABET</span>
+                  <strong>{hitRate}</strong>
                   <small>
-                    {summary.wonPredictions} kazandı / {summary.lostPredictions} kaybetti
+                    {track.scoreable} puanlanan · {track.voided} void
                   </small>
                 </div>
               </article>
-
               <article className={`${styles.kpiCard} ${styles.kpiPurple}`}>
-                <div className={styles.kpiIcon}>03</div>
                 <div className={styles.kpiContent}>
-                  <span>YÜKSEK GÜVEN BAŞARISI</span>
-                  <strong>{formatPercentage(summary.highConfidenceAccuracy)}</strong>
-                  <small>{summary.highConfidencePredictions} sonuçlanmış seçim</small>
+                  <span>CLV</span>
+                  <strong>{clvRaw}</strong>
+                  <small>raw · de-vig {clvDevig}</small>
                 </div>
               </article>
-
               <article className={`${styles.kpiCard} ${styles.kpiYellow}`}>
-                <div className={styles.kpiIcon}>04</div>
                 <div className={styles.kpiContent}>
-                  <span>ORTALAMA OLASILIK</span>
-                  <strong>
-                    {formatPercentage(summary.averagePredictedProbability)}
-                  </strong>
-                  <small>Ortalama oran {formatOdds(summary.averageFairOdds)}</small>
-                </div>
-              </article>
-            </section>
-
-            <section className={styles.insightGrid}>
-              <article className={styles.insightCard}>
-                <span className={styles.insightIndex}>01</span>
-                <div>
-                  <small>EN BAŞARILI BAHİS TÜRÜ</small>
-                  <strong>{bestMarket ? formatMarketName(bestMarket.market) : "Yeterli veri yok"}</strong>
-                  <p>
-                    {bestMarket
-                      ? `${formatPercentage(bestMarket.accuracy)} başarı · ${bestMarket.settledPredictions} seçim`
-                      : "Sonuçlanan pazar örneği bekleniyor."}
-                  </p>
-                </div>
-              </article>
-              <article className={styles.insightCard}>
-                <span className={styles.insightIndex}>02</span>
-                <div>
-                  <small>KALİBRASYON FARKI</small>
-                  <strong>±{weightedCalibrationGap.toFixed(1)} puan</strong>
-                  <p>Model olasılığı ile gerçekleşen sonuç arasındaki ağırlıklı fark.</p>
-                </div>
-              </article>
-              <article className={styles.insightCard}>
-                <span className={styles.insightIndex}>03</span>
-                <div>
-                  <small>YÜKSEK GÜVEN ETKİSİ</small>
-                  <strong>
-                    {summary.highConfidencePredictions > 0
-                      ? formatSignedPercentage(
-                          summary.highConfidenceAccuracy - summary.accuracy,
-                        )
-                      : "Veri bekleniyor"}
-                  </strong>
-                  <p>Yüksek güvenli seçimlerin genel başarıya göre performansı.</p>
-                </div>
-              </article>
-            </section>
-
-            <section className={styles.panel}>
-              <div className={styles.compactPanelHeader}>
-                <div>
-                  <div className={styles.panelTitle}>OPEN-DATA AUDIT · BASELINES</div>
+                  <span>VALUE FLAGS</span>
+                  <strong>{valueFlagsLabel}</strong>
                   <small>
-                    Home-pick ve uniform ⅓ Brier/RPS referansları · pick kalibrasyon · lig rollup · favori dilimleri
+                    live / replay · reversed {track.teamsReversed}
                   </small>
                 </div>
-                <span>{audit.baselines.matches} 1X2</span>
-              </div>
-              <div className={styles.kpiGrid} style={{ marginTop: 12 }}>
-                <article className={`${styles.kpiCard} ${styles.kpiBlue}`}>
-                  <div className={styles.kpiContent}>
-                    <span>PICK HIT</span>
-                    <strong>{formatRate(audit.baselines.modelPickHitRate)}</strong>
-                    <small>
-                      vs home {formatRate(audit.baselines.homePickHitRate)}
-                      {audit.baselines.hitRateVsHomePp !== null
-                        ? ` (${audit.baselines.hitRateVsHomePp >= 0 ? "+" : ""}${audit.baselines.hitRateVsHomePp.toFixed(1)} pp)`
-                        : ""}
-                    </small>
-                  </div>
-                </article>
-                <article className={`${styles.kpiCard} ${styles.kpiGreen}`}>
-                  <div className={styles.kpiContent}>
-                    <span>BRIER</span>
-                    <strong>{formatBrier(audit.baselines.modelBrier)}</strong>
-                    <small>
-                      uniform {audit.baselines.uniformBrier.toFixed(4)}
-                      {audit.baselines.brierImprovementVsUniform !== null
-                        ? ` · Δ ${audit.baselines.brierImprovementVsUniform >= 0 ? "+" : ""}${audit.baselines.brierImprovementVsUniform.toFixed(4)}`
-                        : ""}
-                    </small>
-                  </div>
-                </article>
-                <article className={`${styles.kpiCard} ${styles.kpiBlue}`}>
-                  <div className={styles.kpiContent}>
-                    <span>RPS</span>
-                    <strong>{formatBrier(audit.baselines.modelRps)}</strong>
-                    <small>
-                      uniform {audit.baselines.uniformRps.toFixed(4)}
-                      {audit.baselines.rpsImprovementVsUniform !== null
-                        ? ` · Δ ${audit.baselines.rpsImprovementVsUniform >= 0 ? "+" : ""}${audit.baselines.rpsImprovementVsUniform.toFixed(4)}`
-                        : ""}
-                    </small>
-                  </div>
-                </article>
-                <article className={`${styles.kpiCard} ${styles.kpiPurple}`}>
-                  <div className={styles.kpiContent}>
-                    <span>PROB SUM REJECTS</span>
-                    <strong>{audit.rejectedProbabilityRows}</strong>
-                    <small>±0.01 ingest check</small>
-                  </div>
-                </article>
-                <article className={`${styles.kpiCard} ${styles.kpiYellow}`}>
-                  <div className={styles.kpiContent}>
-                    <span>EXPORT SCHEMA</span>
-                    <strong>{audit.settledExportCsvPreviewLines} lines</strong>
-                    <small>flat CSV ready (p/λ/pick/version)</small>
-                  </div>
-                </article>
-              </div>
-
-              <div className={styles.compactPanelHeader} style={{ marginTop: 16 }}>
-                <div>
-                  <div className={styles.panelTitle}>PICK-PROBABILITY CALIBRATION</div>
-                  <small>Pick olasılığı bin’lerinde predicted vs observed</small>
-                </div>
-              </div>
-              <div className={styles.performanceList}>
-                {audit.pickCalibration
-                  .filter((bin) => bin.matches > 0)
-                  .map((bin) => (
-                    <div className={styles.performanceItem} key={bin.label}>
-                      <div className={styles.performanceMeta}>
-                        <strong>{bin.label}</strong>
-                        <small>{bin.matches} matches</small>
-                      </div>
-                      <div className={styles.marketAccuracy}>
-                        <b>
-                          {(bin.meanPredicted! * 100).toFixed(1)}% →{" "}
-                          {(bin.observedHitRate! * 100).toFixed(1)}%
-                        </b>
-                        <small className={getCalibrationClass(bin.gapPp ?? 0)}>
-                          {bin.gapPp === null
-                            ? "—"
-                            : `${bin.gapPp >= 0 ? "+" : ""}${bin.gapPp.toFixed(1)} pp`}
-                        </small>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-
-              <div className={styles.compactPanelHeader} style={{ marginTop: 16 }}>
-                <div>
-                  <div className={styles.panelTitle}>LEAGUE ROLLUP</div>
-                  <small>pick hit · home win · Brier · RPS</small>
-                </div>
-              </div>
-              <div className={styles.performanceList}>
-                {audit.leagueRollup.leagues.slice(0, 8).map((league) => (
-                  <div className={styles.performanceItem} key={league.leagueKey}>
-                    <div className={styles.performanceMeta}>
-                      <strong>{league.leagueName}</strong>
-                      <small>{league.matches} matches</small>
-                    </div>
-                    <div className={styles.marketAccuracy}>
-                      <b>{formatRate(league.pickHitRate)}</b>
-                      <small>
-                        home {formatRate(league.homeWinRate)} · Brier {formatBrier(league.brier)} · RPS {formatBrier(league.rps)}
-                      </small>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className={styles.compactPanelHeader} style={{ marginTop: 16 }}>
-                <div>
-                  <div className={styles.panelTitle}>FAVOURITE-STRENGTH BRIER</div>
-                  <small>max(p) dilimlerine göre kalite</small>
-                </div>
-              </div>
-              <div className={styles.performanceList}>
-                {audit.favouriteBrier
-                  .filter((slice) => slice.matches > 0)
-                  .map((slice) => (
-                    <div className={styles.performanceItem} key={slice.label}>
-                      <div className={styles.performanceMeta}>
-                        <strong>{slice.label}</strong>
-                        <small>{slice.matches} matches</small>
-                      </div>
-                      <div className={styles.marketAccuracy}>
-                        <b>{formatBrier(slice.brier)}</b>
-                        <small>hit {formatRate(slice.pickHitRate)}</small>
-                      </div>
-                    </div>
-                  ))}
-              </div>
+              </article>
             </section>
 
-            <section className={styles.panel}>
-              <div className={styles.compactPanelHeader}>
-                <div>
-                  <div className={styles.panelTitle}>TRACK RECORD · TIPSAUDIT-STYLE</div>
-                  <small>
-                    logged_before_kickoff · void hariç hit · raw vs de-vig CLV · value origin
-                  </small>
-                </div>
-                <span>{track.rows} rows</span>
-              </div>
-              <div className={styles.kpiGrid} style={{ marginTop: 12 }}>
-                <article className={`${styles.kpiCard} ${styles.kpiBlue}`}>
-                  <div className={styles.kpiContent}>
-                    <span>BEFORE KICKOFF</span>
-                    <strong>{formatRate(track.loggedBeforeKickoffRate)}</strong>
-                    <small>logged_before_kickoff</small>
-                  </div>
-                </article>
-                <article className={`${styles.kpiCard} ${styles.kpiGreen}`}>
-                  <div className={styles.kpiContent}>
-                    <span>HIT (SCOREABLE)</span>
-                    <strong>{formatRate(track.hitRate)}</strong>
-                    <small>
-                      {track.scoreable} graded · {track.voided} void
-                    </small>
-                  </div>
-                </article>
-                <article className={`${styles.kpiCard} ${styles.kpiPurple}`}>
-                  <div className={styles.kpiContent}>
-                    <span>CLV RAW</span>
-                    <strong>
-                      {track.clv.meanRawClvPct === null
-                        ? "—"
-                        : `${track.clv.meanRawClvPct.toFixed(2)}%`}
-                    </strong>
-                    <small>
-                      de-vig{" "}
-                      {track.clv.meanDeVigClvPct === null
-                        ? "—"
-                        : `${track.clv.meanDeVigClvPct.toFixed(2)}%`}
-                    </small>
-                  </div>
-                </article>
-                <article className={`${styles.kpiCard} ${styles.kpiYellow}`}>
-                  <div className={styles.kpiContent}>
-                    <span>VALUE FLAGS</span>
-                    <strong>
-                      {track.liveValueFlags}/{track.replayValueFlags}
-                    </strong>
-                    <small>live / replay · reversed {track.teamsReversed}</small>
-                  </div>
-                </article>
-              </div>
-            </section>
+            <div className={styles.infoBanners}>
+              <aside className={styles.infoBanner}>
+                <strong>Değişmez arşiv</strong>
+                <span>
+                  {uniqueMatches} sonuçlanmış maç · %20 ML / %80 Poisson · sahte
+                  metrik yok
+                </span>
+              </aside>
+              <aside className={styles.infoBanner}>
+                <strong>Kalibrasyon farkı</strong>
+                <span>
+                  Ağırlıklı ±{weightedCalibrationGap.toFixed(1)} puan · fark 0’a
+                  yakın olmalı
+                </span>
+              </aside>
+            </div>
 
             <section className={styles.performanceGrid}>
               <article className={`${styles.panel} ${styles.marketPanel}`}>
                 <div className={styles.compactPanelHeader}>
                   <div>
-                    <div className={styles.panelTitle}>BAHİS TÜRÜNE GÖRE PERFORMANS</div>
-                    <small>Başarı, örneklem ve sonuç dağılımı tek görünümde</small>
+                    <div className={styles.panelTitle}>BAHİS TÜRÜNE GÖRE</div>
+                    <small>Başarı, örneklem ve sonuç dağılımı</small>
                   </div>
                   <span>{summary.marketPerformance.length} PAZAR</span>
                 </div>
                 <div className={styles.performanceList}>
-                  {summary.marketPerformance.map((market) => (
+                  {summary.marketPerformance.map((market, index) => (
                     <div className={styles.performanceItem} key={market.marketKey}>
                       <span className={styles.marketRank}>
-                        {String(summary.marketPerformance.indexOf(market) + 1).padStart(2, "0")}
+                        {String(index + 1).padStart(2, "0")}
                       </span>
                       <div className={styles.performanceMeta}>
-                        <strong>{formatMarketName(market.market)}</strong>
+                        <strong className={styles.wrapLabel}>
+                          {formatMarketName(market.market)}
+                        </strong>
                         <small className={styles.marketResults}>
-                          <span className={styles.resultWon}>{market.wonPredictions} kazandı</span>
-                          <span className={styles.resultLost}>{market.lostPredictions} kaybetti</span>
-                          {market.voidPredictions > 0
-                            ? <span>{market.voidPredictions} iade</span>
-                            : null}
+                          <span className={styles.resultWon}>
+                            {market.wonPredictions} kazandı
+                          </span>
+                          <span className={styles.resultLost}>
+                            {market.lostPredictions} kaybetti
+                          </span>
+                          {market.voidPredictions > 0 ? (
+                            <span>{market.voidPredictions} iade</span>
+                          ) : null}
                         </small>
                       </div>
                       <div className={styles.marketAccuracy}>
@@ -514,7 +260,9 @@ export default async function EvaluationPage() {
                         <div className={styles.progressTrack} aria-hidden="true">
                           <span
                             className={styles.progressFill}
-                            style={{ width: `${Math.min(100, Math.max(0, market.accuracy))}%` }}
+                            style={{
+                              width: `${Math.min(100, Math.max(0, market.accuracy))}%`,
+                            }}
                           />
                         </div>
                       </div>
@@ -522,10 +270,12 @@ export default async function EvaluationPage() {
                   ))}
                   <div className={styles.performanceTotal}>
                     <div>
-                      <strong>Tüm Bahis Türleri</strong>
+                      <strong>Tüm bahis türleri</strong>
                       <span>{summary.settledPredictions} sonuçlanmış seçim</span>
                     </div>
-                    <b>{formatPercentage(summary.accuracy)}</b>
+                    <b className={styles.successPill}>
+                      {formatPercentage(summary.accuracy)}
+                    </b>
                   </div>
                 </div>
               </article>
@@ -535,33 +285,45 @@ export default async function EvaluationPage() {
                 <div className={styles.confidenceList}>
                   <div className={styles.confidenceItem}>
                     <div className={styles.confidenceMeta}>
-                      <strong>Yüksek Güven</strong>
+                      <strong>Yüksek güven</strong>
                       <small>{summary.highConfidencePredictions} seçim</small>
                     </div>
                     <b className={styles.good}>
                       {formatPercentage(summary.highConfidenceAccuracy)}
                     </b>
-                    <div className={styles.confidenceBar}><span style={{ width: `${summary.highConfidenceAccuracy}%` }} /></div>
+                    <div className={styles.confidenceBar}>
+                      <span
+                        style={{ width: `${summary.highConfidenceAccuracy}%` }}
+                      />
+                    </div>
                   </div>
                   <div className={styles.confidenceItem}>
                     <div className={styles.confidenceMeta}>
-                      <strong>Orta Güven</strong>
+                      <strong>Orta güven</strong>
                       <small>{summary.mediumConfidencePredictions} seçim</small>
                     </div>
                     <b className={styles.medium}>
                       {formatPercentage(summary.mediumConfidenceAccuracy)}
                     </b>
-                    <div className={styles.confidenceBar}><span style={{ width: `${summary.mediumConfidenceAccuracy}%` }} /></div>
+                    <div className={styles.confidenceBar}>
+                      <span
+                        style={{ width: `${summary.mediumConfidenceAccuracy}%` }}
+                      />
+                    </div>
                   </div>
                   <div className={styles.confidenceItem}>
                     <div className={styles.confidenceMeta}>
-                      <strong>Düşük Güven</strong>
+                      <strong>Düşük güven</strong>
                       <small>{summary.lowConfidencePredictions} seçim</small>
                     </div>
                     <b className={styles.poor}>
                       {formatPercentage(summary.lowConfidenceAccuracy)}
                     </b>
-                    <div className={styles.confidenceBar}><span style={{ width: `${summary.lowConfidenceAccuracy}%` }} /></div>
+                    <div className={styles.confidenceBar}>
+                      <span
+                        style={{ width: `${summary.lowConfidenceAccuracy}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
               </article>
@@ -572,7 +334,7 @@ export default async function EvaluationPage() {
                     <div className={styles.panelTitle}>OLASILIK KALİBRASYONU</div>
                     <small>Tahmin edilen oran ile gerçek başarı farkı</small>
                   </div>
-                  <span>FARK 0&apos;A YAKIN OLMALI</span>
+                  <span>FARK ≈ 0</span>
                 </div>
                 <div className={styles.bucketTable}>
                   <div className={`${styles.bucketRow} ${styles.bucketHead}`}>
@@ -603,11 +365,178 @@ export default async function EvaluationPage() {
               </article>
             </section>
 
+            <section className={`${styles.panel} ${styles.openDataPanel}`}>
+              <div className={styles.compactPanelHeader}>
+                <div>
+                  <div className={styles.panelTitle}>OPEN-DATA AUDIT</div>
+                  <small>
+                    KPI özeti · kalibrasyon · lig özeti · favouritestrength
+                  </small>
+                </div>
+                <span>{audit.baselines.matches} 1X2</span>
+              </div>
+
+              <div className={styles.openDataKpis}>
+                <article>
+                  <span>PICK HIT</span>
+                  <strong>{formatRate(audit.baselines.modelPickHitRate)}</strong>
+                  <small>
+                    vs home {formatRate(audit.baselines.homePickHitRate)}
+                    {audit.baselines.hitRateVsHomePp !== null
+                      ? ` (${audit.baselines.hitRateVsHomePp >= 0 ? "+" : ""}${audit.baselines.hitRateVsHomePp.toFixed(1)} pp)`
+                      : ""}
+                  </small>
+                </article>
+                <article>
+                  <span>BRIER</span>
+                  <strong>{formatBrier(audit.baselines.modelBrier)}</strong>
+                  <small>
+                    uniform {audit.baselines.uniformBrier.toFixed(4)}
+                    {audit.baselines.brierImprovementVsUniform !== null
+                      ? ` · Δ ${audit.baselines.brierImprovementVsUniform >= 0 ? "+" : ""}${audit.baselines.brierImprovementVsUniform.toFixed(4)}`
+                      : ""}
+                  </small>
+                </article>
+                <article>
+                  <span>RPS</span>
+                  <strong>{formatBrier(audit.baselines.modelRps)}</strong>
+                  <small>
+                    uniform {audit.baselines.uniformRps.toFixed(4)}
+                    {audit.baselines.rpsImprovementVsUniform !== null
+                      ? ` · Δ ${audit.baselines.rpsImprovementVsUniform >= 0 ? "+" : ""}${audit.baselines.rpsImprovementVsUniform.toFixed(4)}`
+                      : ""}
+                  </small>
+                </article>
+                <article>
+                  <span>PROB SUM REJECTS</span>
+                  <strong>{audit.rejectedProbabilityRows}</strong>
+                  <small>±0.01 ingest check</small>
+                </article>
+              </div>
+
+              <div className={styles.openDataBlock}>
+                <div className={styles.blockHeading}>
+                  <strong>Kalibrasyon</strong>
+                  <small>Pick olasılığı bin’lerinde predicted → observed</small>
+                </div>
+                {audit.pickCalibration.filter((bin) => bin.matches > 0).length ===
+                0 ? (
+                  <p className={styles.inlineEmpty}>
+                    Kalibrasyon için yeterli 1X2 satırı yok.
+                  </p>
+                ) : (
+                  <div className={styles.calibrationBars}>
+                    {audit.pickCalibration
+                      .filter((bin) => bin.matches > 0)
+                      .map((bin) => {
+                        const predicted = (bin.meanPredicted ?? 0) * 100;
+                        const observed = (bin.observedHitRate ?? 0) * 100;
+                        return (
+                          <div className={styles.calibrationBarRow} key={bin.label}>
+                            <div className={styles.calibrationBarMeta}>
+                              <strong className={styles.wrapLabel}>{bin.label}</strong>
+                              <small>{bin.matches} maç</small>
+                            </div>
+                            <div className={styles.calibrationBarTrack}>
+                              <span
+                                className={styles.calibrationPredicted}
+                                style={{
+                                  width: `${Math.min(100, Math.max(0, predicted))}%`,
+                                }}
+                              />
+                              <span
+                                className={styles.calibrationObserved}
+                                style={{
+                                  width: `${Math.min(100, Math.max(0, observed))}%`,
+                                }}
+                              />
+                            </div>
+                            <div className={styles.calibrationBarValues}>
+                              <b>
+                                {predicted.toFixed(1)}% → {observed.toFixed(1)}%
+                              </b>
+                              <small className={getCalibrationClass(bin.gapPp ?? 0)}>
+                                {bin.gapPp === null
+                                  ? "—"
+                                  : `${bin.gapPp >= 0 ? "+" : ""}${bin.gapPp.toFixed(1)} pp`}
+                              </small>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.openDataBlock}>
+                <div className={styles.blockHeading}>
+                  <strong>Lig özeti</strong>
+                  <small>pick hit · home win · Brier · RPS</small>
+                </div>
+                {audit.leagueRollup.leagues.length === 0 ? (
+                  <p className={styles.inlineEmpty}>Lig rollup verisi yok.</p>
+                ) : (
+                  <div className={styles.leagueTable}>
+                    <div className={`${styles.leagueRow} ${styles.leagueHead}`}>
+                      <span>Lig</span>
+                      <span>Maç</span>
+                      <span>Hit</span>
+                      <span>Home</span>
+                      <span>Brier</span>
+                      <span>RPS</span>
+                    </div>
+                    {audit.leagueRollup.leagues.map((league) => (
+                      <div className={styles.leagueRow} key={league.leagueKey}>
+                        <strong
+                          className={styles.wrapLabel}
+                          title={league.leagueName}
+                        >
+                          {formatLeagueDisplayLabel(league.leagueName)}
+                        </strong>
+                        <span>{league.matches}</span>
+                        <span>{formatRate(league.pickHitRate)}</span>
+                        <span>{formatRate(league.homeWinRate)}</span>
+                        <span>{formatBrier(league.brier)}</span>
+                        <span>{formatBrier(league.rps)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.openDataBlock}>
+                <div className={styles.blockHeading}>
+                  <strong>Favourite strength</strong>
+                  <small>max(p) dilimlerine göre Brier kalitesi</small>
+                </div>
+                {audit.favouriteBrier.filter((slice) => slice.matches > 0)
+                  .length === 0 ? (
+                  <p className={styles.inlineEmpty}>
+                    Favouritestrength dilimi için veri yok.
+                  </p>
+                ) : (
+                  <div className={styles.favouriteGrid}>
+                    {audit.favouriteBrier
+                      .filter((slice) => slice.matches > 0)
+                      .map((slice) => (
+                        <article key={slice.label}>
+                          <strong className={styles.wrapLabel}>{slice.label}</strong>
+                          <b>{formatBrier(slice.brier)}</b>
+                          <small>
+                            {slice.matches} maç · hit {formatRate(slice.pickHitRate)}
+                          </small>
+                        </article>
+                      ))}
+                  </div>
+                )}
+              </div>
+            </section>
+
             <PredictionHistoryWorkspace
               predictions={predictions.map((prediction) => ({
                 id: prediction.id,
                 matchId: prediction.matchId,
-                leagueName: prediction.leagueName,
+                leagueName: formatLeagueDisplayLabel(prediction.leagueName),
                 kickoffAt: prediction.kickoffAt.toISOString(),
                 homeTeam: prediction.homeTeam,
                 awayTeam: prediction.awayTeam,

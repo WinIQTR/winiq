@@ -202,10 +202,290 @@
   line-height: 1.65;
 }
 
-.kpiGrid {
+.kpiGrid,
+.auditKpiGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
+}
+
+.auditKpiGrid {
+  margin-top: 4px;
+}
+
+.infoBanners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.infoBanner {
+  display: grid;
+  gap: 4px;
+  border: 1px solid color-mix(in srgb, var(--border, #24344f) 100%, transparent);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--panel, #111c31) 92%, #2563eb 8%);
+}
+
+.infoBanner strong {
+  color: var(--text, #e2e8f0);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.infoBanner span {
+  color: var(--secondary, #94a3b8);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.wrapLabel {
+  overflow: visible !important;
+  text-overflow: unset !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.25;
+}
+
+.successPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(49, 217, 150, 0.45);
+  background: rgba(49, 217, 150, 0.16);
+  color: #6ee7b7 !important;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+}
+
+.openDataPanel {
+  display: grid;
+  gap: 18px;
+}
+
+.openDataKpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.openDataKpis article {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #23334c;
+  border-radius: 12px;
+  background: #0c1729;
+  padding: 12px;
+  min-width: 0;
+}
+
+.openDataKpis span {
+  color: #94a3b8;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.openDataKpis strong {
+  color: #f8fafc;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+.openDataKpis small {
+  color: #64748b;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.openDataBlock {
+  display: grid;
+  gap: 10px;
+}
+
+.blockHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.blockHeading strong {
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.blockHeading small {
+  color: #64748b;
+  font-size: 0.68rem;
+}
+
+.inlineEmpty {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.calibrationBars {
+  display: grid;
+  gap: 8px;
+}
+
+.calibrationBarRow {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.9fr) minmax(0, 1.4fr) minmax(110px, 0.7fr);
+  gap: 10px;
+  align-items: center;
+  border: 1px solid #23334c;
+  border-radius: 12px;
+  background: #0c1729;
+  padding: 10px 12px;
+}
+
+.calibrationBarMeta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.calibrationBarMeta strong {
+  color: #f8fafc;
+  font-size: 0.82rem;
+}
+
+.calibrationBarMeta small {
+  color: #64748b;
+  font-size: 0.68rem;
+}
+
+.calibrationBarTrack {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #1e293b;
+}
+
+.calibrationPredicted,
+.calibrationObserved {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.calibrationPredicted {
+  background: rgb(37 99 235 / 45%);
+}
+
+.calibrationObserved {
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  opacity: 0.85;
+}
+
+.calibrationBarValues {
+  display: grid;
+  gap: 2px;
+  text-align: right;
+}
+
+.calibrationBarValues b {
+  color: #e2e8f0;
+  font-size: 0.78rem;
+}
+
+.calibrationBarValues small {
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.leagueTable {
+  display: grid;
+  gap: 0;
+  overflow-x: auto;
+  border: 1px solid #23334c;
+  border-radius: 12px;
+  background: #0c1729;
+}
+
+.leagueRow {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.6fr) repeat(5, minmax(56px, 0.7fr));
+  gap: 8px;
+  align-items: center;
+  min-width: 520px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #23334c;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+}
+
+.leagueRow:last-child {
+  border-bottom: 0;
+}
+
+.leagueRow > :first-child {
+  text-align: left;
+}
+
+.leagueRow > :not(:first-child) {
+  text-align: right;
+}
+
+.leagueHead {
+  background: #102038;
+  color: #64748b;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.leagueRow strong {
+  color: #f8fafc;
+  font-size: 0.84rem;
+}
+
+.favouriteGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.favouriteGrid article {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #23334c;
+  border-radius: 12px;
+  background: #0c1729;
+  padding: 12px;
+  min-width: 0;
+}
+
+.favouriteGrid strong {
+  color: #cbd5e1;
+  font-size: 0.74rem;
+}
+
+.favouriteGrid b {
+  color: #f8fafc;
+  font-size: 1.15rem;
+}
+
+.favouriteGrid small {
+  color: #64748b;
+  font-size: 0.68rem;
 }
 
 .kpiCard {
@@ -324,13 +604,12 @@
 }
 
 .kpiContent span {
-  overflow: hidden;
+  overflow: visible;
   color: #94a3b8;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .kpiContent strong {
@@ -340,11 +619,11 @@
 }
 
 .kpiContent small {
-  overflow: hidden;
+  overflow: visible;
   color: #64748b;
   font-size: 0.74rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .performanceGrid {
@@ -465,11 +744,12 @@
 .performanceMeta strong,
 .confidenceMeta strong,
 .performanceTotal strong {
-  overflow: hidden;
+  overflow: visible;
   color: #f8fafc;
   font-size: 0.9rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 .performanceMeta small,
@@ -593,11 +873,18 @@
 .calibrationPoor { color: #fb7185; font-weight: 800; }
 
 @media (max-width: 1180px) {
-  .kpiGrid {
+  .kpiGrid,
+  .auditKpiGrid,
+  .openDataKpis,
+  .infoBanners {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .performanceGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .calibrationBarRow {
     grid-template-columns: 1fr;
   }
 
@@ -636,7 +923,10 @@
     justify-self: start;
   }
 
-  .kpiGrid {
+  .kpiGrid,
+  .auditKpiGrid,
+  .openDataKpis,
+  .infoBanners {
     grid-template-columns: 1fr;
   }
 
@@ -683,6 +973,8 @@
 :global(html:not([data-theme])) .kpiCard,
 :global(html[data-theme="light"]) .kpiGrid,
 :global(html:not([data-theme])) .kpiGrid,
+:global(html[data-theme="light"]) .auditKpiGrid,
+:global(html:not([data-theme])) .auditKpiGrid,
 :global(html[data-theme="light"]) .kpiContent,
 :global(html:not([data-theme])) .kpiContent,
 :global(html[data-theme="light"]) .healthCard,
@@ -707,6 +999,16 @@
 :global(html:not([data-theme])) .confidenceList,
 :global(html[data-theme="light"]) .confidenceItem,
 :global(html:not([data-theme])) .confidenceItem,
+:global(html[data-theme="light"]) .infoBanner,
+:global(html:not([data-theme])) .infoBanner,
+:global(html[data-theme="light"]) .openDataKpis article,
+:global(html:not([data-theme])) .openDataKpis article,
+:global(html[data-theme="light"]) .calibrationBarRow,
+:global(html:not([data-theme])) .calibrationBarRow,
+:global(html[data-theme="light"]) .leagueTable,
+:global(html:not([data-theme])) .leagueTable,
+:global(html[data-theme="light"]) .favouriteGrid article,
+:global(html:not([data-theme])) .favouriteGrid article,
 :global(html[data-theme="light"]) .emptyState,
 :global(html:not([data-theme])) .emptyState {
   background:#ffffff !important; border-color:#e2e8f0 !important; color:#0b1f3a !important; box-shadow:none !important;
@@ -724,8 +1026,56 @@
 :global(html[data-theme="light"]) .performanceItem,
 :global(html:not([data-theme])) .performanceItem,
 :global(html[data-theme="light"]) .confidenceItem,
-:global(html:not([data-theme])) .confidenceItem {
+:global(html:not([data-theme])) .confidenceItem,
+:global(html[data-theme="light"]) .infoBanner,
+:global(html:not([data-theme])) .infoBanner,
+:global(html[data-theme="light"]) .openDataKpis article,
+:global(html:not([data-theme])) .openDataKpis article,
+:global(html[data-theme="light"]) .calibrationBarRow,
+:global(html:not([data-theme])) .calibrationBarRow,
+:global(html[data-theme="light"]) .favouriteGrid article,
+:global(html:not([data-theme])) .favouriteGrid article,
+:global(html[data-theme="light"]) .leagueHead,
+:global(html:not([data-theme])) .leagueHead {
   background:#e8f1fb !important; border-color:#c5d9ef !important;
+}
+:global(html[data-theme="light"]) .successPill,
+:global(html:not([data-theme])) .successPill {
+  color: #066848 !important;
+  border-color: rgba(49, 217, 150, 0.45);
+  background: rgba(49, 217, 150, 0.14);
+}
+:global(html[data-theme="light"]) .openDataKpis strong,
+:global(html:not([data-theme])) .openDataKpis strong,
+:global(html[data-theme="light"]) .leagueRow strong,
+:global(html:not([data-theme])) .leagueRow strong,
+:global(html[data-theme="light"]) .favouriteGrid b,
+:global(html:not([data-theme])) .favouriteGrid b,
+:global(html[data-theme="light"]) .calibrationBarMeta strong,
+:global(html:not([data-theme])) .calibrationBarMeta strong,
+:global(html[data-theme="light"]) .calibrationBarValues b,
+:global(html:not([data-theme])) .calibrationBarValues b,
+:global(html[data-theme="light"]) .blockHeading strong,
+:global(html:not([data-theme])) .blockHeading strong,
+:global(html[data-theme="light"]) .infoBanner strong,
+:global(html:not([data-theme])) .infoBanner strong {
+  color: #0b1f3a !important;
+}
+:global(html[data-theme="light"]) .openDataKpis span,
+:global(html:not([data-theme])) .openDataKpis span,
+:global(html[data-theme="light"]) .openDataKpis small,
+:global(html:not([data-theme])) .openDataKpis small,
+:global(html[data-theme="light"]) .blockHeading small,
+:global(html:not([data-theme])) .blockHeading small,
+:global(html[data-theme="light"]) .inlineEmpty,
+:global(html:not([data-theme])) .inlineEmpty,
+:global(html[data-theme="light"]) .infoBanner span,
+:global(html:not([data-theme])) .infoBanner span,
+:global(html[data-theme="light"]) .favouriteGrid small,
+:global(html:not([data-theme])) .favouriteGrid small,
+:global(html[data-theme="light"]) .leagueRow,
+:global(html:not([data-theme])) .leagueRow {
+  color: #334155 !important;
 }
 :global(html[data-theme="light"]) .eyebrow,
 :global(html:not([data-theme])) .eyebrow,

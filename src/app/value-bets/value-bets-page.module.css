@@ -633,10 +633,16 @@
 .leagueCard header div {
   display: grid;
   gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .leagueCard header strong {
   color: #f8fafc;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+  line-height: 1.25;
 }
 
 .leagueCard header small {

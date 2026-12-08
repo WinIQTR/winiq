@@ -19,6 +19,7 @@ import {
   buildValueBetLearningReport,
   type ValueBetLearningReport,
 } from "@/lib/value-bet-learning";
+import { formatLeagueDisplayLabel } from "@/lib/league-display-label";
 import {
   buildValueBetLeagueProfileReport,
   type LeagueProfileStatus,
@@ -291,7 +292,15 @@ function LeagueProfilePanel({ report }: { report: ValueBetLeagueProfileReport })
         <div className={styles.leagueCards}>
           {report.leagues.map((league) => (
             <article className={styles.leagueCard} key={league.leagueApiId}>
-              <header><div><strong>{league.leagueName}</strong><small>{league.independentSelections} independent results</small></div><span>{LEAGUE_STATUS_LABELS[league.status]}</span></header>
+              <header>
+                <div>
+                  <strong title={league.leagueName}>
+                    {formatLeagueDisplayLabel(league.leagueName)}
+                  </strong>
+                  <small>{league.independentSelections} independent results</small>
+                </div>
+                <span>{LEAGUE_STATUS_LABELS[league.status]}</span>
+              </header>
               <div className={styles.leagueMetricGrid}>
                 <div><span>WIN RATE</span><strong>{league.winRate.toFixed(1)}%</strong></div>
                 <div><span>ROI</span><strong className={league.roi >= 0 ? styles.positive : styles.negative}>{formatPercentage(league.roi)}</strong></div>
@@ -820,7 +829,7 @@ function PortfolioTable({ selections, badge }: {
                     {row.homeTeam} – {row.awayTeam}
                   </strong>
                   <span className={styles.meta}>
-                    {row.leagueName} • {formatDate(row.kickoffAt)}
+                    {formatLeagueDisplayLabel(row.leagueName)} • {formatDate(row.kickoffAt)}
                   </span>
                 </div>
               </td>
@@ -1003,7 +1012,7 @@ export default async function ValueBetsPage() {
             <thead><tr><th>MATCH</th><th>PICK</th><th>MODEL PROBABILITY</th><th>MARKET PROBABILITY</th><th>EDGE</th><th>FAIR / BEST</th><th>EV</th><th>BOOKMAKER</th><th>PORTFOLIO STAKE</th></tr></thead>
             <tbody>{portfolio.alternatives.map(({ row }) => (
               <tr key={`${row.matchId}-${row.marketKey}-${row.id ?? "alternative"}`}>
-                <td><div className={styles.match}><strong>{row.homeTeam} – {row.awayTeam}</strong><span className={styles.meta}>{row.leagueName} • {formatDate(row.kickoffAt)}</span></div></td>
+                <td><div className={styles.match}><strong>{row.homeTeam} – {row.awayTeam}</strong><span className={styles.meta}>{formatLeagueDisplayLabel(row.leagueName)} • {formatDate(row.kickoffAt)}</span></div></td>
                 <td><span className={`${styles.badge} ${styles.alternative}`}>ALTERNATIVE</span><span className={styles.pick}>{row.market}<br /><strong>{row.selection}</strong></span></td>
                 <td>{row.modelProbability.toFixed(1)}%</td><td>{row.marketProbability.toFixed(1)}%</td>
                 <td className={styles.positive}>{formatPercentage(row.marketEdge)}</td><td>{formatOdds(row.fairOdds)} / <strong>{formatOdds(row.bestOdds)}</strong></td>
@@ -1064,7 +1073,7 @@ export default async function ValueBetsPage() {
                               {row.homeTeam} – {row.awayTeam}
                             </strong>
                             <span className={styles.meta}>
-                              {row.leagueName} • {formatDate(row.kickoffAt)}
+                              {formatLeagueDisplayLabel(row.leagueName)} • {formatDate(row.kickoffAt)}
                             </span>
                           </div>
                         </td>
