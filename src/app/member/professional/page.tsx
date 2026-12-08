@@ -4,8 +4,13 @@ import { redirect } from "next/navigation";
 
 import { MemberPortalHeader } from "@/components/member-smart-dashboard";
 import member from "@/components/member-smart-dashboard.module.css";
+import { ProfessionalLeagueTabs } from "@/components/professional-league-tabs";
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
-import { ACTIVE_COMPETITIONS } from "@/config/competitions";
+import {
+  ACTIVE_COMPETITIONS,
+  DEFAULT_COMPETITION_API_ID,
+  sortLeaguesByCompetitionPriority,
+} from "@/config/competitions";
 import { requireMember } from "@/lib/auth-session";
 import { prisma } from "@/lib/prisma";
 import { hasHotSupport } from "@/lib/team-display";
@@ -28,7 +33,25 @@ export default async function ProfessionalDataPage({ searchParams }: { searchPar
   const params = await searchParams;
   const requested = params.view as View | undefined;
   const view: View = requested && validViews.has(requested) ? requested : "fixtures";
-  const leagueFilter = Number(params.league) || 0;
+  const leagueParam = params.league;
+  const explicitAllLeagues = leagueParam === "0";
+  const requestedLeagueId = Number(leagueParam);
+  const hasSpecificLeague = Number.isFinite(requestedLeagueId) && requestedLeagueId > 0;
+  let leagueFilter = 0;
+  if (explicitAllLeagues) {
+    leagueFilter = 0;
+  } else if (hasSpecificLeague) {
+    leagueFilter = requestedLeagueId;
+  } else {
+    const defaultLeague = await prisma.league.findFirst({
+      where: {
+        apiId: DEFAULT_COMPETITION_API_ID,
+        seasons: { some: { year: ACTIVE_SEASON_YEAR } },
+      },
+      select: { id: true },
+    });
+    leagueFilter = defaultLeague?.id ?? 0;
+  }
   const teamFilter = Number(params.team) || 0;
   const position = ["GOALKEEPER","DEFENDER","MIDFIELDER","FORWARD"].includes((params.position??"").toUpperCase()) ? (params.position!.toUpperCase() as "GOALKEEPER"|"DEFENDER"|"MIDFIELDER"|"FORWARD") : "ALL";
   const query = (params.q ?? "").trim();
@@ -38,7 +61,7 @@ export default async function ProfessionalDataPage({ searchParams }: { searchPar
   const weekStart = new Date(now); weekStart.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7) + week * 7); weekStart.setUTCHours(0,0,0,0);
   const weekEnd = new Date(weekStart.getTime() + 7 * 86_400_000);
 
-  const [fixtures, players, scorers, finishedMatches, leagues, teamMatches, predictionSnapshot] = await Promise.all([
+  const [fixtures, players, scorers, finishedMatches, leaguesRaw, teamMatches, predictionSnapshot] = await Promise.all([
     view === "fixtures" ? prisma.match.findMany({
       where: { season: { year: ACTIVE_SEASON_YEAR, ...(leagueFilter ? { leagueId: leagueFilter } : {}) }, ...(teamFilter ? { OR: [{ homeTeamId: teamFilter }, { awayTeamId: teamFilter }] } : {}), kickoffAt: { gte: weekStart, lt: weekEnd } },
       orderBy: { kickoffAt: "asc" }, take: 60,
@@ -63,6 +86,7 @@ export default async function ProfessionalDataPage({ searchParams }: { searchPar
     prisma.match.findMany({ where: { season: { year: ACTIVE_SEASON_YEAR, ...(leagueFilter ? { leagueId: leagueFilter } : {}) } }, select: { homeTeam: { select: { id: true, name: true } }, awayTeam: { select: { id: true, name: true } } } }),
     view === "fixtures" ? loadDashboardPredictionSnapshot(20_000) : Promise.resolve([]),
   ]);
+  const leagues = sortLeaguesByCompetitionPriority(leaguesRaw);
   const teamMap = new Map<number,{id:number;name:string}>(); for (const match of teamMatches) { teamMap.set(match.homeTeam.id,match.homeTeam); teamMap.set(match.awayTeam.id,match.awayTeam); } const teams=[...teamMap.values()].sort((a,b)=>a.name.localeCompare(b.name,"tr"));
   const predictionByMatch = new Map(predictionSnapshot.map(item => [item.matchId, item]));
 
@@ -145,9 +169,9 @@ export default async function ProfessionalDataPage({ searchParams }: { searchPar
     <nav className={styles.sourceLinks} aria-label="Profesyonel veri merkezleri"><Link href={`/teams${leagueFilter ? `?league=${leagues.find(item=>item.id===leagueFilter)?.apiId ?? ""}` : ""}`}>Takım profilleri ve gelişmiş puan durumu →</Link><Link href={`/fixtures${leagueFilter ? `?league=${leagues.find(item=>item.id===leagueFilter)?.apiId ?? ""}` : ""}`}>Fikstür, skorlar ve maç detayları →</Link></nav><nav className={styles.standingModeLinks} aria-label="Puan durumu görünümü"><span>Tablo görünümü</span><Link data-active={standingMode === "overall"} href={`/member/professional?view=standings&league=${leagueFilter}`}>Genel</Link><Link data-active={standingMode === "home"} href={`/member/professional?view=standings&league=${leagueFilter}&table=home`}>İç saha</Link><Link data-active={standingMode === "away"} href={`/member/professional?view=standings&league=${leagueFilter}&table=away`}>Deplasman</Link></nav>
     <div className={member.page}>
       <section className={member.welcome}><div><p><i/> WINIQ · PROFESYONEL VERİ MERKEZİ</p><h1>{title}</h1><span>{description}</span></div></section>
-      <nav className={styles.tabs}>{(["fixtures", "players", "scorers", "standings"] as View[]).map(item => <Link data-active={item === view} href={`/member/professional?view=${item}`} key={item}>{item === "fixtures" ? "Fikstür" : item === "players" ? "Oyuncular" : item === "scorers" ? "Gol Krallığı" : "Puan Durumu"}</Link>)}<Link href="/member/professional/special">Special List</Link></nav>
-      <nav className={styles.leagueTabs}><Link data-active={!leagueFilter} href={`/member/professional?view=${view}`}>TÜMÜ<span>Tüm ligler</span></Link>{leagues.map(league=>{const meta=ACTIVE_COMPETITIONS.find(item=>item.apiId===league.apiId);return <Link data-active={league.id===leagueFilter} href={`/member/professional?view=${view}&league=${league.id}`} key={league.id}>{meta?.shortName??league.name.slice(0,3).toUpperCase()}<span>{league.name}</span></Link>})}</nav>
-      {view === "fixtures" ? <><nav className={styles.weekTabs}>{[[-1,"← Önceki Hafta"],[0,"Bu Hafta"],[1,"Gelecek Hafta →"]].map(([value,label])=><Link data-active={week===Number(value)} href={`/member/professional?view=fixtures&week=${value}${leagueFilter?`&league=${leagueFilter}`:""}${teamFilter?`&team=${teamFilter}`:""}`} key={value}>{label}</Link>)}</nav><form className={styles.filters} action="/member/professional"><input type="hidden" name="view" value="fixtures"/><input type="hidden" name="week" value={week}/><label><span>Lig</span><select name="league" defaultValue={leagueFilter}><option value="0">Tüm ligler</option>{leagues.map(league=><option value={league.id} key={league.id}>{league.name}</option>)}</select></label><label><span>Takım</span><select name="team" defaultValue={teamFilter}><option value="00">Tüm takımlar</option>{teams.map(team=><option value={team.id} key={team.id}>{team.name}</option>)}</select></label><button type="submit">Listeyi getir</button><Link href="/member/professional?view=fixtures">Temizle</Link></form><section className={styles.panel}><header><div><h2>{week===-1?"Önceki hafta":week===1?"Gelecek hafta":"Bu haftanın maçları"}</h2><small>{formatDate(weekStart)} – {formatDate(new Date(weekEnd.getTime()-1))}</small></div><span>{fixtures.length} karşılaşma</span></header><div className={styles.fixtureList}>{fixtures.map(match => {
+      <nav className={styles.tabs}>{(["fixtures", "players", "scorers", "standings"] as View[]).map(item => <Link data-active={item === view} href={`/member/professional?view=${item}${leagueFilter?`&league=${leagueFilter}`:""}`} key={item}>{item === "fixtures" ? "Fikstür" : item === "players" ? "Oyuncular" : item === "scorers" ? "Gol Krallığı" : "Puan Durumu"}</Link>)}<Link href="/member/professional/special">Special List</Link></nav>
+      <ProfessionalLeagueTabs className={styles.leagueTabs} view={view} selectedLeagueId={leagueFilter} leagues={leagues}/>
+      {view === "fixtures" ? <><nav className={styles.weekTabs}>{[[-1,"← Önceki Hafta"],[0,"Bu Hafta"],[1,"Gelecek Hafta →"]].map(([value,label])=><Link data-active={week===Number(value)} href={`/member/professional?view=fixtures&week=${value}${leagueFilter?`&league=${leagueFilter}`:""}${teamFilter?`&team=${teamFilter}`:""}`} key={value}>{label}</Link>)}</nav><form className={styles.filters} action="/member/professional"><input type="hidden" name="view" value="fixtures"/><input type="hidden" name="week" value={week}/><label><span>Lig</span><select name="league" defaultValue={leagueFilter}>{leagues.map(league=><option value={league.id} key={league.id}>{league.name}</option>)}<option value="0">Tüm ligler</option></select></label><label><span>Takım</span><select name="team" defaultValue={teamFilter}><option value="00">Tüm takımlar</option>{teams.map(team=><option value={team.id} key={team.id}>{team.name}</option>)}</select></label><button type="submit">Listeyi getir</button><Link href={`/member/professional?view=fixtures${leagueFilter?`&league=${leagueFilter}`:""}`}>Temizle</Link></form><section className={styles.panel}><header><div><h2>{week===-1?"Önceki hafta":week===1?"Gelecek hafta":"Bu haftanın maçları"}</h2><small>{formatDate(weekStart)} – {formatDate(new Date(weekEnd.getTime()-1))}</small></div><span>{fixtures.length} karşılaşma</span></header><div className={styles.fixtureList}>{fixtures.map(match => {
         const homeForm = recentForm(match.homeTeamId, match.kickoffAt), awayForm = recentForm(match.awayTeamId, match.kickoffAt);
         const leader = leaderBySeason.get(match.seasonId);
         const prediction = predictionByMatch.get(match.id);

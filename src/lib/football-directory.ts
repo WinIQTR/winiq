@@ -1,11 +1,16 @@
-import { ACTIVE_COMPETITIONS, getCompetitionByApiId } from "@/config/competitions";
+import {
+  ACTIVE_COMPETITIONS,
+  DEFAULT_COMPETITION_API_ID,
+  getCompetitionByApiId,
+} from "@/config/competitions";
 
 export function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
 export function resolveDirectoryCompetition(value: string | string[] | undefined) {
-  const fallback = ACTIVE_COMPETITIONS[0];
+  const fallback =
+    getCompetitionByApiId(DEFAULT_COMPETITION_API_ID) ?? ACTIVE_COMPETITIONS[0];
   if (!fallback) throw new Error("Aktif organizasyon bulunamadı.");
   const parsed = Number.parseInt(firstParam(value) ?? "", 10);
   return getCompetitionByApiId(parsed) ?? fallback;
