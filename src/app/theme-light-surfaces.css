@@ -131,16 +131,35 @@ html[data-theme="light"] .dashboard-metrics .metric-card,
 html:not([data-theme]) .dashboard-metrics .metric-card,
 html[data-theme="light"] .metric-card,
 html:not([data-theme]) .metric-card,
+html[data-theme="light"] .smart-kpi-card,
+html:not([data-theme]) .smart-kpi-card,
 html[data-theme="light"] .admin-card,
 html:not([data-theme]) .admin-card,
 html[data-theme="light"] .insight-panel,
 html:not([data-theme]) .insight-panel,
 html[data-theme="light"] .settings-card,
-html:not([data-theme]) .settings-card {
-  background: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  color: #0b1f3a;
-  box-shadow: 0 2px 12px rgba(15, 35, 70, 0.05) !important;
+html:not([data-theme]) .settings-card,
+html[data-theme="light"] .history-band-card,
+html:not([data-theme]) .history-band-card {
+  background: var(--panel, #ffffff) !important;
+  border-color: var(--border, #e2e8f0) !important;
+  color: var(--text, #0b1f3a);
+  box-shadow: var(--mh-shadow, 0 2px 12px rgba(15, 35, 70, 0.05)) !important;
+}
+
+/* Layout wrappers / inner KPI text stacks must not paint a second plate. */
+html[data-theme="light"] .dashboard-metrics,
+html:not([data-theme]) .dashboard-metrics,
+html[data-theme="light"] .smart-kpi-grid,
+html:not([data-theme]) .smart-kpi-grid,
+html[data-theme="light"] .metric-card > *,
+html:not([data-theme]) .metric-card > *,
+html[data-theme="light"] .smart-kpi-card > *:not(.smart-kpi-icon),
+html:not([data-theme]) .smart-kpi-card > *:not(.smart-kpi-icon),
+html[data-theme="light"] .history-summary-primary,
+html:not([data-theme]) .history-summary-primary {
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="light"] .topbar h1,

@@ -68,17 +68,38 @@
 .compactSummary {
   display: grid;
   grid-template-columns: 1.25fr repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border, #26364d);
+  border-radius: 14px;
+  background: var(--panel-soft, rgb(15 23 42 / 58%));
+  box-shadow: none;
 }
 
 .compactSummary article {
   display: grid;
   min-width: 0;
   gap: 2px;
-  border: 1px solid #26364d;
-  border-radius: 11px;
-  padding: 9px 11px;
-  background: rgb(15 23 42 / 58%);
+  border: 0;
+  border-right: 1px solid var(--border, #26364d);
+  border-radius: 0;
+  padding: 12px 14px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.compactSummary article:last-child {
+  border-right: 0;
+}
+
+/* Kill analytics/globals dark plate + shadow blobs on the primary cell. */
+.compactSummary :global(.history-summary-primary),
+.compactSummary article:global(.history-summary-primary) {
+  border-color: var(--border, #26364d) !important;
+  border-right: 1px solid var(--border, #26364d) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .compactSummary article > span,
@@ -122,7 +143,7 @@
   gap: 14px;
   min-height: 72px;
   padding: 12px 16px;
-  border-bottom: 1px solid #1e293b;
+  border-bottom: 1px solid var(--border, #1e293b);
   color: #cbd5e1;
 }
 
@@ -158,14 +179,25 @@
 
 .matchGroups {
   display: grid;
-  gap: 10px;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border, #334155);
+  border-radius: 14px;
+  background: var(--panel, #0f172a);
+  box-shadow: none;
 }
 
 .matchGroup {
   overflow: hidden;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  background: #0f172a;
+  border: 0;
+  border-bottom: 1px solid var(--border, #334155);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.matchGroup:last-child {
+  border-bottom: 0;
 }
 
 .matchSummary {
@@ -267,13 +299,13 @@
 }
 
 .matchGroup[open] .matchSummary {
-  border-bottom: 1px solid #26364d;
-  background: #111c31;
+  border-bottom: 1px solid var(--border, #26364d);
+  background: var(--panel-soft, #111c31);
 }
 
 .detailPanel {
   overflow-x: auto;
-  background: #0a1425;
+  background: var(--panel-soft, #0a1425);
 }
 
 .detailRow {
@@ -284,7 +316,7 @@
   gap: 14px;
   min-height: 48px;
   padding: 8px 16px 8px 28px;
-  border-bottom: 1px solid #1e293b;
+  border-bottom: 1px solid var(--border, #1e293b);
   color: #cbd5e1;
   font-size: 0.82rem;
 }
@@ -323,8 +355,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .compactSummary article {
+    border-right: 1px solid var(--border, #26364d);
+    border-bottom: 1px solid var(--border, #26364d);
+  }
+
   .compactSummary article:first-child {
     grid-column: 1 / -1;
+    border-right: 0;
+  }
+
+  .compactSummary article:nth-child(2n + 1):not(:first-child),
+  .compactSummary article:last-child {
+    border-right: 0;
+  }
+
+  .compactSummary article:nth-child(n + 4) {
+    border-bottom: 0;
   }
 
   .marketControl {
@@ -381,21 +428,51 @@
   }
 }
 
-/* Admin light theme: match member surfaces */
+/* Admin light theme: match member surfaces.
+ * Stats strip + match list use one surface + hairline dividers (no nested plates / shadow blobs). */
 :global(html[data-theme="light"]) .compactToolbar,
 :global(html:not([data-theme])) .compactToolbar,
-:global(html[data-theme="light"]) .compactSummary article,
-:global(html:not([data-theme])) .compactSummary article,
+:global(html[data-theme="light"]) .compactSummary,
+:global(html:not([data-theme])) .compactSummary,
 :global(html[data-theme="light"]) .tableWrap,
 :global(html:not([data-theme])) .tableWrap,
-:global(html[data-theme="light"]) .matchGroup,
-:global(html:not([data-theme])) .matchGroup,
+:global(html[data-theme="light"]) .matchGroups,
+:global(html:not([data-theme])) .matchGroups,
 :global(html[data-theme="light"]) .detailPanel,
 :global(html:not([data-theme])) .detailPanel {
-  background: #e8f1fb !important;
-  border-color: #c5d9ef !important;
-  color: #0b1f3a !important;
+  background: var(--panel, #ffffff) !important;
+  border-color: var(--border, #e2e8f0) !important;
+  color: var(--text, #0b1f3a) !important;
   box-shadow: none !important;
+}
+:global(html[data-theme="light"]) .compactSummary article,
+:global(html:not([data-theme])) .compactSummary article,
+:global(html[data-theme="light"]) .compactSummary :global(.history-summary-primary),
+:global(html:not([data-theme])) .compactSummary :global(.history-summary-primary),
+:global(html[data-theme="light"]) .matchGroup,
+:global(html:not([data-theme])) .matchGroup {
+  background: transparent !important;
+  border-color: var(--border, #e2e8f0) !important;
+  color: var(--text, #0b1f3a) !important;
+  box-shadow: none !important;
+}
+:global(html[data-theme="light"]) .compactSummary article,
+:global(html:not([data-theme])) .compactSummary article {
+  border-right: 1px solid var(--border, #e2e8f0) !important;
+  border-radius: 0 !important;
+}
+:global(html[data-theme="light"]) .compactSummary article:last-child,
+:global(html:not([data-theme])) .compactSummary article:last-child {
+  border-right: 0 !important;
+}
+:global(html[data-theme="light"]) .matchGroup,
+:global(html:not([data-theme])) .matchGroup {
+  border-bottom: 1px solid var(--border, #e2e8f0) !important;
+  border-radius: 0 !important;
+}
+:global(html[data-theme="light"]) .matchGroup:last-child,
+:global(html:not([data-theme])) .matchGroup:last-child {
+  border-bottom: 0 !important;
 }
 :global(html[data-theme="light"]) .marketSelect,
 :global(html:not([data-theme])) .marketSelect,
@@ -449,9 +526,11 @@
 :global(html[data-theme="light"]) .tableRow,
 :global(html:not([data-theme])) .tableRow,
 :global(html[data-theme="light"]) .detailRow,
-:global(html:not([data-theme])) .detailRow {
-  border-bottom-color: #c5d9ef !important;
-  color: #0b1f3a !important;
+:global(html:not([data-theme])) .detailRow,
+:global(html[data-theme="light"]) .matchGroup[open] .matchSummary,
+:global(html:not([data-theme])) .matchGroup[open] .matchSummary {
+  border-bottom-color: var(--border, #e2e8f0) !important;
+  color: var(--text, #0b1f3a) !important;
 }
 :global(html[data-theme="light"]) .matchSummary:hover,
 :global(html:not([data-theme])) .matchSummary:hover,

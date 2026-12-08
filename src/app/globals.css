@@ -7550,15 +7550,16 @@ input {
    ========================================================= */
 
 .history-summary-primary {
-  border-color:
-    rgba(59, 130, 246, 0.34) !important;
+  border-color: color-mix(in srgb, var(--mh-blue, #2563eb) 34%, var(--border, rgba(148, 163, 184, 0.2)));
+  background: color-mix(in srgb, var(--mh-blue, #2563eb) 10%, transparent);
+  box-shadow: none !important;
+}
 
-  background:
-    linear-gradient(
-      145deg,
-      rgba(37, 99, 235, 0.13),
-      rgba(7, 25, 44, 0.84)
-    ) !important;
+html[data-theme="light"] .history-summary-primary,
+html:not([data-theme]) .history-summary-primary {
+  border-color: var(--border, #e2e8f0) !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* =========================================================

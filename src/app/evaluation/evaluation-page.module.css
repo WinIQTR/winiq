@@ -601,6 +601,9 @@
   display: grid;
   min-width: 0;
   gap: 5px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .kpiContent span {
@@ -959,24 +962,18 @@
   }
 }
 
-/* Admin light theme: match member surfaces */
-:global(html[data-theme="light"]) .page, :global(html:not([data-theme])) .page { color:#0b1f3a; font-family:var(--font-geist-sans),system-ui,sans-serif; }
+/* Admin light theme: match member surfaces.
+ * KPI outer cards get a single surface; layout grids + .kpiContent stay transparent
+ * so we never nest a hard white plate inside a rounded card. */
+:global(html[data-theme="light"]) .page, :global(html:not([data-theme])) .page { color:var(--text, #0b1f3a); font-family:var(--font-geist-sans),system-ui,sans-serif; }
 :global(html[data-theme="light"]) .hero,
 :global(html:not([data-theme])) .hero,
 :global(html[data-theme="light"]) .panel,
 :global(html:not([data-theme])) .panel,
 :global(html[data-theme="light"]) .insightCard,
 :global(html:not([data-theme])) .insightCard,
-:global(html[data-theme="light"]) .insightGrid,
-:global(html:not([data-theme])) .insightGrid,
 :global(html[data-theme="light"]) .kpiCard,
 :global(html:not([data-theme])) .kpiCard,
-:global(html[data-theme="light"]) .kpiGrid,
-:global(html:not([data-theme])) .kpiGrid,
-:global(html[data-theme="light"]) .auditKpiGrid,
-:global(html:not([data-theme])) .auditKpiGrid,
-:global(html[data-theme="light"]) .kpiContent,
-:global(html:not([data-theme])) .kpiContent,
 :global(html[data-theme="light"]) .healthCard,
 :global(html:not([data-theme])) .healthCard,
 :global(html[data-theme="light"]) .bucketPanel,
@@ -989,8 +986,6 @@
 :global(html:not([data-theme])) .marketPanel,
 :global(html[data-theme="light"]) .marketResults,
 :global(html:not([data-theme])) .marketResults,
-:global(html[data-theme="light"]) .performanceGrid,
-:global(html:not([data-theme])) .performanceGrid,
 :global(html[data-theme="light"]) .performanceItem,
 :global(html:not([data-theme])) .performanceItem,
 :global(html[data-theme="light"]) .performanceList,
@@ -1011,7 +1006,26 @@
 :global(html:not([data-theme])) .favouriteGrid article,
 :global(html[data-theme="light"]) .emptyState,
 :global(html:not([data-theme])) .emptyState {
-  background:#ffffff !important; border-color:#e2e8f0 !important; color:#0b1f3a !important; box-shadow:none !important;
+  background: var(--panel, #ffffff) !important;
+  border-color: var(--border, #e2e8f0) !important;
+  color: var(--text, #0b1f3a) !important;
+  box-shadow: none !important;
+}
+:global(html[data-theme="light"]) .kpiGrid,
+:global(html:not([data-theme])) .kpiGrid,
+:global(html[data-theme="light"]) .auditKpiGrid,
+:global(html:not([data-theme])) .auditKpiGrid,
+:global(html[data-theme="light"]) .insightGrid,
+:global(html:not([data-theme])) .insightGrid,
+:global(html[data-theme="light"]) .performanceGrid,
+:global(html:not([data-theme])) .performanceGrid,
+:global(html[data-theme="light"]) .openDataKpis,
+:global(html:not([data-theme])) .openDataKpis,
+:global(html[data-theme="light"]) .kpiContent,
+:global(html:not([data-theme])) .kpiContent {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 :global(html[data-theme="light"]) .hero,
 :global(html:not([data-theme])) .hero,
@@ -1037,7 +1051,8 @@
 :global(html:not([data-theme])) .favouriteGrid article,
 :global(html[data-theme="light"]) .leagueHead,
 :global(html:not([data-theme])) .leagueHead {
-  background:#e8f1fb !important; border-color:#c5d9ef !important;
+  background: color-mix(in srgb, var(--mh-blue, #2563eb) 10%, var(--panel, #ffffff)) !important;
+  border-color: color-mix(in srgb, var(--mh-blue, #2563eb) 22%, var(--border, #e2e8f0)) !important;
 }
 :global(html[data-theme="light"]) .successPill,
 :global(html:not([data-theme])) .successPill {
@@ -1195,7 +1210,7 @@
 }
 :global(html[data-theme="light"]) .accuracyRing::before,
 :global(html:not([data-theme])) .accuracyRing::before {
-  background: #ffffff !important;
+  background: var(--panel, #ffffff) !important;
 }
 :global(html[data-theme="light"]) .accuracyRing strong,
 :global(html:not([data-theme])) .accuracyRing strong {

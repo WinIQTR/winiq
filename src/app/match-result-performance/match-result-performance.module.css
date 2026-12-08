@@ -367,14 +367,11 @@
 :global(html:not([data-theme])) .hero,
 :global(html[data-theme="light"]) .panel,
 :global(html:not([data-theme])) .panel,
+/* Light surfaces: paint cards/rows only — never layout KPI grids (nested white plate). */
 :global(html[data-theme="light"]) .panelHeading,
 :global(html:not([data-theme])) .panelHeading,
 :global(html[data-theme="light"]) .insightCard,
 :global(html:not([data-theme])) .insightCard,
-:global(html[data-theme="light"]) .kpiGrid,
-:global(html:not([data-theme])) .kpiGrid,
-:global(html[data-theme="light"]) .kpiGridSix,
-:global(html:not([data-theme])) .kpiGridSix,
 :global(html[data-theme="light"]) .filterBar,
 :global(html:not([data-theme])) .filterBar,
 :global(html[data-theme="light"]) .marketFilterBar,
@@ -391,18 +388,27 @@
 :global(html:not([data-theme])) .emptyState,
 :global(html[data-theme="light"]) .emptyList,
 :global(html:not([data-theme])) .emptyList,
-:global(html[data-theme="light"]) .compactMetricList,
-:global(html:not([data-theme])) .compactMetricList,
 :global(html[data-theme="light"]) .compactMetricRow,
 :global(html:not([data-theme])) .compactMetricRow,
-:global(html[data-theme="light"]) .bucketList,
-:global(html:not([data-theme])) .bucketList,
 :global(html[data-theme="light"]) .bucketRow,
 :global(html:not([data-theme])) .bucketRow,
 :global(html[data-theme="light"]) .marketResultRow,
 :global(html:not([data-theme])) .marketResultRow,
 :global(html[data-theme="light"]) .marketResultRowV941,
-:global(html:not([data-theme])) .marketResultRowV941,
+:global(html:not([data-theme])) .marketResultRowV941 {
+  background: var(--panel, #ffffff) !important;
+  border-color: var(--border, #e2e8f0) !important;
+  color: var(--text, #0b1f3a) !important;
+  box-shadow: none !important;
+}
+:global(html[data-theme="light"]) .kpiGrid,
+:global(html:not([data-theme])) .kpiGrid,
+:global(html[data-theme="light"]) .kpiGridSix,
+:global(html:not([data-theme])) .kpiGridSix,
+:global(html[data-theme="light"]) .compactMetricList,
+:global(html:not([data-theme])) .compactMetricList,
+:global(html[data-theme="light"]) .bucketList,
+:global(html:not([data-theme])) .bucketList,
 :global(html[data-theme="light"]) .analysisGrid,
 :global(html:not([data-theme])) .analysisGrid,
 :global(html[data-theme="light"]) .deepAnalysisGrid,
@@ -411,7 +417,9 @@
 :global(html:not([data-theme])) .insightGrid,
 :global(html[data-theme="light"]) .outcomeGrid,
 :global(html:not([data-theme])) .outcomeGrid {
-  background:#ffffff !important; border-color:#e2e8f0 !important; color:#0b1f3a !important; box-shadow:none !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 :global(html[data-theme="light"]) .hero,
 :global(html:not([data-theme])) .hero,
@@ -429,7 +437,8 @@
 :global(html:not([data-theme])) .marketResultRow,
 :global(html[data-theme="light"]) .marketResultRowV941,
 :global(html:not([data-theme])) .marketResultRowV941 {
-  background:#e8f1fb !important; border-color:#c5d9ef !important;
+  background: color-mix(in srgb, var(--mh-blue, #2563eb) 10%, var(--panel, #ffffff)) !important;
+  border-color: color-mix(in srgb, var(--mh-blue, #2563eb) 22%, var(--border, #e2e8f0)) !important;
 }
 :global(html[data-theme="light"]) .eyebrow,
 :global(html:not([data-theme])) .eyebrow,
@@ -679,15 +688,17 @@
 }
 :global(html[data-theme="light"]) .kpiGridSix > article,
 :global(html:not([data-theme])) .kpiGridSix > article,
+:global(html[data-theme="light"]) .kpiGrid > article,
+:global(html:not([data-theme])) .kpiGrid > article,
 :global(html[data-theme="light"]) .insightCard,
 :global(html:not([data-theme])) .insightCard,
 :global(html[data-theme="light"]) .panel,
 :global(html:not([data-theme])) .panel {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
+  background: var(--panel, #ffffff) !important;
+  border: 1px solid var(--border, #e2e8f0) !important;
   border-radius: 16px !important;
-  box-shadow: 0 4px 14px rgba(15, 35, 70, 0.04) !important;
-  color: #0b1f3a !important;
+  box-shadow: var(--mh-shadow, 0 4px 14px rgba(15, 35, 70, 0.04)) !important;
+  color: var(--text, #0b1f3a) !important;
 }
 :global(html[data-theme="light"]) .kpiGridSix > article span,
 :global(html:not([data-theme])) .kpiGridSix > article span,

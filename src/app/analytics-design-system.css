@@ -40,12 +40,19 @@
 .smart-kpi-card,
 .teams-summary-card,
 .history-band-card,
-.history-summary-primary,
 .history-summary-grid article {
   border: 1px solid var(--analytics-border);
   border-radius: var(--analytics-radius);
   background: linear-gradient(145deg, var(--analytics-surface-strong), #101a2c);
   box-shadow: var(--analytics-shadow);
+}
+
+/* Primary history cell sits inside a strip — never a second shadowed plate. */
+.history-summary-primary {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .metric-card,
