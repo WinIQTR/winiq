@@ -43,6 +43,7 @@ export function resolveSignalWeights(
     "injury",
     "oddsEdge",
     "h2h",
+    "knowledgePool",
   ];
 
   const base: EnsembleWeightMap = {};

@@ -23,7 +23,7 @@ function run() {
   assert.equal(CLASSIC_MODEL_VERSION, "v1.1-20-80-dc-temp");
   assert.equal(SIGNAL_ENGINE_ID, "signal");
   assert.equal(SIGNAL_ENGINE_NAME, "WinIQ Signal");
-  assert.equal(SIGNAL_MODEL_VERSION, "v0.1-signal-blend");
+  assert.equal(SIGNAL_MODEL_VERSION, "v0.1-signal-blend-pool");
 
   const weightsAll = resolveSignalWeights({
     form: true,
@@ -33,6 +33,7 @@ function run() {
     injury: true,
     oddsEdge: true,
     h2h: true,
+    knowledgePool: true,
     uncertainty: true,
   });
   const positiveSum =
@@ -42,7 +43,8 @@ function run() {
     weightsAll.squadXi +
     weightsAll.injury +
     weightsAll.oddsEdge +
-    weightsAll.h2h;
+    weightsAll.h2h +
+    weightsAll.knowledgePool;
   assert.ok(Math.abs(positiveSum - 1) < 1e-9);
   assert.equal(weightsAll.uncertainty, SIGNAL_DEFAULT_WEIGHTS.uncertainty);
 
@@ -54,6 +56,7 @@ function run() {
     injury: true,
     oddsEdge: false,
     h2h: true,
+    knowledgePool: true,
     uncertainty: true,
   });
   assert.equal(weightsNoOdds.oddsEdge, 0);
@@ -86,6 +89,7 @@ function run() {
     { key: "injury", value: 0.55, available: true },
     { key: "oddsEdge", value: null, available: false, note: "few books" },
     { key: "h2h", value: 0.4, available: true },
+    { key: "knowledgePool", value: 0.62, available: true },
     { key: "uncertainty", value: 0.2, available: true },
   ];
 

@@ -21,9 +21,13 @@ import { readAppLocale } from "@/lib/app-locale-server";
 import { requireMember } from "@/lib/auth-session";
 import { buildMatchContextSummary } from "@/lib/match-context-summary";
 import { DeepMatchComparePanel } from "@/components/deep-match-compare-panel";
+import { FinishedMatchIntelPanel } from "@/components/finished-match-intel-panel";
+import { TeamKnowledgePoolPanel } from "@/components/team-knowledge-pool-panel";
 import { loadDeepMatchCompare } from "@/lib/deep-match-compare";
+import { loadFinishedMatchIntel } from "@/lib/finished-match-intel";
 import { buildMatchCompareSignals } from "@/lib/match-compare-signals";
 import { loadMatchDataPanel } from "@/lib/match-data-panel";
+import { loadMatchKnowledgePoolCompare } from "@/lib/team-knowledge-pool";
 import {
   loadLeagueStandingsForMatch,
   loadMatchEvents,
@@ -291,6 +295,8 @@ export default async function MemberMatchDetailPage({
     matchDataPanel,
     seriNotlarLoad,
     matchNeighbors,
+    finishedIntel,
+    knowledgeCompare,
   ] = await Promise.all([
     buildMatchContextSummary(matchId).catch(() => null),
     loadMatchLiveBoards([matchId]),
@@ -354,6 +360,14 @@ export default async function MemberMatchDetailPage({
       nextId: null,
       keepQuery: "",
     })),
+    loadFinishedMatchIntel(matchId).catch(() => null),
+    prediction.homeTeamId && prediction.awayTeamId
+      ? loadMatchKnowledgePoolCompare({
+          matchId,
+          homeTeamId: prediction.homeTeamId,
+          awayTeamId: prediction.awayTeamId,
+        }).catch(() => null)
+      : Promise.resolve(null),
   ]);
   const seriNotlarReport = seriNotlarLoad.report;
   const seriNotlarFromCache = seriNotlarLoad.fromCache;
@@ -935,6 +949,23 @@ export default async function MemberMatchDetailPage({
           </div>
 
           <div data-tab="stats" className={styles.tabStack}>
+            {finishedIntel ? (
+              <FinishedMatchIntelPanel intel={finishedIntel} t={tr} />
+            ) : null}
+            {knowledgeCompare ? (
+              <div className={styles.tabStack}>
+                <TeamKnowledgePoolPanel
+                  pool={knowledgeCompare.home}
+                  t={tr}
+                  compact
+                />
+                <TeamKnowledgePoolPanel
+                  pool={knowledgeCompare.away}
+                  t={tr}
+                  compact
+                />
+              </div>
+            ) : null}
             <SeriMatchReportCard
               report={seriReport}
               title={tr("Seri notes • match report")}

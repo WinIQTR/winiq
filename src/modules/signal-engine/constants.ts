@@ -10,17 +10,19 @@ export const CLASSIC_MODEL_VERSION = "v1.1-20-80-dc-temp" as const;
 
 export const SIGNAL_ENGINE_ID = "signal" as const;
 export const SIGNAL_ENGINE_NAME = "WinIQ Signal" as const;
-export const SIGNAL_MODEL_VERSION = "v0.1-signal-blend" as const;
+export const SIGNAL_MODEL_VERSION = "v0.1-signal-blend-pool" as const;
 
 /** DRAFT modular blend defaults (sum of positive weights = 1.0; uncertainty is subtracted). */
 export const SIGNAL_DEFAULT_WEIGHTS = {
-  form: 0.25,
+  form: 0.2,
   strength: 0.15,
-  xgShot: 0.15,
+  xgShot: 0.14,
   squadXi: 0.1,
   injury: 0.05,
-  oddsEdge: 0.2,
+  oddsEdge: 0.18,
   h2h: 0.05,
+  /** Neon team knowledge pool (form/stats/H2H scenario compare). */
+  knowledgePool: 0.13,
   uncertainty: 0.05,
 } as const;
 

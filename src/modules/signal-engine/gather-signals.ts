@@ -8,6 +8,8 @@ import type { MatchRatingResult } from "@/modules/rating-engine";
 import { calculateSquadStrength } from "@/modules/squad-strength-engine";
 import { evaluateOddsFreshness } from "@/modules/value-bet-engine/odds-freshness";
 
+import { loadMatchKnowledgePoolCompare } from "@/lib/team-knowledge-pool";
+
 import {
   SIGNAL_H2H_MIN_SAMPLE,
   SIGNAL_ODDS_MIN_BOOKS,
@@ -255,6 +257,43 @@ async function gatherSquadXiSignal(options: {
   }
 }
 
+async function gatherKnowledgePoolSignal(options: {
+  matchId: number;
+  homeTeamId: number;
+  awayTeamId: number;
+}): Promise<RawSignalInput> {
+  try {
+    const compared = await loadMatchKnowledgePoolCompare({
+      matchId: options.matchId,
+      homeTeamId: options.homeTeamId,
+      awayTeamId: options.awayTeamId,
+    });
+    if (!compared || compared.unit == null) {
+      return {
+        key: "knowledgePool",
+        value: null,
+        available: false,
+        note: compared?.note ?? "Knowledge pool unavailable.",
+      };
+    }
+    return {
+      key: "knowledgePool",
+      value: compared.unit,
+      available: true,
+      note: compared.note,
+    };
+  } catch (error) {
+    return {
+      key: "knowledgePool",
+      value: null,
+      available: false,
+      note: `Knowledge pool unavailable: ${
+        error instanceof Error ? error.message : "unknown"
+      }`,
+    };
+  }
+}
+
 async function gatherH2hSignal(matchId: number): Promise<RawSignalInput> {
   try {
     // Pull enough history so sample≥6 can unlock H2H weight.
@@ -336,7 +375,7 @@ export async function gatherSignalInputs(options: {
     minimumHistoricalSamples: 40,
   });
 
-  const [squadXi, injury, oddsEdge, h2h] = await Promise.all([
+  const [squadXi, injury, oddsEdge, h2h, knowledgePool] = await Promise.all([
     gatherSquadXiSignal({
       matchId: options.matchId,
       homeTeamId: options.homeTeamId,
@@ -354,6 +393,11 @@ export async function gatherSignalInputs(options: {
       classicAway: classic.finalProbabilities.away,
     }),
     gatherH2hSignal(options.matchId),
+    gatherKnowledgePoolSignal({
+      matchId: options.matchId,
+      homeTeamId: options.homeTeamId,
+      awayTeamId: options.awayTeamId,
+    }),
   ]);
 
   return [
@@ -388,6 +432,7 @@ export async function gatherSignalInputs(options: {
     injury,
     oddsEdge,
     h2h,
+    knowledgePool,
     {
       key: "uncertainty",
       value: round(clamp(uncertaintyBuffer / 0.15, 0, 1), 4),

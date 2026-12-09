@@ -159,6 +159,8 @@ export function ExpandablePredictionList({
                   awayTeam={
                     prediction.awayTeam
                   }
+                  homeTeamId={prediction.homeTeamId}
+                  awayTeamId={prediction.awayTeamId}
                   homeTeamLogo={
                     prediction.homeTeamLogo
                   }

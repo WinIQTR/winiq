@@ -1,0 +1,147 @@
+.panel {
+  padding: 14px 16px;
+  border: 1px solid var(--mh-border, #e5e7eb);
+  border-radius: 14px;
+  background: var(--mh-card, #ffffff);
+  box-shadow: var(--mh-shadow, 0 2px 12px rgba(15, 35, 70, 0.05));
+  color: var(--mh-text, #0b1f3a);
+  display: grid;
+  gap: 12px;
+}
+
+.panel[data-compact="true"] {
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.head p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.head a {
+  color: #0ea5e9;
+  text-decoration: none;
+}
+
+.hubLink {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #ecfeff;
+  color: #0e7490;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+@media (min-width: 720px) {
+  .formGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.formGrid div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.formGrid span {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.formGrid strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.oddsBlock h3,
+.h2h h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.oddsNow {
+  margin: 0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.bandList {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.bandList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  font-size: 12px;
+}
+
+.bandList li[data-active="true"] {
+  background: #ecfeff;
+  outline: 1px solid #67e8f9;
+}
+
+.bandList small {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.h2h p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.streaks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.streaks li {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 700;
+}

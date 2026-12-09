@@ -8,12 +8,14 @@ import { PlayerCardIdentity } from "@/components/player-card-identity";
 import { readAppLocale } from "@/lib/app-locale-server";
 import { requireMember } from "@/lib/auth-session";
 import { playerHubPath } from "@/lib/player-hub-shared";
+import { TeamKnowledgePoolPanel } from "@/components/team-knowledge-pool-panel";
 import {
   loadTeamHub,
   type TeamHubFormPoint,
   type TeamHubSquadPlayer,
   type TeamHubXiBundle,
 } from "@/lib/team-hub";
+import { loadTeamKnowledgePool } from "@/lib/team-knowledge-pool";
 import { formatStreakFact } from "@/lib/team-streak-facts-shared";
 import { translateUiText } from "@/i18n/dictionaries";
 
@@ -341,6 +343,15 @@ export default async function MemberTeamHubPage({
   const hub = await loadTeamHub(teamId);
   if (!hub) notFound();
 
+  const nextOpponentId =
+    hub.matches.find((m) => m.result == null)?.opponentId ??
+    hub.matches[0]?.opponentId ??
+    null;
+  const knowledgePool = await loadTeamKnowledgePool({
+    teamId,
+    opponentId: nextOpponentId,
+  }).catch(() => null);
+
   const {
     profile,
     standing,
@@ -536,6 +547,10 @@ export default async function MemberTeamHubPage({
             )}
           </section>
         </div>
+
+        {knowledgePool ? (
+          <TeamKnowledgePoolPanel pool={knowledgePool} t={tr} />
+        ) : null}
 
         <div className={styles.grid}>
           <section className={styles.panel}>

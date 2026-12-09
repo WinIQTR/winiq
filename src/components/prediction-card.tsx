@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 
 import { EuropeCupBadges } from "@/components/europe-cup-badges";
 import { FormResultBadge } from "@/components/form-result-badge";
@@ -13,6 +14,7 @@ import type {
   UiConfidence,
 } from "@/lib/prediction-dashboard-shared";
 import type { StreakFact } from "@/lib/team-streak-facts-shared";
+import { teamHubPath } from "@/lib/team-hub-shared";
 
 type PredictionCardProps = {
   kickoffAt?: Date;
@@ -21,6 +23,8 @@ type PredictionCardProps = {
 
   homeTeam: string;
   awayTeam: string;
+  homeTeamId?: number | null;
+  awayTeamId?: number | null;
 
   homeTeamLogo?: string | null;
   awayTeamLogo?: string | null;
@@ -328,6 +332,8 @@ export function PredictionCard({
 
   homeTeam,
   awayTeam,
+  homeTeamId,
+  awayTeamId,
 
   homeTeamLogo,
   awayTeamLogo,
@@ -411,7 +417,13 @@ export function PredictionCard({
             <TeamLogo logo={homeTeamLogo} team={homeTeam} />
             <div>
               <strong>
-                {homeTeam}
+                {homeTeamId ? (
+                  <Link href={teamHubPath(homeTeamId)} onClick={(e) => e.stopPropagation()}>
+                    {homeTeam}
+                  </Link>
+                ) : (
+                  homeTeam
+                )}
                 <EuropeCupBadges profile={homeEuropeCups} locale={localeCode} />
               </strong>
               <FormIcons results={homeRecentResults} locale={locale} />
@@ -422,7 +434,13 @@ export function PredictionCard({
             <TeamLogo logo={awayTeamLogo} team={awayTeam} />
             <div>
               <strong>
-                {awayTeam}
+                {awayTeamId ? (
+                  <Link href={teamHubPath(awayTeamId)} onClick={(e) => e.stopPropagation()}>
+                    {awayTeam}
+                  </Link>
+                ) : (
+                  awayTeam
+                )}
                 <EuropeCupBadges profile={awayEuropeCups} locale={localeCode} />
               </strong>
               <FormIcons results={awayRecentResults} locale={locale} />
