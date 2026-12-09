@@ -69,7 +69,7 @@ const perf = (gf: number, ga: number): TeamHubPerformance => ({
 });
 
 assert.equal(teamComparePath(42), "/member/matches/42/compare");
-assert.equal(TEAM_FULL_COMPARE_VERSION, "team-full-compare@v1");
+assert.equal(TEAM_FULL_COMPARE_VERSION, "team-full-compare@v2");
 
 assert.equal(betterSide(2, 1, "higher"), "home");
 assert.equal(betterSide(2, 1, "lower"), "away");
@@ -174,6 +174,7 @@ const compared = buildTeamFullCompare({
 });
 
 assert.equal(compared.hasData, true);
+assert.equal(compared.idealXi, null);
 assert.ok(compared.sections.length >= 4);
 const ids = compared.sections.map((s) => s.id);
 assert.ok(ids.includes("general"));
@@ -238,5 +239,6 @@ const empty = buildTeamFullCompare({
 });
 assert.equal(empty.hasData, false);
 assert.equal(empty.sections.length, 0);
+assert.equal(empty.idealXi, null);
 
 console.log("team-full-compare.selftest: ok");

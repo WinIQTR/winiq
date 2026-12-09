@@ -125,6 +125,16 @@ const entries: TranslationEntry[] = [
     en: "Better values highlighted. Lower is better for conceded goals and cards.",
     tr: "Daha iyi değerler vurgulanır. Yenilen gol ve kartlarda düşük daha iyidir.",
   },
+  { en: "Probable starting XI", tr: "Muhtemel ilk 11" },
+  {
+    en: "Ratings and form from Neon / API-Football only.",
+    tr: "Reyting ve form yalnızca Neon / API-Football verisinden.",
+  },
+  {
+    en: "No Ideal XI data for these teams yet.",
+    tr: "Bu takımlar için henüz İdeal 11 verisi yok.",
+  },
+  { en: "Star player", tr: "Yıldız oyuncu" },
   { en: "Form (L10)", tr: "Form (L10)" },
   { en: "Points per game (L10)", tr: "Maç başı puan (L10)" },
   { en: "Season W-D-L", tr: "Sezon G-B-M" },

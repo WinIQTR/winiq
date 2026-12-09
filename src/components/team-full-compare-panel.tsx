@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
+import { CompareIdealXiPanel } from "@/components/compare-ideal-xi-panel";
 import { useLanguage } from "@/components/language-provider";
 import {
   betterSide,
@@ -149,6 +150,8 @@ export function TeamFullComparePanel({
           <span>{t("Away")}</span>
         </div>
       </div>
+
+      <CompareIdealXiPanel idealXi={compare.idealXi} t={t} />
 
       {!compare.hasData ? (
         <p className={styles.empty}>

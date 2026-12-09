@@ -27,6 +27,7 @@
     "test:team-hub": "tsx src/lib/team-hub.selftest.ts",
     "test:knowledge-pool": "tsx src/lib/team-knowledge-pool.selftest.ts",
     "test:team-full-compare": "tsx src/lib/team-full-compare.selftest.ts",
+    "test:compare-ideal-xi": "tsx src/lib/compare-ideal-xi.selftest.ts",
     "test:player-hub": "tsx src/lib/player-hub.selftest.ts",
     "test:deep-compare": "tsx src/lib/deep-match-compare.selftest.ts",
     "value-bets": "tsx scripts/run-value-bet-archive.ts",

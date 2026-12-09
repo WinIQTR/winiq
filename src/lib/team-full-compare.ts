@@ -4,8 +4,16 @@
  */
 
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
+import {
+  buildCompareIdealXiBundle,
+  type CompareIdealXiBundle,
+} from "@/lib/compare-ideal-xi-shared";
 import { prisma } from "@/lib/prisma";
 import { loadTeamHub } from "@/lib/team-hub";
+import {
+  buildXiFromLineupPlayers,
+  type TeamHubXiBundle,
+} from "@/lib/team-hub-shared";
 import { loadMatchKnowledgePoolCompare } from "@/lib/team-knowledge-pool";
 import {
   buildSquadCompareAggregates,
@@ -18,6 +26,190 @@ import {
 export { TEAM_FULL_COMPARE_VERSION, teamComparePath } from "@/lib/team-full-compare-shared";
 export type { TeamFullCompare };
 
+const FORM_RATINGS_PER_PLAYER = 10;
+
+/**
+ * Newest-first rating series per player from PlayerMatchPerformance.
+ * Honest empty map when Neon has no rated rows.
+ */
+async function loadFormRatingsByPlayerId(
+  playerIds: number[],
+  beforeDate: Date,
+): Promise<Map<number, number[]>> {
+  const out = new Map<number, number[]>();
+  if (!playerIds.length) return out;
+
+  const rows = await prisma.playerMatchPerformance.findMany({
+    where: {
+      playerId: { in: playerIds },
+      rating: { not: null },
+      match: { kickoffAt: { lt: beforeDate } },
+    },
+    select: {
+      playerId: true,
+      rating: true,
+      match: { select: { kickoffAt: true } },
+    },
+    orderBy: { match: { kickoffAt: "desc" } },
+    take: playerIds.length * FORM_RATINGS_PER_PLAYER,
+  });
+
+  for (const row of rows) {
+    if (row.rating == null || !Number.isFinite(row.rating)) continue;
+    const list = out.get(row.playerId) ?? [];
+    if (list.length >= FORM_RATINGS_PER_PLAYER) continue;
+    list.push(row.rating);
+    out.set(row.playerId, list);
+  }
+  return out;
+}
+
+function starterIds(xi: TeamHubXiBundle | null): number[] {
+  if (!xi) return [];
+  return xi.starters.map((s) => s.playerId);
+}
+
+/**
+ * Prefer this match's stored lineup (confirmed/predicted) when ≥8 starters;
+ * else fall back to team-hub Ideal XI (recent lineup or season 1-4-3-3).
+ */
+async function resolveSideXi(options: {
+  matchId: number;
+  teamId: number;
+  fallback: TeamHubXiBundle | null;
+}): Promise<TeamHubXiBundle | null> {
+  const lineup = await prisma.lineup.findFirst({
+    where: { matchId: options.matchId, teamId: options.teamId },
+    include: {
+      match: { select: { id: true, kickoffAt: true } },
+      players: {
+        include: {
+          player: {
+            select: {
+              id: true,
+              name: true,
+              photoUrl: true,
+              position: true,
+              detailedPosition: true,
+              shirtNumber: true,
+              injuries: {
+                where: { actualReturnDate: null },
+                take: 1,
+                select: { id: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!lineup) return options.fallback;
+
+  const playerIds = lineup.players.map((p) => p.playerId);
+  const seasonRows =
+    playerIds.length === 0
+      ? []
+      : await prisma.playerSeasonStatistic.findMany({
+          where: {
+            teamId: options.teamId,
+            playerId: { in: playerIds },
+            season: { year: ACTIVE_SEASON_YEAR },
+          },
+          select: {
+            playerId: true,
+            averageRating: true,
+            starts: true,
+            minutes: true,
+            goals: true,
+            assists: true,
+          },
+        });
+  const seasonByPlayer = new Map(seasonRows.map((r) => [r.playerId, r]));
+
+  const built = buildXiFromLineupPlayers(
+    lineup.players.map((lp) => {
+      const season = seasonByPlayer.get(lp.playerId);
+      return {
+        playerId: lp.playerId,
+        name: lp.player.name,
+        photoUrl: lp.player.photoUrl,
+        position: lp.position ?? lp.player.position,
+        detailedPosition:
+          lp.player.detailedPosition ?? lp.formationPosition ?? null,
+        shirtNumber: lp.shirtNumber ?? lp.player.shirtNumber,
+        starter: lp.starter,
+        captain: lp.captain,
+        averageRating: season?.averageRating ?? null,
+        starts: season?.starts ?? 0,
+        minutes: season?.minutes ?? 0,
+        goals: season?.goals ?? 0,
+        assists: season?.assists ?? 0,
+        injured: (lp.player.injuries?.length ?? 0) > 0,
+      };
+    }),
+    {
+      formation: lineup.formation,
+      matchId: lineup.match.id,
+      kickoffAt: lineup.match.kickoffAt.toISOString(),
+    },
+  );
+
+  return built ?? options.fallback;
+}
+
+async function loadIdealXiBundle(options: {
+  matchId: number;
+  kickoffAt: Date;
+  home: {
+    teamId: number;
+    teamName: string;
+    logoUrl: string | null;
+    xi: TeamHubXiBundle | null;
+  };
+  away: {
+    teamId: number;
+    teamName: string;
+    logoUrl: string | null;
+    xi: TeamHubXiBundle | null;
+  };
+}): Promise<CompareIdealXiBundle> {
+  const [homeXi, awayXi] = await Promise.all([
+    resolveSideXi({
+      matchId: options.matchId,
+      teamId: options.home.teamId,
+      fallback: options.home.xi,
+    }),
+    resolveSideXi({
+      matchId: options.matchId,
+      teamId: options.away.teamId,
+      fallback: options.away.xi,
+    }),
+  ]);
+
+  const ids = [...new Set([...starterIds(homeXi), ...starterIds(awayXi)])];
+  const ratingsByPlayerId = await loadFormRatingsByPlayerId(
+    ids,
+    options.kickoffAt,
+  );
+
+  return buildCompareIdealXiBundle({
+    home: {
+      teamId: options.home.teamId,
+      teamName: options.home.teamName,
+      logoUrl: options.home.logoUrl,
+      xi: homeXi,
+      ratingsByPlayerId,
+    },
+    away: {
+      teamId: options.away.teamId,
+      teamName: options.away.teamName,
+      logoUrl: options.away.logoUrl,
+      xi: awayXi,
+      ratingsByPlayerId,
+    },
+  });
+}
+
 export async function loadTeamFullCompare(
   matchId: number,
 ): Promise<TeamFullCompare | null> {
@@ -27,6 +219,7 @@ export async function loadTeamFullCompare(
     where: { id: matchId },
     select: {
       id: true,
+      kickoffAt: true,
       homeTeamId: true,
       awayTeamId: true,
       homeTeam: { select: { id: true, name: true, logoUrl: true } },
@@ -54,7 +247,7 @@ export async function loadTeamFullCompare(
   const leagueName = match.season.league.name;
   const seasonYear = match.season.year ?? ACTIVE_SEASON_YEAR;
 
-  const [homeSeasonRows, awaySeasonRows] = await Promise.all([
+  const [homeSeasonRows, awaySeasonRows, idealXi] = await Promise.all([
     prisma.playerSeasonStatistic.findMany({
       where: {
         teamId: match.homeTeamId,
@@ -96,6 +289,22 @@ export async function loadTeamFullCompare(
         saves: true,
       },
       take: 80,
+    }),
+    loadIdealXiBundle({
+      matchId: match.id,
+      kickoffAt: match.kickoffAt,
+      home: {
+        teamId: match.homeTeam.id,
+        teamName: match.homeTeam.name,
+        logoUrl: match.homeTeam.logoUrl,
+        xi: homeHub?.xi ?? null,
+      },
+      away: {
+        teamId: match.awayTeam.id,
+        teamName: match.awayTeam.name,
+        logoUrl: match.awayTeam.logoUrl,
+        xi: awayHub?.xi ?? null,
+      },
     }),
   ]);
 
@@ -142,5 +351,6 @@ export async function loadTeamFullCompare(
     },
     homeStats,
     awayStats,
+    idealXi,
   });
 }

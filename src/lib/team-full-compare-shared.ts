@@ -3,11 +3,12 @@
  * Neon fields only — omit empty rows; never invent Sofascore ratings.
  */
 
+import type { CompareIdealXiBundle } from "@/lib/compare-ideal-xi-shared";
 import type { KnowledgePoolFormWindow } from "@/lib/team-knowledge-pool-shared";
 import type { KnowledgePoolStatAverages } from "@/lib/team-knowledge-pool-shared";
 import type { TeamHubPerformance } from "@/lib/team-hub";
 
-export const TEAM_FULL_COMPARE_VERSION = "team-full-compare@v1";
+export const TEAM_FULL_COMPARE_VERSION = "team-full-compare@v2";
 
 export type TeamFullCompareSectionId =
   | "general"
@@ -73,6 +74,8 @@ export type TeamFullCompare = {
   home: TeamFullCompareSideMeta;
   away: TeamFullCompareSideMeta;
   sections: TeamFullCompareSection[];
+  /** Dual probable / Ideal XI (lineup or season); null when neither side has XI. */
+  idealXi: CompareIdealXiBundle | null;
   /** True when at least one metric has both sides. */
   hasData: boolean;
 };
@@ -145,6 +148,7 @@ export function buildTeamFullCompare(options: {
   away: TeamFullCompareSideMeta;
   homeStats: TeamFullCompareSideStats;
   awayStats: TeamFullCompareSideStats;
+  idealXi?: CompareIdealXiBundle | null;
 }): TeamFullCompare {
   const drafts: MetricDraft[] = [];
   const h = options.homeStats;
@@ -470,12 +474,16 @@ export function buildTeamFullCompare(options: {
     }))
     .filter((s) => s.metrics.length > 0);
 
+  const idealXi =
+    options.idealXi && options.idealXi.hasData ? options.idealXi : null;
+
   return {
     version: TEAM_FULL_COMPARE_VERSION,
     matchId: options.matchId,
     home: options.home,
     away: options.away,
     sections,
+    idealXi,
     hasData: sections.some((s) => s.metrics.length > 0),
   };
 }
