@@ -14,6 +14,7 @@ import { useLanguage } from "@/components/language-provider";
 import { MemberMobileNav } from "@/components/member-mobile-nav";
 import { MemberPredictionsBoard } from "@/components/member-predictions-board";
 import { MemberV2Desk } from "@/components/member-v2-desk";
+import { TeamCompareCta } from "@/components/team-compare-cta";
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
 import {
   hasMembershipPermission,
@@ -443,7 +444,10 @@ export function MemberPredictionRow({
         ) : (
           <span>Bu maç için kısa gerekçe henüz yok.</span>
         )}
-        <Link href={href}>Analizi gör →</Link>
+        <div className={styles.compareRow}>
+          <TeamCompareCta matchId={prediction.matchId} size="sm" />
+          <Link href={href}>Analizi gör →</Link>
+        </div>
       </div>
     </article>
   );

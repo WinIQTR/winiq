@@ -1,0 +1,12 @@
+.page {
+  display: grid;
+  gap: 14px;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}

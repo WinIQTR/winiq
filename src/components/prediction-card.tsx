@@ -6,6 +6,7 @@ import Link from "next/link";
 import { EuropeCupBadges } from "@/components/europe-cup-badges";
 import { FormResultBadge } from "@/components/form-result-badge";
 import { useLanguage } from "@/components/language-provider";
+import { TeamCompareCta } from "@/components/team-compare-cta";
 import { TeamStreakFacts } from "@/components/team-streak-facts";
 import type { TeamEuropeCupProfile } from "@/lib/europe-cup-shared";
 import { buildMatchFormTip } from "@/lib/member-match-insight";
@@ -17,6 +18,7 @@ import type { StreakFact } from "@/lib/team-streak-facts-shared";
 import { teamHubPath } from "@/lib/team-hub-shared";
 
 type PredictionCardProps = {
+  matchId?: number | null;
   kickoffAt?: Date;
 
   leagueName?: string;
@@ -326,6 +328,8 @@ function FormIcons({
 }
 
 export function PredictionCard({
+  matchId,
+
   kickoffAt,
 
   leagueName,
@@ -469,6 +473,11 @@ export function PredictionCard({
         <span>2 <b>%{awayProbability.toFixed(1)}</b></span>
         {hasFinalScore ? <strong>{locale === "tr" ? "Skor" : "Score"}: {finalHomeScore} – {finalAwayScore}</strong> : null}
       </footer>
+      {matchId ? (
+        <div className="prediction-card-compare-cta" onClick={(e) => e.stopPropagation()}>
+          <TeamCompareCta matchId={matchId} size="sm" />
+        </div>
+      ) : null}
       {streakFacts?.length || streakFactsInsufficient ? (
         <TeamStreakFacts
           facts={streakFacts ?? []}
