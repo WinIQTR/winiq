@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import {
-  groupXiByPitchRows,
+  groupXiByHorizontalColumns,
   type CompareFormTrend,
   type CompareIdealXiBundle,
   type CompareIdealXiPlayer,
@@ -50,92 +50,134 @@ function FormArrow({
       </span>
     );
   }
-  return <span className={styles.arrowEmpty} aria-hidden />;
+  return null;
 }
 
-function PlayerChip({
+function PlayerCard({
   player,
   t,
 }: {
   player: CompareIdealXiPlayer;
   t: (en: string) => string;
 }) {
+  const titleParts = [
+    player.star
+      ? t("Star player: rating 7.50+ or 10+ goal contributions")
+      : null,
+    player.isReplacement && player.replacedInjuredName
+      ? `${t("Replaces injured")}: ${player.replacedInjuredName}`
+      : null,
+    player.injured ? t("Injured / missing") : null,
+  ].filter(Boolean);
+
   return (
     <Link
       className={styles.player}
       href={playerHubPath(player.playerId)}
       data-star={player.star ? "true" : "false"}
-      title={
-        player.star
-          ? t("Star player: rating 7.50+ or 10+ goal contributions")
-          : undefined
-      }
+      data-injured={player.injured ? "true" : "false"}
+      data-replacement={player.isReplacement ? "true" : "false"}
+      title={titleParts.length ? titleParts.join(" · ") : undefined}
     >
-      <span className={styles.dot} data-star={player.star ? "true" : "false"}>
-        {player.photoUrl ? (
-          <Image src={player.photoUrl} alt="" width={36} height={36} />
-        ) : (
-          player.name.charAt(0)
-        )}
-      </span>
-      <span className={styles.meta}>
-        <strong>
-          {player.shirtNumber != null ? `#${player.shirtNumber} ` : ""}
-          {shortName(player.name)}
-        </strong>
-        <small>
-          {player.averageRating != null ? (
-            <em className={styles.rating}>{player.averageRating.toFixed(2)}</em>
+      <span className={styles.avatarWrap}>
+        <span className={styles.avatar} data-star={player.star ? "true" : "false"}>
+          {player.photoUrl ? (
+            <Image src={player.photoUrl} alt="" width={40} height={40} />
           ) : (
-            <em className={styles.ratingEmpty}>—</em>
+            player.name.charAt(0)
           )}
-          <FormArrow trend={player.formTrend} t={t} />
-          {player.injured ? <span className={styles.out}>{t("OUT")}</span> : null}
-        </small>
+        </span>
+        {player.averageRating != null ? (
+          <em className={styles.ratingPill}>{player.averageRating.toFixed(2)}</em>
+        ) : null}
+        <FormArrow trend={player.formTrend} t={t} />
       </span>
+      <strong className={styles.playerName}>
+        {player.shirtNumber != null ? `#${player.shirtNumber} ` : ""}
+        {shortName(player.name)}
+      </strong>
+      {player.injured ? (
+        <span className={styles.out}>{t("Injured / missing")}</span>
+      ) : null}
     </Link>
   );
 }
 
-function Pitch({
+function SideBlock({
   side,
+  sideLabel,
   t,
 }: {
   side: CompareIdealXiSide;
+  sideLabel: string;
   t: (en: string) => string;
 }) {
-  if (side.starters.length < 8) {
-    return (
-      <div className={styles.pitch} data-empty="true">
-        <h3>{side.teamName}</h3>
-        <p className={styles.empty}>{t("No lineup data for this team yet.")}</p>
-      </div>
-    );
-  }
+  const empty = side.starters.length < 8;
 
-  const sourceLabel =
-    side.source === "lineup"
+  const sourceLabel = empty
+    ? null
+    : side.source === "lineup"
       ? `${t("From lineup")}${side.formation ? ` · ${side.formation}` : ""}`
-      : t("Season Ideal XI");
+      : `${t("Season Ideal XI")}${side.formation ? ` · ${side.formation}` : ""}`;
 
-  const rows = groupXiByPitchRows(side.starters);
+  const columns = empty
+    ? []
+    : groupXiByHorizontalColumns(side.starters, side.formation);
 
   return (
-    <div className={styles.pitch}>
-      <header className={styles.pitchHead}>
-        <h3>{side.teamName}</h3>
-        <span>{sourceLabel}</span>
-      </header>
-      <div className={styles.rows}>
-        {rows.map((row) => (
-          <div className={styles.row} key={row.position}>
-            {row.players.map((player) => (
-              <PlayerChip key={player.playerId} player={player} t={t} />
-            ))}
-          </div>
-        ))}
+    <article className={styles.block} data-empty={empty ? "true" : "false"}>
+      <aside className={styles.sidebar}>
+        <div className={styles.teamMark}>
+          {side.logoUrl ? (
+            <Image
+              className={styles.teamLogo}
+              src={side.logoUrl}
+              alt=""
+              width={44}
+              height={44}
+              unoptimized
+            />
+          ) : (
+            <span className={styles.teamLogoFall} aria-hidden>
+              {side.teamName.slice(0, 2).toUpperCase()}
+            </span>
+          )}
+        </div>
+        <div className={styles.teamCopy}>
+          <span className={styles.sideTag}>{sideLabel}</span>
+          <h3>{side.teamName}</h3>
+          {sourceLabel ? <p>{sourceLabel}</p> : null}
+        </div>
+      </aside>
+
+      <div className={styles.pitch} aria-label={`${side.teamName} XI`}>
+        {empty ? (
+          <p className={styles.empty}>{t("Squad data not found")}</p>
+        ) : (
+          <>
+            <div className={styles.pitchMarks} aria-hidden>
+              <span className={styles.halfway} />
+              <span className={styles.centerCircle} />
+              <span className={styles.boxLeft} />
+              <span className={styles.boxRight} />
+            </div>
+            <div className={styles.columns}>
+              {columns.map((col) => (
+                <div className={styles.column} key={`col-${col.index}`}>
+                  {col.players.map((player) => (
+                    <PlayerCard
+                      key={player.playerId}
+                      player={player}
+                      t={t}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -153,14 +195,12 @@ export function CompareIdealXiPanel({
         <p>{t("Ratings and form from Neon / API-Football only.")}</p>
       </div>
 
-      {!idealXi || !idealXi.hasData ? (
-        <p className={styles.emptyBlock}>
-          {t("No Ideal XI data for these teams yet.")}
-        </p>
+      {!idealXi ? (
+        <p className={styles.emptyBlock}>{t("Squad data not found")}</p>
       ) : (
-        <div className={styles.pitches}>
-          <Pitch side={idealXi.home} t={t} />
-          <Pitch side={idealXi.away} t={t} />
+        <div className={styles.stack}>
+          <SideBlock side={idealXi.home} sideLabel={t("Home")} t={t} />
+          <SideBlock side={idealXi.away} sideLabel={t("Away")} t={t} />
         </div>
       )}
 
@@ -168,6 +208,7 @@ export function CompareIdealXiPanel({
         <span data-tone="up">▲ {t("Form rising")}</span>
         <span data-tone="down">▼ {t("Form falling")}</span>
         <span data-tone="star">★ {t("Star player")}</span>
+        <span data-tone="out">{t("Injured / missing")}</span>
       </p>
     </section>
   );

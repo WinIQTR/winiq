@@ -134,6 +134,18 @@ const entries: TranslationEntry[] = [
     en: "No Ideal XI data for these teams yet.",
     tr: "Bu takımlar için henüz İdeal 11 verisi yok.",
   },
+  {
+    en: "Squad data not found",
+    tr: "Kadro verisi bulunamadı",
+  },
+  {
+    en: "Injured / missing",
+    tr: "Eksik / Sakat",
+  },
+  {
+    en: "Replaces injured",
+    tr: "Sakat oyuncunun yerine",
+  },
   { en: "Star player", tr: "Yıldız oyuncu" },
   { en: "Form (L10)", tr: "Form (L10)" },
   { en: "Points per game (L10)", tr: "Maç başı puan (L10)" },

@@ -474,16 +474,14 @@ export function buildTeamFullCompare(options: {
     }))
     .filter((s) => s.metrics.length > 0);
 
-  const idealXi =
-    options.idealXi && options.idealXi.hasData ? options.idealXi : null;
-
   return {
     version: TEAM_FULL_COMPARE_VERSION,
     matchId: options.matchId,
     home: options.home,
     away: options.away,
     sections,
-    idealXi,
+    // Always surface home/away shells (logos + honest empty) even when neither XI is ready.
+    idealXi: options.idealXi ?? null,
     hasData: sections.some((s) => s.metrics.length > 0),
   };
 }

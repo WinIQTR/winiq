@@ -64,9 +64,21 @@ async function loadFormRatingsByPlayerId(
   return out;
 }
 
-function starterIds(xi: TeamHubXiBundle | null): number[] {
+function xiPlayerIds(xi: TeamHubXiBundle | null): number[] {
   if (!xi) return [];
-  return xi.starters.map((s) => s.playerId);
+  return [
+    ...xi.starters.map((s) => s.playerId),
+    ...xi.bench.map((s) => s.playerId),
+  ];
+}
+
+function preferGridSlot(
+  formationPosition: string | null | undefined,
+  detailedPosition: string | null | undefined,
+): string | null {
+  const grid = formationPosition?.trim() ?? "";
+  if (/^\d+\s*:\s*\d+$/.test(grid)) return grid.replace(/\s+/g, "");
+  return detailedPosition ?? formationPosition ?? null;
 }
 
 /**
@@ -134,8 +146,10 @@ async function resolveSideXi(options: {
         name: lp.player.name,
         photoUrl: lp.player.photoUrl,
         position: lp.position ?? lp.player.position,
-        detailedPosition:
-          lp.player.detailedPosition ?? lp.formationPosition ?? null,
+        detailedPosition: preferGridSlot(
+          lp.formationPosition,
+          lp.player.detailedPosition,
+        ),
         shirtNumber: lp.shirtNumber ?? lp.player.shirtNumber,
         starter: lp.starter,
         captain: lp.captain,
@@ -186,7 +200,9 @@ async function loadIdealXiBundle(options: {
     }),
   ]);
 
-  const ids = [...new Set([...starterIds(homeXi), ...starterIds(awayXi)])];
+  const ids = [
+    ...new Set([...xiPlayerIds(homeXi), ...xiPlayerIds(awayXi)]),
+  ];
   const ratingsByPlayerId = await loadFormRatingsByPlayerId(
     ids,
     options.kickoffAt,
