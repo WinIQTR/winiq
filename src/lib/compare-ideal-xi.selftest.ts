@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 
 import {
   applyInjuryReplacements,
+  assignPitchRoles,
   buildCompareIdealXiBundle,
+  classifyPitchLineKinds,
   enrichXiPlayer,
   formTrendFromRatings,
   groupXiByHorizontalColumns,
   groupXiByPitchRows,
   parseFormationLineSizes,
+  pitchRoleInLine,
 } from "@/lib/compare-ideal-xi-shared";
 import type { TeamHubXiBundle, TeamHubXiSlot } from "@/lib/team-hub-shared";
 
@@ -150,6 +153,42 @@ assert.equal(columns[3]?.players.length, 3, "am line");
 assert.equal(columns[4]?.players.length, 1, "striker");
 assert.equal(columns[0]?.players[0]?.position, "GOALKEEPER");
 
+assert.deepEqual(classifyPitchLineKinds(5), [
+  "gk",
+  "def",
+  "mid-def",
+  "mid-att",
+  "att",
+]);
+assert.deepEqual(classifyPitchLineKinds(4), ["gk", "def", "mid", "att"]);
+assert.equal(pitchRoleInLine("gk", 0, 1), "GK");
+assert.equal(pitchRoleInLine("def", 0, 4), "LB");
+assert.equal(pitchRoleInLine("def", 1, 4), "CB");
+assert.equal(pitchRoleInLine("def", 3, 4), "RB");
+assert.equal(pitchRoleInLine("mid-def", 0, 2), "CDM");
+assert.equal(pitchRoleInLine("mid-att", 0, 3), "LW");
+assert.equal(pitchRoleInLine("mid-att", 1, 3), "CAM");
+assert.equal(pitchRoleInLine("mid-att", 2, 3), "RW");
+assert.equal(pitchRoleInLine("att", 0, 1), "ST");
+
+const roles4231 = assignPitchRoles(columns);
+assert.equal(roles4231[0]?.roles[0]?.abbrev, "GK");
+assert.deepEqual(
+  roles4231[1]?.roles.map((r) => r.abbrev),
+  ["LB", "CB", "CB", "RB"],
+);
+assert.deepEqual(
+  roles4231[2]?.roles.map((r) => r.abbrev),
+  ["CDM", "CDM"],
+);
+assert.deepEqual(
+  roles4231[3]?.roles.map((r) => r.abbrev),
+  ["LW", "CAM", "RW"],
+);
+assert.equal(roles4231[4]?.roles[0]?.abbrev, "ST");
+assert.equal(roles4231[0]?.roles[0]?.fullEn, "Goalkeeper");
+assert.equal(roles4231[3]?.roles[1]?.fullEn, "Attacking Midfield");
+
 const rows = groupXiByPitchRows(bundle.home.starters);
 assert.equal(rows[0]?.position, "FORWARD");
 assert.equal(rows[rows.length - 1]?.position, "GOALKEEPER");
@@ -227,6 +266,41 @@ const gridCols = groupXiByHorizontalColumns(gridPlayers, "4-2-3-1");
 assert.equal(gridCols.length, 5);
 assert.equal(gridCols[0]?.players[0]?.playerId, 1);
 assert.equal(gridCols[4]?.players[0]?.playerId, 11);
+const gridRoles = assignPitchRoles(gridCols);
+assert.equal(gridRoles[0]?.roles[0]?.abbrev, "GK");
+assert.equal(gridRoles[4]?.roles[0]?.abbrev, "ST");
+assert.deepEqual(
+  gridRoles[1]?.roles.map((r) => r.abbrev),
+  ["LB", "CB", "CB", "RB"],
+);
+
+const eleven433: TeamHubXiSlot[] = [
+  slot({ playerId: 1, name: "GK", position: "GOALKEEPER", averageRating: 7.0, goals: 0 }),
+  slot({ playerId: 2, name: "D1", position: "DEFENDER", averageRating: 6.9, goals: 0 }),
+  slot({ playerId: 3, name: "D2", position: "DEFENDER", averageRating: 6.8, goals: 0 }),
+  slot({ playerId: 4, name: "D3", position: "DEFENDER", averageRating: 6.7, goals: 0 }),
+  slot({ playerId: 5, name: "D4", position: "DEFENDER", averageRating: 6.6, goals: 0 }),
+  slot({ playerId: 6, name: "M1", position: "MIDFIELDER", averageRating: 7.2, goals: 2 }),
+  slot({ playerId: 7, name: "M2", position: "MIDFIELDER", averageRating: 7.1, goals: 1 }),
+  slot({ playerId: 8, name: "M3", position: "MIDFIELDER", averageRating: 7.0, goals: 1 }),
+  slot({ playerId: 9, name: "F1", position: "FORWARD", averageRating: 7.5, goals: 8 }),
+  slot({ playerId: 10, name: "F2", position: "FORWARD", averageRating: 7.4, goals: 7 }),
+  slot({ playerId: 11, name: "F3", position: "FORWARD", averageRating: 7.8, goals: 11 }),
+];
+const cols433 = groupXiByHorizontalColumns(
+  eleven433.map((s) => enrichXiPlayer(s)),
+  "4-3-3",
+);
+const roles433 = assignPitchRoles(cols433);
+assert.equal(roles433.length, 4);
+assert.deepEqual(
+  roles433[2]?.roles.map((r) => r.abbrev),
+  ["CM", "CM", "CM"],
+);
+assert.deepEqual(
+  roles433[3]?.roles.map((r) => r.abbrev),
+  ["LW", "ST", "RW"],
+);
 
 const empty = buildCompareIdealXiBundle({
   home: { teamId: 1, teamName: "H", logoUrl: null, xi: null },

@@ -4,11 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 
 import {
+  assignPitchRoles,
   groupXiByHorizontalColumns,
   type CompareFormTrend,
   type CompareIdealXiBundle,
   type CompareIdealXiPlayer,
   type CompareIdealXiSide,
+  type PitchRoleLabel,
 } from "@/lib/compare-ideal-xi-shared";
 import { playerHubPath } from "@/lib/player-hub-shared";
 
@@ -55,12 +57,17 @@ function FormArrow({
 
 function PlayerCard({
   player,
+  role,
   t,
 }: {
   player: CompareIdealXiPlayer;
+  role: PitchRoleLabel;
   t: (en: string) => string;
 }) {
+  const roleAbbrev = t(role.abbrev);
+  const roleFull = t(role.fullEn);
   const titleParts = [
+    roleFull,
     player.star
       ? t("Star player: rating 7.50+ or 10+ goal contributions")
       : null,
@@ -77,7 +84,8 @@ function PlayerCard({
       data-star={player.star ? "true" : "false"}
       data-injured={player.injured ? "true" : "false"}
       data-replacement={player.isReplacement ? "true" : "false"}
-      title={titleParts.length ? titleParts.join(" · ") : undefined}
+      data-role={role.abbrev}
+      title={titleParts.join(" · ")}
     >
       <span className={styles.avatarWrap}>
         <span className={styles.avatar} data-star={player.star ? "true" : "false"}>
@@ -91,6 +99,9 @@ function PlayerCard({
           <em className={styles.ratingPill}>{player.averageRating.toFixed(2)}</em>
         ) : null}
         <FormArrow trend={player.formTrend} t={t} />
+      </span>
+      <span className={styles.posBadge} aria-label={roleFull}>
+        {roleAbbrev}
       </span>
       <strong className={styles.playerName}>
         {player.shirtNumber != null ? `#${player.shirtNumber} ` : ""}
@@ -122,7 +133,9 @@ function SideBlock({
 
   const columns = empty
     ? []
-    : groupXiByHorizontalColumns(side.starters, side.formation);
+    : assignPitchRoles(
+        groupXiByHorizontalColumns(side.starters, side.formation),
+      );
 
   return (
     <article className={styles.block} data-empty={empty ? "true" : "false"}>
@@ -164,10 +177,16 @@ function SideBlock({
             <div className={styles.columns}>
               {columns.map((col) => (
                 <div className={styles.column} key={`col-${col.index}`}>
-                  {col.players.map((player) => (
+                  {col.players.map((player, slotIndex) => (
                     <PlayerCard
                       key={player.playerId}
                       player={player}
+                      role={
+                        col.roles[slotIndex] ?? {
+                          abbrev: "MF",
+                          fullEn: "Midfielder",
+                        }
+                      }
                       t={t}
                     />
                   ))}

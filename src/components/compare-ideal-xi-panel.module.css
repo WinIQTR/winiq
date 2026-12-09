@@ -296,6 +296,23 @@
   transform: rotate(90deg);
 }
 
+.posBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(15, 39, 68, 0.72);
+  color: #ecfdf5;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
 .playerName {
   font-size: 10px;
   font-weight: 800;
@@ -396,6 +413,12 @@
 
   .playerName {
     font-size: 9px;
+  }
+
+  .posBadge {
+    font-size: 7px;
+    padding: 0 3px;
+    min-width: 18px;
   }
 }
 

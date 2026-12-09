@@ -62,6 +62,171 @@ export type HorizontalPitchColumn = {
   players: CompareIdealXiPlayer[];
 };
 
+/** Formation / grid line role on the horizontal pitch (defense → attack). */
+export type PitchLineKind =
+  | "gk"
+  | "def"
+  | "mid-def"
+  | "mid"
+  | "mid-att"
+  | "att";
+
+/**
+ * English pitch-role codes used as i18n keys (TR abbrevs via dictionary:
+ * GK→KL, CB→STP, CAM→OOS, …).
+ */
+export type PitchRoleAbbrev =
+  | "GK"
+  | "LB"
+  | "CB"
+  | "RB"
+  | "CDM"
+  | "CM"
+  | "CAM"
+  | "LW"
+  | "RW"
+  | "ST"
+  | "SS"
+  | "DF"
+  | "MF"
+  | "FW";
+
+export type PitchRoleLabel = {
+  /** Short code for the badge (`t("GK")` → KL). */
+  abbrev: PitchRoleAbbrev;
+  /** Full English name for tooltip (`t("Goalkeeper")`). */
+  fullEn: string;
+};
+
+const PITCH_ROLE_FULL_EN: Record<PitchRoleAbbrev, string> = {
+  GK: "Goalkeeper",
+  LB: "Left-Back",
+  CB: "Centre-Back",
+  RB: "Right-Back",
+  CDM: "Defensive Midfield",
+  CM: "Central Midfield",
+  CAM: "Attacking Midfield",
+  LW: "Left Winger",
+  RW: "Right Winger",
+  ST: "Centre-Forward",
+  SS: "Second Striker",
+  DF: "Defender",
+  MF: "Midfielder",
+  FW: "Forward",
+};
+
+/** Classify horizontal columns into GK / def / mid* / attack by column count. */
+export function classifyPitchLineKinds(columnCount: number): PitchLineKind[] {
+  if (columnCount <= 0) return [];
+  if (columnCount === 1) return ["gk"];
+  if (columnCount === 2) return ["gk", "att"];
+  if (columnCount === 3) return ["gk", "def", "att"];
+  if (columnCount === 4) return ["gk", "def", "mid", "att"];
+  if (columnCount === 5) return ["gk", "def", "mid-def", "mid-att", "att"];
+
+  const kinds: PitchLineKind[] = ["gk", "def"];
+  const midCount = columnCount - 3;
+  for (let i = 0; i < midCount; i++) {
+    if (i === 0) kinds.push("mid-def");
+    else if (i === midCount - 1) kinds.push("mid-att");
+    else kinds.push("mid");
+  }
+  kinds.push("att");
+  return kinds;
+}
+
+function coarsePitchAbbrev(position: string): PitchRoleAbbrev {
+  switch (position) {
+    case "GOALKEEPER":
+      return "GK";
+    case "DEFENDER":
+      return "DF";
+    case "MIDFIELDER":
+      return "MF";
+    case "FORWARD":
+      return "FW";
+    default:
+      return "MF";
+  }
+}
+
+/**
+ * Map a slot inside a formation/grid line to a pitch role abbrev.
+ * slotIndex 0 = top of the vertical column = left flank when attack is right.
+ */
+export function pitchRoleInLine(
+  kind: PitchLineKind,
+  slotIndex: number,
+  lineSize: number,
+): PitchRoleAbbrev {
+  const size = Math.max(1, lineSize);
+  const idx = Math.min(Math.max(0, slotIndex), size - 1);
+  const left = idx === 0;
+  const right = idx === size - 1;
+
+  switch (kind) {
+    case "gk":
+      return "GK";
+    case "def":
+      if (size >= 3 && left) return "LB";
+      if (size >= 3 && right) return "RB";
+      return "CB";
+    case "mid-def":
+      return "CDM";
+    case "mid-att":
+      if (size >= 3 && left) return "LW";
+      if (size >= 3 && right) return "RW";
+      return "CAM";
+    case "mid":
+      // Wide mid lines (e.g. 3-5-2): flanks as wing-backs, interior CDM/CM.
+      if (size >= 5 && left) return "LB";
+      if (size >= 5 && right) return "RB";
+      if (size >= 5) {
+        if (idx === 1 || idx === size - 2) return "CDM";
+        return "CM";
+      }
+      return "CM";
+    case "att":
+      if (size >= 3 && left) return "LW";
+      if (size >= 3 && right) return "RW";
+      if (size === 2) return idx === 0 ? "SS" : "ST";
+      return "ST";
+    default:
+      return "MF";
+  }
+}
+
+export function pitchRoleLabel(abbrev: PitchRoleAbbrev): PitchRoleLabel {
+  return { abbrev, fullEn: PITCH_ROLE_FULL_EN[abbrev] };
+}
+
+/**
+ * Attach formation/grid-derived pitch roles to each player in horizontal columns.
+ * Falls back to coarse GOALKEEPER/DEFENDER/… when a column is empty/unknown.
+ */
+export function assignPitchRoles(
+  columns: HorizontalPitchColumn[],
+): Array<
+  HorizontalPitchColumn & {
+    lineKind: PitchLineKind;
+    roles: PitchRoleLabel[];
+  }
+> {
+  const kinds = classifyPitchLineKinds(columns.length);
+  return columns.map((col, i) => {
+    const kind = kinds[i] ?? (i === 0 ? "gk" : "mid");
+    const roles = col.players.map((player, slotIndex) => {
+      // Prefer formation/grid slot; coarse enum only if the line has no shape.
+      const abbrev =
+        col.players.length > 0
+          ? pitchRoleInLine(kind, slotIndex, col.players.length)
+          : coarsePitchAbbrev(player.position);
+      return pitchRoleLabel(abbrev);
+    });
+    return { ...col, lineKind: kind, roles };
+  });
+}
+
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
