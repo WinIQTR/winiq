@@ -147,6 +147,7 @@ export function ExpandablePredictionList({
                   )}
 
                 <PredictionCard
+                  matchId={prediction.matchId}
                   kickoffAt={
                     prediction.kickoffAt
                   }

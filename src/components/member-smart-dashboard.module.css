@@ -446,6 +446,15 @@
   text-transform: uppercase;
 }
 
+.compareRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  width: 100%;
+  margin-top: 4px;
+}
+
 @media (max-width: 900px) {
   .topbar {
     flex-wrap: wrap;

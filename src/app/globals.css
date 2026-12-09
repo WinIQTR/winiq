@@ -203,6 +203,12 @@ html[data-theme="dark"] .smart-pick-score > strong { color: #58efb5; font-size: 
   font-size: 8px;
 }
 
+.prediction-card-compare-cta {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 14px 12px;
+}
+
 .smart-outcome-strip {
   display: flex;
   align-items: center;

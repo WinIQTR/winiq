@@ -6,6 +6,7 @@ import Link from "next/link";
 import { FormResultBadge } from "@/components/form-result-badge";
 import { useLanguage } from "@/components/language-provider";
 import { MatchFormTip } from "@/components/match-form-tip";
+import { TeamCompareCta } from "@/components/team-compare-cta";
 import { LeagueMark } from "@/lib/league-marks";
 import { dayPartLabel, getMatchDayPart } from "@/lib/match-daypart";
 import type { MatchWeatherSummary } from "@/lib/match-weather";
@@ -356,6 +357,12 @@ export function MemberWeekFixtures({
                   </div>
                 </div>
 
+                <div className={styles.compareActions}>
+                  <TeamCompareCta matchId={row.id} size="sm" />
+                  <Link className={styles.matchLink} href={`/member/matches/${row.id}`}>
+                    {t("Match detail")}
+                  </Link>
+                </div>
                 <MatchFormTip className={styles.formTip} tip={row.formTip} />
               </article>
             );

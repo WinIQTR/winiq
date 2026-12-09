@@ -22,6 +22,7 @@ import { requireMember } from "@/lib/auth-session";
 import { buildMatchContextSummary } from "@/lib/match-context-summary";
 import { DeepMatchComparePanel } from "@/components/deep-match-compare-panel";
 import { FinishedMatchIntelPanel } from "@/components/finished-match-intel-panel";
+import { TeamCompareCta } from "@/components/team-compare-cta";
 import { TeamKnowledgePoolPanel } from "@/components/team-knowledge-pool-panel";
 import { loadDeepMatchCompare } from "@/lib/deep-match-compare";
 import { loadFinishedMatchIntel } from "@/lib/finished-match-intel";
@@ -461,6 +462,7 @@ export default async function MemberMatchDetailPage({
               WINIQ · MAÇ
             </p>
             <div className={styles.headAside}>
+              <TeamCompareCta matchId={matchId} size="sm" />
               <MemberMatchFavoriteButton matchId={matchId} />
               <span className={styles.planPill}>{MEMBERSHIP_PLAN_LABELS[user.plan]}</span>
               <Link className={styles.back} href="/member">
