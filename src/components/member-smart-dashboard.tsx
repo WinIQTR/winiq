@@ -173,6 +173,7 @@ export type MemberNavActive =
   | "players"
   | "scorers"
   | "standings"
+  | "europe-league-follow"
   | "plans"
   | "alerts";
 
@@ -218,6 +219,7 @@ export function MemberPortalHeader({
   const couponsHref = preview ? homeHref : canCoupons ? "/member/coupons" : "/member/plans";
   const resultsHref = preview ? homeHref : "/member/results";
   const scoresHref = preview ? homeHref : "/member/scores";
+  const europeFollowHref = preview ? homeHref : "/member/europe-league-follow";
   const messagesHref = preview ? homeHref : "/member/messages";
   const current = navActive(active);
 
@@ -273,6 +275,11 @@ export function MemberPortalHeader({
       href: scoresHref,
       label: "Scores",
       active: active === "scores",
+    },
+    {
+      href: europeFollowHref,
+      label: "Europe then league",
+      active: active === "europe-league-follow",
     },
     { href: messagesHref, label: "Messages", active: current === "messages" },
     { href: planLink, label: "Settings", active: current === "plans" },

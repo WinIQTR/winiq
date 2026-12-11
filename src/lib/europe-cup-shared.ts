@@ -22,6 +22,12 @@ export type TeamEuropeCupProfile = {
 
 export type PostEuropeLeagueResult = "W" | "D" | "L";
 
+/** Light schedule-context tag — not a tip and not an edge claim. */
+export type EuropeFollowBetTone = "dikkat" | "notr";
+
+/** Rest days at or below this → Dikkat (short turnaround). */
+export const EUROPE_FOLLOW_DIKKAT_REST_DAYS = 3;
+
 export type PostEuropeLeagueRow = {
   teamId: number;
   teamName: string;
@@ -208,4 +214,63 @@ export function pickNextDomesticAfterEurope<T extends {
     )
     .sort((left, right) => left.kickoffAt.getTime() - right.kickoffAt.getTime())[0];
   return next ?? null;
+}
+
+/**
+ * Honest schedule tag for Europe → first domestic: short rest = Dikkat,
+ * otherwise Nötr. Never invents edge or a tip.
+ */
+export function europeFollowBetTone(
+  restDays: number,
+  dikkatMaxRestDays: number = EUROPE_FOLLOW_DIKKAT_REST_DAYS,
+): EuropeFollowBetTone {
+  if (!Number.isFinite(restDays) || restDays < 0) return "notr";
+  return restDays <= dikkatMaxRestDays ? "dikkat" : "notr";
+}
+
+export function europeFollowBetToneLabel(
+  tone: EuropeFollowBetTone,
+  locale: "tr" | "en" = "tr",
+): string {
+  if (tone === "dikkat") {
+    return locale === "tr" ? "Dikkat" : "Caution";
+  }
+  return locale === "tr" ? "Nötr" : "Neutral";
+}
+
+export function europeFollowBetToneNote(
+  tone: EuropeFollowBetTone,
+  restDays: number,
+  locale: "tr" | "en" = "tr",
+): string {
+  if (tone === "dikkat") {
+    return locale === "tr"
+      ? `${restDays}g dinlenme · kısa dönüş; yorgunluk riski olabilir. Kenar iddiası yok.`
+      : `${restDays}d rest · short turnaround; fatigue risk possible. No edge claim.`;
+  }
+  return locale === "tr"
+    ? `${restDays}g dinlenme · olağan aralık. Takvim notu; öneri değil.`
+    : `${restDays}d rest · ordinary gap. Schedule note; not a tip.`;
+}
+
+export function postEuropeResultLabel(
+  result: PostEuropeLeagueResult,
+  locale: "tr" | "en" = "tr",
+): string {
+  if (result === "W") return locale === "tr" ? "G" : "W";
+  if (result === "D") return locale === "tr" ? "B" : "D";
+  return locale === "tr" ? "M" : "L";
+}
+
+export function postEuropeResultTitle(
+  result: PostEuropeLeagueResult,
+  locale: "tr" | "en" = "tr",
+): string {
+  if (result === "W") {
+    return locale === "tr" ? "Galibiyet" : "Win";
+  }
+  if (result === "D") {
+    return locale === "tr" ? "Beraberlik" : "Draw";
+  }
+  return locale === "tr" ? "Mağlubiyet" : "Loss";
 }

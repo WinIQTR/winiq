@@ -6,7 +6,10 @@ import {
   europeCupCodeForApiId,
   europeCupLabel,
   europeCupRankLabel,
+  europeFollowBetTone,
+  europeFollowBetToneLabel,
   pickNextDomesticAfterEurope,
+  postEuropeResultLabel,
 } from "@/lib/europe-cup-shared";
 
 function run() {
@@ -105,6 +108,16 @@ function run() {
   assert.equal(ranks.get(300)?.UCL, 2);
   assert.equal(ranks.get(200)?.UCL, 3);
   assert.equal(ranks.get(400)?.UCL, undefined);
+
+  assert.equal(europeFollowBetTone(2), "dikkat");
+  assert.equal(europeFollowBetTone(3), "dikkat");
+  assert.equal(europeFollowBetTone(4), "notr");
+  assert.equal(europeFollowBetTone(-1), "notr");
+  assert.equal(europeFollowBetToneLabel("dikkat", "tr"), "Dikkat");
+  assert.equal(europeFollowBetToneLabel("notr", "tr"), "Nötr");
+  assert.equal(postEuropeResultLabel("W", "tr"), "G");
+  assert.equal(postEuropeResultLabel("D", "tr"), "B");
+  assert.equal(postEuropeResultLabel("L", "tr"), "M");
 
   console.log("europe-cup-context.selftest: ok");
 }

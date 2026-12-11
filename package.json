@@ -56,6 +56,7 @@
     "test:golazo-scores-v4": "tsx src/modules/golazo-scores/golazo-scores.selftest.ts",
     "test:odds-api-mock-v4": "tsx src/modules/odds-api-mock/odds-api-mock.selftest.ts",
     "test:member-freshness": "tsx src/lib/member-data-freshness.selftest.ts",
+    "test:europe-cup": "tsx src/lib/europe-cup-context.selftest.ts",
     "test:signal-engine-v1": "tsx src/modules/signal-engine/signal-engine.selftest.ts",
 
     "test:track-record-v1": "tsx scripts/test-track-record-v1.ts",

@@ -22,15 +22,22 @@ export type {
   PostEuropeLeagueResult,
   PostEuropeLeagueRow,
   EuropeCupContextBundle,
+  EuropeFollowBetTone,
 } from "@/lib/europe-cup-shared";
 
 export {
   computeEuropeCupTableRanks,
+  EUROPE_FOLLOW_DIKKAT_REST_DAYS,
   europeCupCodeForApiId,
   europeCupLabel,
   europeCupRankLabel,
   europeCupTitle,
+  europeFollowBetTone,
+  europeFollowBetToneLabel,
+  europeFollowBetToneNote,
   pickNextDomesticAfterEurope,
+  postEuropeResultLabel,
+  postEuropeResultTitle,
 } from "@/lib/europe-cup-shared";
 
 type MatchRow = {
