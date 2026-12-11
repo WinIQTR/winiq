@@ -63,7 +63,7 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 10px;
 }
 
@@ -105,6 +105,136 @@
 .detailStack {
   display: grid;
   gap: 14px;
+}
+
+.seasonBlock {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--card);
+}
+
+.seasonHead {
+  display: grid;
+  gap: 4px;
+}
+
+.seasonHead h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.seasonHead p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.seasonTable {
+  display: grid;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.seasonRow {
+  display: grid;
+  grid-template-columns:
+    72px
+    88px
+    minmax(150px, 1.3fr)
+    64px
+    96px
+    88px
+    minmax(140px, 1.2fr)
+    minmax(120px, 1fr);
+  gap: 8px;
+  align-items: start;
+  border: 1px solid #e8eef7;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  position: relative;
+}
+
+.seasonRow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+
+.seasonRow[data-result="W"]::before {
+  background: #16a34a;
+}
+
+.seasonRow[data-result="D"]::before {
+  background: #d97706;
+}
+
+.seasonRow[data-result="L"]::before {
+  background: #dc2626;
+}
+
+.seasonHeadRow {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding-left: 12px;
+}
+
+.seasonHeadRow::before {
+  display: none;
+}
+
+.venuePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.venuePill[data-venue="home"] {
+  background: #ecfdf5;
+  color: #166534;
+}
+
+.venuePill[data-venue="away"] {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.venueInline {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.afterEurope {
+  color: #334155;
+  font-size: 0.72rem;
+  line-height: 1.35;
 }
 
 .detailGroup {
@@ -553,6 +683,24 @@
   .detailHeadRow > :nth-child(9) {
     display: none;
   }
+
+  .seasonRow,
+  .seasonHeadRow {
+    grid-template-columns:
+      64px
+      80px
+      minmax(130px, 1.2fr)
+      56px
+      88px
+      minmax(120px, 1fr);
+  }
+
+  .seasonRow > :nth-child(6),
+  .seasonHeadRow > :nth-child(6),
+  .seasonRow > :nth-child(8),
+  .seasonHeadRow > :nth-child(8) {
+    display: none;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -610,6 +758,22 @@
   .detailHeadRow > :nth-child(7),
   .detailRow > :nth-child(9),
   .detailHeadRow > :nth-child(9) {
+    display: none;
+  }
+
+  .seasonRow,
+  .seasonHeadRow {
+    grid-template-columns: 72px minmax(0, 1.1fr) 56px 88px;
+  }
+
+  .seasonRow > :nth-child(2),
+  .seasonHeadRow > :nth-child(2),
+  .seasonRow > :nth-child(6),
+  .seasonHeadRow > :nth-child(6),
+  .seasonRow > :nth-child(7),
+  .seasonHeadRow > :nth-child(7),
+  .seasonRow > :nth-child(8),
+  .seasonHeadRow > :nth-child(8) {
     display: none;
   }
 }

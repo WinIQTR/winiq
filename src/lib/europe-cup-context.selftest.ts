@@ -11,6 +11,7 @@ import {
   europeFollowBetToneLabel,
   europeImpactCommentary,
   europeImpactToneLabel,
+  filterDomesticByVenue,
   goalsForTeam,
   pickDomesticWindowAfterEurope,
   pickNextDomesticAfterEurope,
@@ -203,6 +204,24 @@ function run() {
   assert.equal(europeImpactToneLabel("belirsiz", "tr"), "Belirsiz");
   assert.equal(consecutiveConcededSeriesLabel(1, "tr"), "—");
   assert.equal(consecutiveConcededSeriesLabel(3, "tr"), "Gol yeme ×3");
+
+  const venueRows = [
+    { id: 1, isHome: true },
+    { id: 2, isHome: false },
+    { id: 3, isHome: true },
+  ];
+  assert.deepEqual(
+    filterDomesticByVenue(venueRows, "ALL").map((row) => row.id),
+    [1, 2, 3],
+  );
+  assert.deepEqual(
+    filterDomesticByVenue(venueRows, "HOME").map((row) => row.id),
+    [1, 3],
+  );
+  assert.deepEqual(
+    filterDomesticByVenue(venueRows, "AWAY").map((row) => row.id),
+    [2],
+  );
 
   console.log("europe-cup-context.selftest: ok");
 }

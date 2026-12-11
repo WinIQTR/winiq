@@ -36,11 +36,25 @@ export default async function MemberEuropeLeagueFollowPage({
     leagueKickoffAt: row.leagueKickoffAt.toISOString(),
   }));
 
+  const seasonRows = bundle.domesticSeasonRows.map((row) => ({
+    ...row,
+    kickoffAt: row.kickoffAt.toISOString(),
+  }));
+
+  const domesticCountByTeam = new Map<number, number>();
+  for (const row of bundle.domesticSeasonRows) {
+    domesticCountByTeam.set(
+      row.teamId,
+      (domesticCountByTeam.get(row.teamId) ?? 0) + 1,
+    );
+  }
+
   const teams = Object.values(bundle.byTeamId)
     .map((profile) => ({
       teamId: profile.teamId,
       teamName: profile.teamName,
       cups: profile.cups.map((cup) => europeCupLabel(cup.code, "tr")),
+      domesticMatchCount: domesticCountByTeam.get(profile.teamId) ?? 0,
     }))
     .sort((left, right) => left.teamName.localeCompare(right.teamName, "tr"));
 
@@ -65,6 +79,7 @@ export default async function MemberEuropeLeagueFollowPage({
             summary={bundle.summary}
             rows={rows}
             detailRows={detailRows}
+            seasonRows={seasonRows}
             teams={teams}
             selectedTeamId={selectedTeamId}
             matchPathPrefix="/member/matches"

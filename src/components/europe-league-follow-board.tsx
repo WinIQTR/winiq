@@ -12,8 +12,10 @@ import {
   europeFollowBetToneLabel,
   europeFollowBetToneNote,
   europeImpactToneLabel,
+  filterDomesticByVenue,
   postEuropeResultLabel,
   postEuropeResultTitle,
+  type DomesticVenueFilter,
   type EuropeCupCode,
   type EuropeCupContextBundle,
   type EuropeImpactTone,
@@ -36,6 +38,7 @@ export type EuropeLeagueFollowDetailRow = EuropeLeagueFollowRow & {
   goalsScored: number;
   goalsConceded: number;
   conceded: boolean;
+  isHome: boolean;
   domesticIndex: number;
   consecutiveConceded: number;
   impactTone: EuropeImpactTone;
@@ -45,10 +48,31 @@ export type EuropeLeagueFollowDetailRow = EuropeLeagueFollowRow & {
   teamStats: PostEuropeMatchStatsSnapshot | null;
 };
 
+export type EuropeLeagueFollowSeasonRow = {
+  teamId: number;
+  teamName: string;
+  matchId: number;
+  kickoffAt: string;
+  leagueName: string;
+  opponent: string;
+  scoreLabel: string;
+  result: PostEuropeLeagueResult;
+  isHome: boolean;
+  goalsScored: number;
+  goalsConceded: number;
+  conceded: boolean;
+  afterEuropeMatchId: number | null;
+  afterEuropeOpponent: string | null;
+  afterEuropeScoreLabel: string | null;
+  hasTeamStats: boolean;
+  teamStats: PostEuropeMatchStatsSnapshot | null;
+};
+
 export type EuropeLeagueFollowTeamOption = {
   teamId: number;
   teamName: string;
   cups: string[];
+  domesticMatchCount: number;
 };
 
 export type EuropeLeagueFollowBoardProps = {
@@ -56,6 +80,7 @@ export type EuropeLeagueFollowBoardProps = {
   summary: EuropeCupContextBundle["summary"];
   rows: EuropeLeagueFollowRow[];
   detailRows: EuropeLeagueFollowDetailRow[];
+  seasonRows: EuropeLeagueFollowSeasonRow[];
   teams: EuropeLeagueFollowTeamOption[];
   selectedTeamId: number | null;
   matchPathPrefix?: string;
@@ -111,6 +136,7 @@ export function EuropeLeagueFollowBoard({
   summary,
   rows,
   detailRows,
+  seasonRows,
   teams,
   selectedTeamId,
   matchPathPrefix = "/member/matches",
@@ -123,6 +149,7 @@ export function EuropeLeagueFollowBoard({
   const [cup, setCup] = useState<CupFilter>("ALL");
   const [result, setResult] = useState<ResultFilter>("ALL");
   const [tone, setTone] = useState<ToneFilter>("ALL");
+  const [venue, setVenue] = useState<DomesticVenueFilter>("ALL");
 
   const selectedTeam =
     selectedTeamId == null
@@ -147,10 +174,21 @@ export function EuropeLeagueFollowBoard({
     });
   }, [enriched, cup, result, tone]);
 
+  const teamSeasonRows = useMemo(() => {
+    if (selectedTeamId == null) return [];
+    return filterDomesticByVenue(
+      seasonRows.filter((row) => row.teamId === selectedTeamId),
+      venue,
+    );
+  }, [seasonRows, selectedTeamId, venue]);
+
   const teamDetailRows = useMemo(() => {
     if (selectedTeamId == null) return [];
-    return detailRows.filter((row) => row.teamId === selectedTeamId);
-  }, [detailRows, selectedTeamId]);
+    return filterDomesticByVenue(
+      detailRows.filter((row) => row.teamId === selectedTeamId),
+      venue,
+    );
+  }, [detailRows, selectedTeamId, venue]);
 
   const detailGroups = useMemo(() => {
     const groups: {
@@ -227,6 +265,10 @@ export function EuropeLeagueFollowBoard({
           <strong>{summary.detailSamples}</strong>
         </article>
         <article>
+          <span>{t("Domestic league samples")}</span>
+          <strong>{summary.domesticSeasonSamples}</strong>
+        </article>
+        <article>
           <span>{localeCode === "tr" ? "G / B / M" : "W / D / L"}</span>
           <strong>
             {summary.wins} / {summary.draws} / {summary.losses}
@@ -267,14 +309,23 @@ export function EuropeLeagueFollowBoard({
             <option key={team.teamId} value={team.teamId}>
               {team.teamName}
               {team.cups.length > 0 ? ` · ${team.cups.join("/")}` : ""}
+              {team.domesticMatchCount === 0
+                ? localeCode === "tr"
+                  ? " · lig yok"
+                  : " · no league"
+                : ""}
             </option>
           ))}
         </select>
         {selectedTeam ? (
           <p className={styles.teamPickHint}>
-            {localeCode === "tr"
-              ? `${selectedTeam.teamName}: her Avrupa maçından sonraki tüm sonuçlanmış iç lig maçları.`
-              : `${selectedTeam.teamName}: every finished domestic match after each Europe fixture.`}
+            {selectedTeam.domesticMatchCount === 0
+              ? t(
+                  "This team’s domestic league is not in Neon yet (only PL / La Liga / Bundesliga / Serie A / Ligue 1 / Süper Lig).",
+                )
+              : localeCode === "tr"
+                ? `${selectedTeam.teamName}: kendi ligindeki tüm sonuçlanmış maçlar (Tüm / Ev / Deplasman) + Avrupa sonrası gruplar.`
+                : `${selectedTeam.teamName}: every finished domestic league match (All / Home / Away) plus post-Europe groups.`}
           </p>
         ) : (
           <p className={styles.teamPickHint}>
@@ -286,147 +337,347 @@ export function EuropeLeagueFollowBoard({
       </section>
 
       {selectedTeam ? (
-        detailGroups.length === 0 ? (
-          <p className={styles.empty}>
-            {t("No settled post-Europe league matches for this team yet.")}
-          </p>
-        ) : (
-          <div className={styles.detailStack}>
-            {detailGroups.map((group) => (
-              <section
-                className={styles.detailGroup}
-                key={group.europeMatchId}
-                aria-label={`${europeCupLabel(group.cupCode, localeCode)} vs ${group.europeOpponent}`}
-              >
-                <header className={styles.detailHead}>
-                  <div className={styles.matchTop}>
-                    <span className={styles.cup} data-cup={group.cupCode}>
-                      {europeCupLabel(group.cupCode, localeCode)}
-                    </span>
-                    <strong>
-                      vs {group.europeOpponent} · {group.europeScoreLabel}
-                    </strong>
-                  </div>
-                  <span className={styles.meta}>
-                    {formatDay(group.europeKickoffAt, localeCode)} ·{" "}
-                    <Link href={`${matchPathPrefix}/${group.europeMatchId}`}>
-                      {t("Europe match")}
-                    </Link>
-                  </span>
-                </header>
-
-                <div
-                  className={styles.detailTable}
-                  role="table"
-                  aria-label={t("Domestic matches after Europe")}
+        <>
+          <section
+            className={styles.controls}
+            aria-label={t("Domestic venue filter")}
+          >
+            <div
+              className={styles.chipRow}
+              role="group"
+              aria-label={t("Domestic venue filter")}
+            >
+              {(
+                [
+                  ["ALL", t("All matches")],
+                  ["HOME", t("Home")],
+                  ["AWAY", t("Away")],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={styles.chip}
+                  data-active={venue === id}
+                  onClick={() => setVenue(id)}
                 >
-                  <div className={`${styles.detailRow} ${styles.detailHeadRow}`} role="row">
-                    <span role="columnheader">{t("Kickoff")}</span>
-                    <span role="columnheader">{t("League match")}</span>
-                    <span role="columnheader">{t("Score")}</span>
-                    <span role="columnheader">
-                      {localeCode === "tr" ? "G/B/M" : "W/D/L"}
-                    </span>
-                    <span role="columnheader">{t("Rest")}</span>
-                    <span role="columnheader">{t("Conceded")}</span>
-                    <span role="columnheader">{t("Series")}</span>
-                    <span role="columnheader">{t("Note")}</span>
-                    <span role="columnheader">{t("Stats")}</span>
-                  </div>
-                  {group.rows.map((row) => {
-                    const resultMark = postEuropeResultLabel(row.result, localeCode);
-                    const resultTitle = postEuropeResultTitle(row.result, localeCode);
-                    const impactLabel = europeImpactToneLabel(
-                      row.impactTone,
-                      localeCode,
-                    );
-                    const commentary =
-                      localeCode === "tr" ? row.commentaryTr : row.commentaryEn;
-                    const series = consecutiveConcededSeriesLabel(
-                      row.consecutiveConceded,
-                      localeCode,
-                    );
-                    const statsText =
-                      row.hasTeamStats && row.teamStats
-                        ? formatStats(row.teamStats, localeCode)
-                        : null;
-                    return (
-                      <article
-                        className={styles.detailRow}
-                        data-result={row.result}
-                        data-impact={row.impactTone}
-                        key={`${row.europeMatchId}-${row.leagueMatchId}`}
-                        role="row"
-                      >
-                        <span className={styles.kickDay}>
-                          {formatDay(row.leagueKickoffAt, localeCode)}
-                        </span>
-                        <div className={styles.matchBlock}>
-                          <span className={styles.opponent}>
-                            vs {row.leagueOpponent}
-                          </span>
-                          <span className={styles.meta}>
-                            {row.leagueName} · #{row.domesticIndex} ·{" "}
-                            <Link href={`${matchPathPrefix}/${row.leagueMatchId}`}>
-                              {t("Match detail")}
-                            </Link>
-                          </span>
-                        </div>
-                        <strong className={styles.score}>
-                          {row.leagueScoreLabel}
-                        </strong>
-                        <span
-                          className={styles.resultPill}
-                          data-result={row.result}
-                          title={resultTitle}
-                        >
-                          {resultMark}
-                          <em>{resultTitle}</em>
-                        </span>
-                        <span className={styles.rest}>{row.restDays}g</span>
-                        <span
-                          className={styles.concededPill}
-                          data-conceded={row.conceded}
-                        >
-                          {row.conceded
-                            ? localeCode === "tr"
-                              ? `Evet (${row.goalsConceded})`
-                              : `Yes (${row.goalsConceded})`
-                            : localeCode === "tr"
-                              ? "Hayır"
-                              : "No"}
-                        </span>
-                        <span className={styles.series}>{series}</span>
-                        <span
-                          className={styles.impactPill}
-                          data-impact={row.impactTone}
-                          title={commentary}
-                        >
-                          <strong>{impactLabel}</strong>
-                          <em>{commentary}</em>
-                        </span>
-                        <span className={styles.statsCell}>
-                          {statsText ? (
-                            <>
-                              <span>{statsText}</span>
-                              <Link href={`${matchPathPrefix}/${row.leagueMatchId}`}>
-                                {t("Full match")}
-                              </Link>
-                            </>
-                          ) : (
-                            <span className={styles.statsMissing}>
-                              {t("No Neon team stats")}
-                            </span>
-                          )}
-                        </span>
-                      </article>
-                    );
-                  })}
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section
+            className={styles.seasonBlock}
+            aria-label={t("Domestic league matches")}
+          >
+            <header className={styles.seasonHead}>
+              <h2>{t("Domestic league matches")}</h2>
+              <p>
+                {t(
+                  "Own domestic league only — not UCL/UEL/UECL. Includes matches before the first Europe fixture.",
+                )}
+              </p>
+            </header>
+            {teamSeasonRows.length === 0 ? (
+              <p className={styles.empty}>
+                {selectedTeam.domesticMatchCount === 0
+                  ? t(
+                      "This team’s domestic league is not in Neon yet (only PL / La Liga / Bundesliga / Serie A / Ligue 1 / Süper Lig).",
+                    )
+                  : t("No domestic league matches match this venue filter.")}
+              </p>
+            ) : (
+              <div
+                className={styles.seasonTable}
+                role="table"
+                aria-label={t("Domestic league matches")}
+              >
+                <div
+                  className={`${styles.seasonRow} ${styles.seasonHeadRow}`}
+                  role="row"
+                >
+                  <span role="columnheader">{t("Kickoff")}</span>
+                  <span role="columnheader">{t("Venue")}</span>
+                  <span role="columnheader">{t("League match")}</span>
+                  <span role="columnheader">{t("Score")}</span>
+                  <span role="columnheader">
+                    {localeCode === "tr" ? "G/B/M" : "W/D/L"}
+                  </span>
+                  <span role="columnheader">{t("Conceded")}</span>
+                  <span role="columnheader">{t("After Europe")}</span>
+                  <span role="columnheader">{t("Stats")}</span>
                 </div>
-              </section>
-            ))}
-          </div>
-        )
+                {teamSeasonRows.map((row) => {
+                  const resultMark = postEuropeResultLabel(
+                    row.result,
+                    localeCode,
+                  );
+                  const resultTitle = postEuropeResultTitle(
+                    row.result,
+                    localeCode,
+                  );
+                  const statsText =
+                    row.hasTeamStats && row.teamStats
+                      ? formatStats(row.teamStats, localeCode)
+                      : null;
+                  return (
+                    <article
+                      className={styles.seasonRow}
+                      data-result={row.result}
+                      data-venue={row.isHome ? "home" : "away"}
+                      key={row.matchId}
+                      role="row"
+                    >
+                      <span className={styles.kickDay}>
+                        {formatDay(row.kickoffAt, localeCode)}
+                      </span>
+                      <span
+                        className={styles.venuePill}
+                        data-venue={row.isHome ? "home" : "away"}
+                      >
+                        {row.isHome ? t("Home") : t("Away")}
+                      </span>
+                      <div className={styles.matchBlock}>
+                        <span className={styles.opponent}>vs {row.opponent}</span>
+                        <span className={styles.meta}>
+                          {row.leagueName} ·{" "}
+                          <Link href={`${matchPathPrefix}/${row.matchId}`}>
+                            {t("Match detail")}
+                          </Link>
+                        </span>
+                      </div>
+                      <strong className={styles.score}>{row.scoreLabel}</strong>
+                      <span
+                        className={styles.resultPill}
+                        data-result={row.result}
+                        title={resultTitle}
+                      >
+                        {resultMark}
+                        <em>{resultTitle}</em>
+                      </span>
+                      <span
+                        className={styles.concededPill}
+                        data-conceded={row.conceded}
+                      >
+                        {row.conceded
+                          ? localeCode === "tr"
+                            ? `Evet (${row.goalsConceded})`
+                            : `Yes (${row.goalsConceded})`
+                          : localeCode === "tr"
+                            ? "Hayır"
+                            : "No"}
+                      </span>
+                      <span className={styles.afterEurope}>
+                        {row.afterEuropeMatchId != null ? (
+                          <>
+                            vs {row.afterEuropeOpponent} ·{" "}
+                            {row.afterEuropeScoreLabel} ·{" "}
+                            <Link
+                              href={`${matchPathPrefix}/${row.afterEuropeMatchId}`}
+                            >
+                              {t("Europe match")}
+                            </Link>
+                          </>
+                        ) : (
+                          <span className={styles.statsMissing}>
+                            {t("Before first Europe")}
+                          </span>
+                        )}
+                      </span>
+                      <span className={styles.statsCell}>
+                        {statsText ? (
+                          <>
+                            <span>{statsText}</span>
+                            <Link href={`${matchPathPrefix}/${row.matchId}`}>
+                              {t("Full match")}
+                            </Link>
+                          </>
+                        ) : (
+                          <span className={styles.statsMissing}>
+                            {t("No Neon team stats")}
+                          </span>
+                        )}
+                      </span>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section
+            className={styles.detailStack}
+            aria-label={t("Domestic matches after Europe")}
+          >
+            <header className={styles.seasonHead}>
+              <h2>{t("Domestic matches after Europe")}</h2>
+              <p>
+                {t(
+                  "Grouped by each Europe fixture. Same All / Home / Away filter.",
+                )}
+              </p>
+            </header>
+            {detailGroups.length === 0 ? (
+              <p className={styles.empty}>
+                {t("No settled post-Europe league matches for this team yet.")}
+              </p>
+            ) : (
+              detailGroups.map((group) => (
+                <section
+                  className={styles.detailGroup}
+                  key={group.europeMatchId}
+                  aria-label={`${europeCupLabel(group.cupCode, localeCode)} vs ${group.europeOpponent}`}
+                >
+                  <header className={styles.detailHead}>
+                    <div className={styles.matchTop}>
+                      <span className={styles.cup} data-cup={group.cupCode}>
+                        {europeCupLabel(group.cupCode, localeCode)}
+                      </span>
+                      <strong>
+                        vs {group.europeOpponent} · {group.europeScoreLabel}
+                      </strong>
+                    </div>
+                    <span className={styles.meta}>
+                      {formatDay(group.europeKickoffAt, localeCode)} ·{" "}
+                      <Link href={`${matchPathPrefix}/${group.europeMatchId}`}>
+                        {t("Europe match")}
+                      </Link>
+                    </span>
+                  </header>
+
+                  <div
+                    className={styles.detailTable}
+                    role="table"
+                    aria-label={t("Domestic matches after Europe")}
+                  >
+                    <div
+                      className={`${styles.detailRow} ${styles.detailHeadRow}`}
+                      role="row"
+                    >
+                      <span role="columnheader">{t("Kickoff")}</span>
+                      <span role="columnheader">{t("League match")}</span>
+                      <span role="columnheader">{t("Score")}</span>
+                      <span role="columnheader">
+                        {localeCode === "tr" ? "G/B/M" : "W/D/L"}
+                      </span>
+                      <span role="columnheader">{t("Rest")}</span>
+                      <span role="columnheader">{t("Conceded")}</span>
+                      <span role="columnheader">{t("Series")}</span>
+                      <span role="columnheader">{t("Note")}</span>
+                      <span role="columnheader">{t("Stats")}</span>
+                    </div>
+                    {group.rows.map((row) => {
+                      const resultMark = postEuropeResultLabel(
+                        row.result,
+                        localeCode,
+                      );
+                      const resultTitle = postEuropeResultTitle(
+                        row.result,
+                        localeCode,
+                      );
+                      const impactLabel = europeImpactToneLabel(
+                        row.impactTone,
+                        localeCode,
+                      );
+                      const commentary =
+                        localeCode === "tr"
+                          ? row.commentaryTr
+                          : row.commentaryEn;
+                      const series = consecutiveConcededSeriesLabel(
+                        row.consecutiveConceded,
+                        localeCode,
+                      );
+                      const statsText =
+                        row.hasTeamStats && row.teamStats
+                          ? formatStats(row.teamStats, localeCode)
+                          : null;
+                      return (
+                        <article
+                          className={styles.detailRow}
+                          data-result={row.result}
+                          data-impact={row.impactTone}
+                          data-venue={row.isHome ? "home" : "away"}
+                          key={`${row.europeMatchId}-${row.leagueMatchId}`}
+                          role="row"
+                        >
+                          <span className={styles.kickDay}>
+                            {formatDay(row.leagueKickoffAt, localeCode)}
+                            <em className={styles.venueInline}>
+                              {row.isHome ? t("Home") : t("Away")}
+                            </em>
+                          </span>
+                          <div className={styles.matchBlock}>
+                            <span className={styles.opponent}>
+                              vs {row.leagueOpponent}
+                            </span>
+                            <span className={styles.meta}>
+                              {row.leagueName} · #{row.domesticIndex} ·{" "}
+                              <Link
+                                href={`${matchPathPrefix}/${row.leagueMatchId}`}
+                              >
+                                {t("Match detail")}
+                              </Link>
+                            </span>
+                          </div>
+                          <strong className={styles.score}>
+                            {row.leagueScoreLabel}
+                          </strong>
+                          <span
+                            className={styles.resultPill}
+                            data-result={row.result}
+                            title={resultTitle}
+                          >
+                            {resultMark}
+                            <em>{resultTitle}</em>
+                          </span>
+                          <span className={styles.rest}>{row.restDays}g</span>
+                          <span
+                            className={styles.concededPill}
+                            data-conceded={row.conceded}
+                          >
+                            {row.conceded
+                              ? localeCode === "tr"
+                                ? `Evet (${row.goalsConceded})`
+                                : `Yes (${row.goalsConceded})`
+                              : localeCode === "tr"
+                                ? "Hayır"
+                                : "No"}
+                          </span>
+                          <span className={styles.series}>{series}</span>
+                          <span
+                            className={styles.impactPill}
+                            data-impact={row.impactTone}
+                            title={commentary}
+                          >
+                            <strong>{impactLabel}</strong>
+                            <em>{commentary}</em>
+                          </span>
+                          <span className={styles.statsCell}>
+                            {statsText ? (
+                              <>
+                                <span>{statsText}</span>
+                                <Link
+                                  href={`${matchPathPrefix}/${row.leagueMatchId}`}
+                                >
+                                  {t("Full match")}
+                                </Link>
+                              </>
+                            ) : (
+                              <span className={styles.statsMissing}>
+                                {t("No Neon team stats")}
+                              </span>
+                            )}
+                          </span>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))
+            )}
+          </section>
+        </>
       ) : (
         <>
           <section className={styles.controls} aria-label={t("Filters")}>

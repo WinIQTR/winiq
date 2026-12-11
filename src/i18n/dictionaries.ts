@@ -2267,6 +2267,7 @@ entries.push(
   { en: "Sample matches", tr: "Örnek maç sayısı" },
   { en: "First-after samples", tr: "İlk-sonrası örnek" },
   { en: "All domestic after Europe", tr: "Avrupa sonrası tüm lig" },
+  { en: "Domestic league samples", tr: "Lig sezon örnekleri" },
   { en: "Win rate", tr: "Galibiyet oranı" },
   { en: "Caution tags", tr: "Dikkat etiketleri" },
   {
@@ -2286,6 +2287,28 @@ entries.push(
     en: "No settled post-Europe league matches for this team yet.",
     tr: "Bu takım için Avrupa sonrası sonuçlanmış lig maçı henüz yok.",
   },
+  {
+    en: "This team’s domestic league is not in Neon yet (only PL / La Liga / Bundesliga / Serie A / Ligue 1 / Süper Lig).",
+    tr: "Bu takımın iç ligi henüz Neon’da yok (yalnız PL / La Liga / Bundesliga / Serie A / Ligue 1 / Süper Lig).",
+  },
+  {
+    en: "No domestic league matches match this venue filter.",
+    tr: "Bu saha filtresine uyan lig maçı yok.",
+  },
+  { en: "Domestic venue filter", tr: "Lig saha filtresi" },
+  { en: "All matches", tr: "Tüm maçlar" },
+  { en: "Domestic league matches", tr: "Lig maçları" },
+  {
+    en: "Own domestic league only — not UCL/UEL/UECL. Includes matches before the first Europe fixture.",
+    tr: "Yalnız kendi iç ligi — ŞL/AL/KL değil. İlk Avrupa maçından önceki maçlar da dahil.",
+  },
+  {
+    en: "Grouped by each Europe fixture. Same All / Home / Away filter.",
+    tr: "Her Avrupa maçına göre gruplu. Aynı Tüm / Ev / Deplasman filtresi.",
+  },
+  { en: "Venue", tr: "Saha" },
+  { en: "After Europe", tr: "Avrupa sonrası" },
+  { en: "Before first Europe", tr: "İlk Avrupa’dan önce" },
   { en: "Domestic matches after Europe", tr: "Avrupa sonrası lig maçları" },
   { en: "Europe match", tr: "Avrupa maçı" },
   { en: "Kickoff", tr: "Başlangıç" },
@@ -2296,7 +2319,7 @@ entries.push(
   { en: "Stats", tr: "İstatistik" },
   { en: "Match detail", tr: "Maç detayı" },
   { en: "Full match", tr: "Tam maç" },
-  { en: "No Neon team stats", tr: "Neon takım istatistiği yok" },
+  { en: "No Neon team stats", tr: "Neon takım istatistiği yok" }
   { en: "Cup filter", tr: "Kupa filtresi" },
   { en: "Result filter", tr: "Sonuç filtresi" },
   { en: "Bet context filter", tr: "Bahis bağlamı filtresi" },
