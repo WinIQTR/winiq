@@ -2319,7 +2319,7 @@ entries.push(
   { en: "Stats", tr: "İstatistik" },
   { en: "Match detail", tr: "Maç detayı" },
   { en: "Full match", tr: "Tam maç" },
-  { en: "No Neon team stats", tr: "Neon takım istatistiği yok" }
+  { en: "No Neon team stats", tr: "Neon takım istatistiği yok" },
   { en: "Cup filter", tr: "Kupa filtresi" },
   { en: "Result filter", tr: "Sonuç filtresi" },
   { en: "Bet context filter", tr: "Bahis bağlamı filtresi" },
