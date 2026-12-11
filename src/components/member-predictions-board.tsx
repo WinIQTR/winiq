@@ -427,8 +427,9 @@ export function MemberPredictionsBoard({
   };
 
   const formatUpdate = (iso?: string) => {
-    const d = iso ? new Date(iso) : now;
-    if (Number.isNaN(d.getTime())) return "—";
+    if (!iso) return t("Not refreshed yet");
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return t("Not refreshed yet");
     return new Intl.DateTimeFormat(lang, {
       timeZone: TZ,
       day: "numeric",

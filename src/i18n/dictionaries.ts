@@ -949,6 +949,7 @@ entries.push(
   { en: "matches", tr: "maç" },
   { en: "Published predictions", tr: "Yayınlanan tahmin" },
   { en: "Last update", tr: "Son güncelleme" },
+  { en: "Not refreshed yet", tr: "Henüz yenilenmedi" },
   { en: "All predictions are current", tr: "Tüm tahminler güncel" },
   { en: "Data refreshes regularly.", tr: "Veriler düzenli olarak yenilenir." },
   { en: "Prediction filters", tr: "Tahmin filtreleri" },

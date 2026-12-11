@@ -267,6 +267,23 @@ export async function saveDashboardPredictionSnapshot(
 
   await rename(temporaryPath, filePath);
 
+  // Neon stamp so member “Son güncelleme” can advance without a Netlify redeploy.
+  try {
+    const { recordMemberDataFreshness } = await import(
+      "@/lib/member-data-freshness"
+    );
+    await recordMemberDataFreshness({
+      at: generatedAt,
+      predictions: mergedPredictions.length,
+      source: "saveDashboardPredictionSnapshot",
+    });
+  } catch (error: unknown) {
+    console.error(
+      "Dashboard snapshot Neon freshness stamp failed.",
+      error instanceof Error ? error.message : error,
+    );
+  }
+
   return {
     predictions: mergedPredictions.length,
     generatedAt,

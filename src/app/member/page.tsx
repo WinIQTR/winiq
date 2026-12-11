@@ -1,35 +1,17 @@
-import { readFile } from "node:fs/promises";
-
 import { MemberSmartDashboard } from "@/components/member-smart-dashboard";
 import { requireMember } from "@/lib/auth-session";
 import { collectMarketLineMoveQueries } from "@/lib/market-line-move-queries";
 import { loadMarketLineMoves } from "@/lib/market-line-move";
 import { marketLineMovesToRecord } from "@/lib/market-line-move-shared";
 import { loadMatchLiveBoards } from "@/lib/match-live-board";
+import { loadMemberDataFreshnessIso } from "@/lib/member-data-freshness";
 import { loadMemberPastPerformance } from "@/lib/member-past-performance";
 import { buildMemberV2Desk } from "@/lib/member-v2-desk";
 import { enrichPredictionsWithDeepCompare } from "@/lib/deep-match-compare";
-import {
-  loadDashboardPredictionSnapshot,
-  PREDICTION_DASHBOARD_SNAPSHOT_PATH,
-} from "@/lib/prediction-dashboard-snapshot";
+import { loadDashboardPredictionSnapshot } from "@/lib/prediction-dashboard-snapshot";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-async function snapshotGeneratedAtIso() {
-  try {
-    const raw = JSON.parse(await readFile(PREDICTION_DASHBOARD_SNAPSHOT_PATH, "utf8")) as {
-      generatedAt?: string;
-    };
-    if (raw.generatedAt && !Number.isNaN(new Date(raw.generatedAt).getTime())) {
-      return raw.generatedAt;
-    }
-  } catch {
-    /* fall through */
-  }
-  return new Date().toISOString();
-}
 
 export default async function MemberPage({
   searchParams,
@@ -40,7 +22,7 @@ export default async function MemberPage({
   const query = searchParams ? await searchParams : {};
   const [allPredictions, updatedAtIso, past] = await Promise.all([
     loadDashboardPredictionSnapshot(5_000),
-    snapshotGeneratedAtIso(),
+    loadMemberDataFreshnessIso(),
     loadMemberPastPerformance({ matchLimit: 40 }),
   ]);
   const basePredictions = allPredictions
@@ -72,7 +54,7 @@ export default async function MemberPage({
       predictions={predictions}
       selectedDate={query.date}
       performance={past.performance}
-      updatedAtIso={updatedAtIso}
+      updatedAtIso={updatedAtIso ?? undefined}
       lineMoves={lineMoves}
       liveBoards={liveBoards}
       v2Desk={v2Desk}
