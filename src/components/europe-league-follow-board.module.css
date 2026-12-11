@@ -63,8 +63,208 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
+}
+
+.teamPick {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--card);
+}
+
+.teamPickLabel {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.teamSelect {
+  width: min(100%, 420px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #f8fbff;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.teamPickHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.detailStack {
+  display: grid;
+  gap: 14px;
+}
+
+.detailGroup {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--card);
+}
+
+.detailHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.detailTable {
+  display: grid;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns:
+    72px
+    minmax(140px, 1.2fr)
+    64px
+    96px
+    56px
+    88px
+    100px
+    minmax(160px, 1.4fr)
+    minmax(120px, 1fr);
+  gap: 8px;
+  align-items: start;
+  border: 1px solid #e8eef7;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  position: relative;
+}
+
+.detailRow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+
+.detailRow[data-result="W"]::before {
+  background: #16a34a;
+}
+
+.detailRow[data-result="D"]::before {
+  background: #d97706;
+}
+
+.detailRow[data-result="L"]::before {
+  background: #dc2626;
+}
+
+.detailHeadRow {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding-left: 12px;
+}
+
+.detailHeadRow::before {
+  display: none;
+}
+
+.kickDay {
+  padding-left: 6px;
+  font-weight: 750;
+  color: #334155;
+}
+
+.concededPill {
+  display: inline-flex;
+  border-radius: 10px;
+  padding: 5px 8px;
+  font-weight: 750;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.concededPill[data-conceded="true"] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.series {
+  font-weight: 750;
+  color: #334155;
+}
+
+.impactPill {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.impactPill strong {
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.impactPill em {
+  font-style: normal;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.impactPill[data-impact="etkiliyor"] strong {
+  color: #9a3412;
+}
+
+.impactPill[data-impact="etkilemiyor"] strong {
+  color: #166534;
+}
+
+.impactPill[data-impact="belirsiz"] strong {
+  color: #475569;
+}
+
+.statsCell {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: #334155;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.statsCell a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.statsCell a:hover {
+  text-decoration: underline;
+}
+
+.statsMissing {
+  color: var(--muted);
 }
 
 .metrics article {
@@ -333,6 +533,28 @@
   color: #334155;
 }
 
+@media (max-width: 1200px) {
+  .detailRow,
+  .detailHeadRow {
+    grid-template-columns:
+      64px
+      minmax(120px, 1.2fr)
+      56px
+      88px
+      52px
+      minmax(140px, 1.3fr);
+  }
+
+  .detailRow > :nth-child(6),
+  .detailHeadRow > :nth-child(6),
+  .detailRow > :nth-child(7),
+  .detailHeadRow > :nth-child(7),
+  .detailRow > :nth-child(9),
+  .detailHeadRow > :nth-child(9) {
+    display: none;
+  }
+}
+
 @media (max-width: 1100px) {
   .metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -372,6 +594,24 @@
   .head > :nth-child(5) {
     display: none;
   }
+
+  .detailRow,
+  .detailHeadRow {
+    grid-template-columns: minmax(0, 1.1fr) 56px 88px minmax(0, 1.2fr);
+  }
+
+  .detailRow > :nth-child(1),
+  .detailHeadRow > :nth-child(1),
+  .detailRow > :nth-child(5),
+  .detailHeadRow > :nth-child(5),
+  .detailRow > :nth-child(6),
+  .detailHeadRow > :nth-child(6),
+  .detailRow > :nth-child(7),
+  .detailHeadRow > :nth-child(7),
+  .detailRow > :nth-child(9),
+  .detailHeadRow > :nth-child(9) {
+    display: none;
+  }
 }
 
 :global(html[data-theme="dark"]) .page {
@@ -386,6 +626,43 @@
 
 :global(html[data-theme="dark"]) .heroCopy p,
 :global(html[data-theme="dark"]) .empty {
+  color: #94a3b8;
+}
+
+:global(html[data-theme="dark"]) .teamSelect {
+  background: #111f33;
+  color: #e2e8f0;
+}
+
+:global(html[data-theme="dark"]) .kickDay,
+:global(html[data-theme="dark"]) .series,
+:global(html[data-theme="dark"]) .statsCell {
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .detailRow {
+  border-color: rgba(70, 110, 170, 0.32);
+}
+
+:global(html[data-theme="dark"]) .concededPill {
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+:global(html[data-theme="dark"]) .concededPill[data-conceded="true"] {
+  background: rgba(220, 38, 38, 0.2);
+  color: #fca5a5;
+}
+
+:global(html[data-theme="dark"]) .impactPill[data-impact="etkiliyor"] strong {
+  color: #fdba74;
+}
+
+:global(html[data-theme="dark"]) .impactPill[data-impact="etkilemiyor"] strong {
+  color: #86efac;
+}
+
+:global(html[data-theme="dark"]) .impactPill[data-impact="belirsiz"] strong {
   color: #94a3b8;
 }
 

@@ -3,11 +3,16 @@ import assert from "node:assert/strict";
 import { classifyEuropeanRound } from "@/lib/european-competition-stage";
 import {
   computeEuropeCupTableRanks,
+  consecutiveConcededSeriesLabel,
   europeCupCodeForApiId,
   europeCupLabel,
   europeCupRankLabel,
   europeFollowBetTone,
   europeFollowBetToneLabel,
+  europeImpactCommentary,
+  europeImpactToneLabel,
+  goalsForTeam,
+  pickDomesticWindowAfterEurope,
   pickNextDomesticAfterEurope,
   postEuropeResultLabel,
 } from "@/lib/europe-cup-shared";
@@ -26,6 +31,7 @@ function run() {
   assert.equal(europeCupRankLabel("UEL", null, "tr"), "AL");
 
   const europeKickoff = new Date("2026-09-17T19:00:00.000Z");
+  const nextEuropeKickoff = new Date("2026-10-01T19:00:00.000Z");
   const domestic = [
     {
       id: 1,
@@ -54,6 +60,15 @@ function run() {
       homeTeamId: 40,
       awayTeamId: 10,
     },
+    {
+      id: 4,
+      kickoffAt: new Date("2026-10-05T16:00:00.000Z"),
+      status: "FINISHED",
+      homeScore: 3,
+      awayScore: 0,
+      homeTeamId: 10,
+      awayTeamId: 50,
+    },
   ];
 
   const next = pickNextDomesticAfterEurope(10, europeKickoff, domestic);
@@ -62,6 +77,31 @@ function run() {
 
   const none = pickNextDomesticAfterEurope(99, europeKickoff, domestic);
   assert.equal(none, null);
+
+  const window = pickDomesticWindowAfterEurope(
+    10,
+    europeKickoff,
+    nextEuropeKickoff,
+    domestic,
+  );
+  assert.deepEqual(
+    window.map((match) => match.id),
+    [2, 3],
+  );
+
+  const afterLastEurope = pickDomesticWindowAfterEurope(
+    10,
+    nextEuropeKickoff,
+    null,
+    domestic,
+  );
+  assert.deepEqual(
+    afterLastEurope.map((match) => match.id),
+    [4],
+  );
+
+  assert.deepEqual(goalsForTeam(10, 10, 2, 1), { scored: 2, conceded: 1 });
+  assert.deepEqual(goalsForTeam(10, 40, 0, 2), { scored: 2, conceded: 0 });
 
   const ranks = computeEuropeCupTableRanks(
     [
@@ -118,6 +158,51 @@ function run() {
   assert.equal(postEuropeResultLabel("W", "tr"), "G");
   assert.equal(postEuropeResultLabel("D", "tr"), "B");
   assert.equal(postEuropeResultLabel("L", "tr"), "M");
+
+  const lossShort = europeImpactCommentary({
+    restDays: 2,
+    result: "L",
+    conceded: true,
+    consecutiveConceded: 1,
+    isFirstAfterEurope: true,
+  });
+  assert.equal(lossShort.tone, "etkiliyor");
+  assert.match(lossShort.commentaryTr, /etkilediği/);
+
+  const streak = europeImpactCommentary({
+    restDays: 5,
+    result: "D",
+    conceded: true,
+    consecutiveConceded: 3,
+    isFirstAfterEurope: false,
+  });
+  assert.equal(streak.tone, "etkiliyor");
+  assert.match(streak.commentaryTr, /peş peşe gol yeme/);
+
+  const solid = europeImpactCommentary({
+    restDays: 2,
+    result: "W",
+    conceded: false,
+    consecutiveConceded: 0,
+    isFirstAfterEurope: true,
+  });
+  assert.equal(solid.tone, "etkilemiyor");
+  assert.match(solid.commentaryTr, /etkilemiyor/);
+
+  const unclear = europeImpactCommentary({
+    restDays: 6,
+    result: "D",
+    conceded: true,
+    consecutiveConceded: 1,
+    isFirstAfterEurope: false,
+  });
+  assert.equal(unclear.tone, "belirsiz");
+
+  assert.equal(europeImpactToneLabel("etkiliyor", "tr"), "Etkiliyor");
+  assert.equal(europeImpactToneLabel("etkilemiyor", "tr"), "Etkilemiyor");
+  assert.equal(europeImpactToneLabel("belirsiz", "tr"), "Belirsiz");
+  assert.equal(consecutiveConcededSeriesLabel(1, "tr"), "—");
+  assert.equal(consecutiveConcededSeriesLabel(3, "tr"), "Gol yeme ×3");
 
   console.log("europe-cup-context.selftest: ok");
 }
