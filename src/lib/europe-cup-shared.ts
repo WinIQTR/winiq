@@ -46,16 +46,55 @@ export type PostEuropeLeagueRow = {
   restDays: number;
 };
 
+/** Honest schedule/result observation — not a tip and not an edge claim. */
+export type EuropeImpactTone = "etkiliyor" | "etkilemiyor" | "belirsiz";
+
+/** Optional Neon match-team stats (only when rows exist). */
+export type PostEuropeMatchStatsSnapshot = {
+  shots: number | null;
+  shotsOnTarget: number | null;
+  possession: number | null;
+  expectedGoals: number | null;
+};
+
+/**
+ * Every finished domestic match in the window after a Europe fixture
+ * (until the next Europe kickoff, or season end after the last Europe return).
+ */
+export type PostEuropeDomesticDetailRow = PostEuropeLeagueRow & {
+  /** Goals scored by the selected team in the league match. */
+  goalsScored: number;
+  /** Goals conceded by the selected team. */
+  goalsConceded: number;
+  conceded: boolean;
+  /** 1 = first domestic after that Europe fixture. */
+  domesticIndex: number;
+  /**
+   * Consecutive domestic matches (in this Europe→next-Europe window)
+   * ending here where the team conceded ≥1. 0 if clean sheet.
+   */
+  consecutiveConceded: number;
+  impactTone: EuropeImpactTone;
+  commentaryTr: string;
+  commentaryEn: string;
+  /** True when Neon has a MatchTeamStatistic row for this team/match. */
+  hasTeamStats: boolean;
+  teamStats: PostEuropeMatchStatsSnapshot | null;
+};
+
 export type EuropeCupContextBundle = {
   seasonYear: number;
   byTeamId: Record<number, TeamEuropeCupProfile>;
   postEuropeRows: PostEuropeLeagueRow[];
+  /** All domestic matches after each Europe fixture (team detail). */
+  postEuropeDetailRows: PostEuropeDomesticDetailRow[];
   summary: {
     teamsInEurope: number;
     postEuropeSamples: number;
     wins: number;
     draws: number;
     losses: number;
+    detailSamples: number;
   };
 };
 
@@ -186,11 +225,7 @@ export function computeEuropeCupTableRanks(
   return ranks;
 }
 
-/**
- * Pure helper: after a European kickoff, pick the next finished domestic
- * league match for the same team (used by loaders + selftests).
- */
-export function pickNextDomesticAfterEurope<T extends {
+type DomesticMatchLike = {
   id: number;
   kickoffAt: Date;
   status: string;
@@ -198,22 +233,169 @@ export function pickNextDomesticAfterEurope<T extends {
   awayScore: number | null;
   homeTeamId: number;
   awayTeamId: number;
-}>(
+};
+
+/**
+ * Pure helper: after a European kickoff, pick the next finished domestic
+ * league match for the same team (used by loaders + selftests).
+ */
+export function pickNextDomesticAfterEurope<T extends DomesticMatchLike>(
   teamId: number,
   europeKickoffAt: Date,
   domesticMatches: readonly T[],
 ): T | null {
-  const next = domesticMatches
-    .filter(
-      (match) =>
-        (match.homeTeamId === teamId || match.awayTeamId === teamId) &&
-        match.status === "FINISHED" &&
-        match.homeScore !== null &&
-        match.awayScore !== null &&
-        match.kickoffAt.getTime() > europeKickoffAt.getTime(),
-    )
-    .sort((left, right) => left.kickoffAt.getTime() - right.kickoffAt.getTime())[0];
-  return next ?? null;
+  const window = pickDomesticWindowAfterEurope(
+    teamId,
+    europeKickoffAt,
+    null,
+    domesticMatches,
+  );
+  return window[0] ?? null;
+}
+
+/**
+ * All finished domestic matches for the team after `europeKickoffAt` and
+ * before `nextEuropeKickoffAt` (exclusive). Pass `null` for next when this
+ * is the season’s last Europe return (window runs to end of available data).
+ */
+export function pickDomesticWindowAfterEurope<T extends DomesticMatchLike>(
+  teamId: number,
+  europeKickoffAt: Date,
+  nextEuropeKickoffAt: Date | null,
+  domesticMatches: readonly T[],
+): T[] {
+  const start = europeKickoffAt.getTime();
+  const end = nextEuropeKickoffAt?.getTime() ?? Number.POSITIVE_INFINITY;
+  return domesticMatches
+    .filter((match) => {
+      if (match.homeTeamId !== teamId && match.awayTeamId !== teamId) return false;
+      if (match.status !== "FINISHED") return false;
+      if (match.homeScore === null || match.awayScore === null) return false;
+      const kick = match.kickoffAt.getTime();
+      return kick > start && kick < end;
+    })
+    .sort((left, right) => left.kickoffAt.getTime() - right.kickoffAt.getTime());
+}
+
+export function goalsForTeam(
+  teamId: number,
+  homeTeamId: number,
+  homeScore: number,
+  awayScore: number,
+): { scored: number; conceded: number } {
+  const isHome = teamId === homeTeamId;
+  return {
+    scored: isHome ? homeScore : awayScore,
+    conceded: isHome ? awayScore : homeScore,
+  };
+}
+
+/**
+ * Honest, deterministic TR/EN note from rest + result + concede streak.
+ * Never invents edge; labels observation only.
+ */
+export function europeImpactCommentary(input: {
+  restDays: number;
+  result: PostEuropeLeagueResult;
+  conceded: boolean;
+  consecutiveConceded: number;
+  isFirstAfterEurope: boolean;
+  dikkatMaxRestDays?: number;
+}): {
+  tone: EuropeImpactTone;
+  commentaryTr: string;
+  commentaryEn: string;
+} {
+  const dikkatMax = input.dikkatMaxRestDays ?? EUROPE_FOLLOW_DIKKAT_REST_DAYS;
+  const shortRest = Number.isFinite(input.restDays) && input.restDays <= dikkatMax;
+  const streak = Math.max(0, Math.floor(input.consecutiveConceded));
+
+  if (streak >= 3) {
+    return {
+      tone: "etkiliyor",
+      commentaryTr: `Avrupa sonrası ${streak} peş peşe gol yeme — etkilediği izlenimi. Kenar iddiası yok.`,
+      commentaryEn: `${streak} consecutive conceded after Europe — looks affected. No edge claim.`,
+    };
+  }
+
+  if (shortRest && input.result === "L") {
+    return {
+      tone: "etkiliyor",
+      commentaryTr: `${input.restDays}g kısa dönüş sonrası mağlubiyet — etkilediği izlenimi. Öneri değil.`,
+      commentaryEn: `Loss after ${input.restDays}d short turnaround — looks affected. Not a tip.`,
+    };
+  }
+
+  if (shortRest && streak >= 2) {
+    return {
+      tone: "etkiliyor",
+      commentaryTr: `Kısa dinlenme + ${streak} peş peşe gol yeme — etkilediği izlenimi. Uydurma kenar yok.`,
+      commentaryEn: `Short rest + ${streak} consecutive conceded — looks affected. No invented edge.`,
+    };
+  }
+
+  if (shortRest && input.result === "W" && !input.conceded) {
+    return {
+      tone: "etkilemiyor",
+      commentaryTr: `Kısa dinlenmeye rağmen galibiyet + clean sheet — etkilemiyor görünüyor.`,
+      commentaryEn: `Win + clean sheet despite short rest — looks unaffected.`,
+    };
+  }
+
+  if (!shortRest && input.result === "W" && !input.conceded) {
+    return {
+      tone: "etkilemiyor",
+      commentaryTr: `Olağan aralık + galibiyet / clean sheet — etkilemiyor görünüyor.`,
+      commentaryEn: `Ordinary gap + win / clean sheet — looks unaffected.`,
+    };
+  }
+
+  if (!shortRest && input.result === "W") {
+    return {
+      tone: "etkilemiyor",
+      commentaryTr: `Olağan dinlenme sonrası galibiyet — etkilemiyor görünüyor.`,
+      commentaryEn: `Win after ordinary rest — looks unaffected.`,
+    };
+  }
+
+  if (input.isFirstAfterEurope && shortRest && input.conceded) {
+    return {
+      tone: "belirsiz",
+      commentaryTr: `Kısa dönüşte gol yedi; tek örnek — net etki belirsiz.`,
+      commentaryEn: `Conceded on short turnaround; single sample — impact unclear.`,
+    };
+  }
+
+  return {
+    tone: "belirsiz",
+    commentaryTr: `Net etki yok; karışık / yetersiz örnek. Takvim notu; öneri değil.`,
+    commentaryEn: `No clear impact; mixed / thin sample. Schedule note; not a tip.`,
+  };
+}
+
+export function europeImpactToneLabel(
+  tone: EuropeImpactTone,
+  locale: "tr" | "en" = "tr",
+): string {
+  if (tone === "etkiliyor") {
+    return locale === "tr" ? "Etkiliyor" : "Affected";
+  }
+  if (tone === "etkilemiyor") {
+    return locale === "tr" ? "Etkilemiyor" : "Unaffected";
+  }
+  return locale === "tr" ? "Belirsiz" : "Unclear";
+}
+
+export function consecutiveConcededSeriesLabel(
+  consecutiveConceded: number,
+  locale: "tr" | "en" = "tr",
+): string {
+  if (consecutiveConceded < 2) {
+    return locale === "tr" ? "—" : "—";
+  }
+  return locale === "tr"
+    ? `Gol yeme ×${consecutiveConceded}`
+    : `Conceded ×${consecutiveConceded}`;
 }
 
 /**

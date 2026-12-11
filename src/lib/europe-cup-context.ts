@@ -8,9 +8,14 @@ import { classifyEuropeanRound } from "@/lib/european-competition-stage";
 import {
   computeEuropeCupTableRanks,
   europeCupCodeForApiId,
+  europeImpactCommentary,
+  goalsForTeam,
+  pickDomesticWindowAfterEurope,
   pickNextDomesticAfterEurope,
   type EuropeCupContextBundle,
+  type PostEuropeDomesticDetailRow,
   type PostEuropeLeagueRow,
+  type PostEuropeMatchStatsSnapshot,
   type TeamEuropeCupProfile,
 } from "@/lib/europe-cup-shared";
 import { prisma } from "@/lib/prisma";
@@ -21,12 +26,16 @@ export type {
   TeamEuropeCupProfile,
   PostEuropeLeagueResult,
   PostEuropeLeagueRow,
+  PostEuropeDomesticDetailRow,
+  PostEuropeMatchStatsSnapshot,
   EuropeCupContextBundle,
   EuropeFollowBetTone,
+  EuropeImpactTone,
 } from "@/lib/europe-cup-shared";
 
 export {
   computeEuropeCupTableRanks,
+  consecutiveConcededSeriesLabel,
   EUROPE_FOLLOW_DIKKAT_REST_DAYS,
   europeCupCodeForApiId,
   europeCupLabel,
@@ -35,6 +44,10 @@ export {
   europeFollowBetTone,
   europeFollowBetToneLabel,
   europeFollowBetToneNote,
+  europeImpactCommentary,
+  europeImpactToneLabel,
+  goalsForTeam,
+  pickDomesticWindowAfterEurope,
   pickNextDomesticAfterEurope,
   postEuropeResultLabel,
   postEuropeResultTitle,
@@ -73,9 +86,12 @@ function resultForTeam(
   homeScore: number,
   awayScore: number,
 ): PostEuropeLeagueRow["result"] {
-  const isHome = teamId === homeTeamId;
-  const scored = isHome ? homeScore : awayScore;
-  const conceded = isHome ? awayScore : homeScore;
+  const { scored, conceded } = goalsForTeam(
+    teamId,
+    homeTeamId,
+    homeScore,
+    awayScore,
+  );
   if (scored > conceded) return "W";
   if (scored < conceded) return "L";
   return "D";
@@ -91,13 +107,36 @@ function emptyBundle(seasonYear: number): EuropeCupContextBundle {
     seasonYear,
     byTeamId: {},
     postEuropeRows: [],
+    postEuropeDetailRows: [],
     summary: {
       teamsInEurope: 0,
       postEuropeSamples: 0,
       wins: 0,
       draws: 0,
       losses: 0,
+      detailSamples: 0,
     },
+  };
+}
+
+function snapshotFromStat(row: {
+  shots: number | null;
+  shotsOnTarget: number | null;
+  possession: number | null;
+  expectedGoals: number | null;
+} | null | undefined): PostEuropeMatchStatsSnapshot | null {
+  if (!row) return null;
+  const hasAny =
+    row.shots != null ||
+    row.shotsOnTarget != null ||
+    row.possession != null ||
+    row.expectedGoals != null;
+  if (!hasAny) return null;
+  return {
+    shots: row.shots,
+    shotsOnTarget: row.shotsOnTarget,
+    possession: row.possession,
+    expectedGoals: row.expectedGoals,
   };
 }
 
@@ -191,6 +230,7 @@ export async function loadEuropeCupContext(
 
   const teamIds = [...byTeamId.keys()];
   const postEuropeRows: PostEuropeLeagueRow[] = [];
+  const postEuropeDetailRows: PostEuropeDomesticDetailRow[] = [];
 
   if (teamIds.length > 0 && domesticApiIds.length > 0) {
     const domesticMatches = (await prisma.match.findMany({
@@ -276,10 +316,144 @@ export async function loadEuropeCupContext(
         });
       }
     }
+
+    // Team detail: ALL domestic matches after each Europe fixture
+    // (window ends at the team's next Europe kickoff, or season end).
+    const europeByTeam = new Map<number, MatchRow[]>();
+    for (const europe of finishedEurope) {
+      for (const team of [europe.homeTeam, europe.awayTeam]) {
+        const list = europeByTeam.get(team.id) ?? [];
+        list.push(europe);
+        europeByTeam.set(team.id, list);
+      }
+    }
+
+    for (const [teamId, teamEurope] of europeByTeam) {
+      const profile = byTeamId.get(teamId);
+      if (!profile) continue;
+      const ordered = [...teamEurope].sort(
+        (left, right) => left.kickoffAt.getTime() - right.kickoffAt.getTime(),
+      );
+
+      for (let i = 0; i < ordered.length; i += 1) {
+        const europe = ordered[i]!;
+        const code = europeCupCodeForApiId(europe.season.league.apiId);
+        if (!code) continue;
+        if (europe.homeScore === null || europe.awayScore === null) continue;
+
+        const nextEurope = ordered[i + 1] ?? null;
+        const window = pickDomesticWindowAfterEurope(
+          teamId,
+          europe.kickoffAt,
+          nextEurope?.kickoffAt ?? null,
+          domesticMatches,
+        );
+
+        const europeOpponent =
+          europe.homeTeamId === teamId
+            ? europe.awayTeam.name
+            : europe.homeTeam.name;
+
+        let consecutiveConceded = 0;
+        window.forEach((league, index) => {
+          if (league.homeScore === null || league.awayScore === null) return;
+          const goals = goalsForTeam(
+            teamId,
+            league.homeTeamId,
+            league.homeScore,
+            league.awayScore,
+          );
+          const conceded = goals.conceded > 0;
+          consecutiveConceded = conceded ? consecutiveConceded + 1 : 0;
+          const result = resultForTeam(
+            teamId,
+            league.homeTeamId,
+            league.homeScore,
+            league.awayScore,
+          );
+          const restDays = restDaysBetween(europe.kickoffAt, league.kickoffAt);
+          const impact = europeImpactCommentary({
+            restDays,
+            result,
+            conceded,
+            consecutiveConceded,
+            isFirstAfterEurope: index === 0,
+          });
+          const opponent =
+            league.homeTeamId === teamId
+              ? league.awayTeam.name
+              : league.homeTeam.name;
+
+          postEuropeDetailRows.push({
+            teamId,
+            teamName: profile.teamName,
+            cupCode: code,
+            cupName: europe.season.league.name,
+            europeMatchId: europe.id,
+            europeKickoffAt: europe.kickoffAt,
+            europeOpponent,
+            europeScoreLabel: scoreLabel(europe.homeScore, europe.awayScore),
+            leagueMatchId: league.id,
+            leagueName: league.season.league.name,
+            leagueKickoffAt: league.kickoffAt,
+            leagueOpponent: opponent,
+            leagueScoreLabel: scoreLabel(league.homeScore, league.awayScore),
+            result,
+            restDays,
+            goalsScored: goals.scored,
+            goalsConceded: goals.conceded,
+            conceded,
+            domesticIndex: index + 1,
+            consecutiveConceded,
+            impactTone: impact.tone,
+            commentaryTr: impact.commentaryTr,
+            commentaryEn: impact.commentaryEn,
+            hasTeamStats: false,
+            teamStats: null,
+          });
+        });
+      }
+    }
+
+    const detailMatchIds = [
+      ...new Set(postEuropeDetailRows.map((row) => row.leagueMatchId)),
+    ];
+    if (detailMatchIds.length > 0) {
+      const statsRows = await prisma.matchTeamStatistic.findMany({
+        where: {
+          matchId: { in: detailMatchIds },
+          teamId: { in: teamIds },
+        },
+        select: {
+          matchId: true,
+          teamId: true,
+          shots: true,
+          shotsOnTarget: true,
+          possession: true,
+          expectedGoals: true,
+        },
+      });
+      const statsByKey = new Map<string, (typeof statsRows)[number]>();
+      for (const row of statsRows) {
+        statsByKey.set(`${row.matchId}:${row.teamId}`, row);
+      }
+      for (const row of postEuropeDetailRows) {
+        const found = statsByKey.get(`${row.leagueMatchId}:${row.teamId}`);
+        const snapshot = snapshotFromStat(found);
+        row.hasTeamStats = snapshot != null;
+        row.teamStats = snapshot;
+      }
+    }
   }
 
   postEuropeRows.sort(
     (left, right) => right.leagueKickoffAt.getTime() - left.leagueKickoffAt.getTime(),
+  );
+  postEuropeDetailRows.sort(
+    (left, right) =>
+      left.teamName.localeCompare(right.teamName) ||
+      left.europeKickoffAt.getTime() - right.europeKickoffAt.getTime() ||
+      left.leagueKickoffAt.getTime() - right.leagueKickoffAt.getTime(),
   );
 
   const wins = postEuropeRows.filter((row) => row.result === "W").length;
@@ -295,12 +469,14 @@ export async function loadEuropeCupContext(
     seasonYear,
     byTeamId: byTeamIdRecord,
     postEuropeRows,
+    postEuropeDetailRows,
     summary: {
       teamsInEurope: byTeamId.size,
       postEuropeSamples: postEuropeRows.length,
       wins,
       draws,
       losses,
+      detailSamples: postEuropeDetailRows.length,
     },
   };
 }
