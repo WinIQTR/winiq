@@ -16,14 +16,17 @@ import {
   type PostEuropeDomesticDetailRow,
   type PostEuropeLeagueRow,
   type PostEuropeMatchStatsSnapshot,
+  type TeamDomesticSeasonRow,
   type TeamEuropeCupProfile,
 } from "@/lib/europe-cup-shared";
 import { prisma } from "@/lib/prisma";
 
 export type {
+  DomesticVenueFilter,
   EuropeCupCode,
   EuropeCupMembership,
   TeamEuropeCupProfile,
+  TeamDomesticSeasonRow,
   PostEuropeLeagueResult,
   PostEuropeLeagueRow,
   PostEuropeDomesticDetailRow,
@@ -46,6 +49,7 @@ export {
   europeFollowBetToneNote,
   europeImpactCommentary,
   europeImpactToneLabel,
+  filterDomesticByVenue,
   goalsForTeam,
   pickDomesticWindowAfterEurope,
   pickNextDomesticAfterEurope,
@@ -108,6 +112,7 @@ function emptyBundle(seasonYear: number): EuropeCupContextBundle {
     byTeamId: {},
     postEuropeRows: [],
     postEuropeDetailRows: [],
+    domesticSeasonRows: [],
     summary: {
       teamsInEurope: 0,
       postEuropeSamples: 0,
@@ -115,6 +120,7 @@ function emptyBundle(seasonYear: number): EuropeCupContextBundle {
       draws: 0,
       losses: 0,
       detailSamples: 0,
+      domesticSeasonSamples: 0,
     },
   };
 }
@@ -231,6 +237,7 @@ export async function loadEuropeCupContext(
   const teamIds = [...byTeamId.keys()];
   const postEuropeRows: PostEuropeLeagueRow[] = [];
   const postEuropeDetailRows: PostEuropeDomesticDetailRow[] = [];
+  const domesticSeasonRows: TeamDomesticSeasonRow[] = [];
 
   if (teamIds.length > 0 && domesticApiIds.length > 0) {
     const domesticMatches = (await prisma.match.findMany({
@@ -383,6 +390,7 @@ export async function loadEuropeCupContext(
             league.homeTeamId === teamId
               ? league.awayTeam.name
               : league.homeTeam.name;
+          const isHome = league.homeTeamId === teamId;
 
           postEuropeDetailRows.push({
             teamId,
@@ -403,6 +411,7 @@ export async function loadEuropeCupContext(
             goalsScored: goals.scored,
             goalsConceded: goals.conceded,
             conceded,
+            isHome,
             domesticIndex: index + 1,
             consecutiveConceded,
             impactTone: impact.tone,
@@ -415,13 +424,75 @@ export async function loadEuropeCupContext(
       }
     }
 
-    const detailMatchIds = [
-      ...new Set(postEuropeDetailRows.map((row) => row.leagueMatchId)),
+    // Full domestic season rows (includes pre-first-Europe matches).
+    const afterEuropeByMatch = new Map<
+      number,
+      {
+        europeMatchId: number;
+        europeOpponent: string;
+        europeScoreLabel: string;
+      }
+    >();
+    for (const row of postEuropeDetailRows) {
+      if (!afterEuropeByMatch.has(row.leagueMatchId)) {
+        afterEuropeByMatch.set(row.leagueMatchId, {
+          europeMatchId: row.europeMatchId,
+          europeOpponent: row.europeOpponent,
+          europeScoreLabel: row.europeScoreLabel,
+        });
+      }
+    }
+
+    for (const league of domesticMatches) {
+      if (league.homeScore === null || league.awayScore === null) continue;
+      for (const teamId of [league.homeTeamId, league.awayTeamId]) {
+        const profile = byTeamId.get(teamId);
+        if (!profile) continue;
+        const isHome = league.homeTeamId === teamId;
+        const goals = goalsForTeam(
+          teamId,
+          league.homeTeamId,
+          league.homeScore,
+          league.awayScore,
+        );
+        const after = afterEuropeByMatch.get(league.id) ?? null;
+        domesticSeasonRows.push({
+          teamId,
+          teamName: profile.teamName,
+          matchId: league.id,
+          kickoffAt: league.kickoffAt,
+          leagueName: league.season.league.name,
+          opponent: isHome ? league.awayTeam.name : league.homeTeam.name,
+          scoreLabel: scoreLabel(league.homeScore, league.awayScore),
+          result: resultForTeam(
+            teamId,
+            league.homeTeamId,
+            league.homeScore,
+            league.awayScore,
+          ),
+          isHome,
+          goalsScored: goals.scored,
+          goalsConceded: goals.conceded,
+          conceded: goals.conceded > 0,
+          afterEuropeMatchId: after?.europeMatchId ?? null,
+          afterEuropeOpponent: after?.europeOpponent ?? null,
+          afterEuropeScoreLabel: after?.europeScoreLabel ?? null,
+          hasTeamStats: false,
+          teamStats: null,
+        });
+      }
+    }
+
+    const statsMatchIds = [
+      ...new Set([
+        ...postEuropeDetailRows.map((row) => row.leagueMatchId),
+        ...domesticSeasonRows.map((row) => row.matchId),
+      ]),
     ];
-    if (detailMatchIds.length > 0) {
+    if (statsMatchIds.length > 0) {
       const statsRows = await prisma.matchTeamStatistic.findMany({
         where: {
-          matchId: { in: detailMatchIds },
+          matchId: { in: statsMatchIds },
           teamId: { in: teamIds },
         },
         select: {
@@ -443,6 +514,12 @@ export async function loadEuropeCupContext(
         row.hasTeamStats = snapshot != null;
         row.teamStats = snapshot;
       }
+      for (const row of domesticSeasonRows) {
+        const found = statsByKey.get(`${row.matchId}:${row.teamId}`);
+        const snapshot = snapshotFromStat(found);
+        row.hasTeamStats = snapshot != null;
+        row.teamStats = snapshot;
+      }
     }
   }
 
@@ -454,6 +531,11 @@ export async function loadEuropeCupContext(
       left.teamName.localeCompare(right.teamName) ||
       left.europeKickoffAt.getTime() - right.europeKickoffAt.getTime() ||
       left.leagueKickoffAt.getTime() - right.leagueKickoffAt.getTime(),
+  );
+  domesticSeasonRows.sort(
+    (left, right) =>
+      left.teamName.localeCompare(right.teamName) ||
+      left.kickoffAt.getTime() - right.kickoffAt.getTime(),
   );
 
   const wins = postEuropeRows.filter((row) => row.result === "W").length;
@@ -470,6 +552,7 @@ export async function loadEuropeCupContext(
     byTeamId: byTeamIdRecord,
     postEuropeRows,
     postEuropeDetailRows,
+    domesticSeasonRows,
     summary: {
       teamsInEurope: byTeamId.size,
       postEuropeSamples: postEuropeRows.length,
@@ -477,6 +560,7 @@ export async function loadEuropeCupContext(
       draws,
       losses,
       detailSamples: postEuropeDetailRows.length,
+      domesticSeasonSamples: domesticSeasonRows.length,
     },
   };
 }

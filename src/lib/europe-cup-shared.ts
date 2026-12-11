@@ -67,6 +67,8 @@ export type PostEuropeDomesticDetailRow = PostEuropeLeagueRow & {
   /** Goals conceded by the selected team. */
   goalsConceded: number;
   conceded: boolean;
+  /** True when the selected team was home in the domestic match. */
+  isHome: boolean;
   /** 1 = first domestic after that Europe fixture. */
   domesticIndex: number;
   /**
@@ -82,12 +84,45 @@ export type PostEuropeDomesticDetailRow = PostEuropeLeagueRow & {
   teamStats: PostEuropeMatchStatsSnapshot | null;
 };
 
+/** Venue for a team's domestic league match (not European cups). */
+export type DomesticVenueFilter = "ALL" | "HOME" | "AWAY";
+
+/**
+ * Full finished domestic-league season row for a Europe-playing team
+ * (Neon domestic competitions only — not UCL/UEL/UECL).
+ */
+export type TeamDomesticSeasonRow = {
+  teamId: number;
+  teamName: string;
+  matchId: number;
+  kickoffAt: Date;
+  leagueName: string;
+  opponent: string;
+  scoreLabel: string;
+  result: PostEuropeLeagueResult;
+  isHome: boolean;
+  goalsScored: number;
+  goalsConceded: number;
+  conceded: boolean;
+  /** Preceding Europe fixture when this match sits in a post-Europe window. */
+  afterEuropeMatchId: number | null;
+  afterEuropeOpponent: string | null;
+  afterEuropeScoreLabel: string | null;
+  hasTeamStats: boolean;
+  teamStats: PostEuropeMatchStatsSnapshot | null;
+};
+
 export type EuropeCupContextBundle = {
   seasonYear: number;
   byTeamId: Record<number, TeamEuropeCupProfile>;
   postEuropeRows: PostEuropeLeagueRow[];
   /** All domestic matches after each Europe fixture (team detail). */
   postEuropeDetailRows: PostEuropeDomesticDetailRow[];
+  /**
+   * Every finished domestic-league match for Europe teams this season
+   * (includes pre-first-Europe matches omitted from postEuropeDetailRows).
+   */
+  domesticSeasonRows: TeamDomesticSeasonRow[];
   summary: {
     teamsInEurope: number;
     postEuropeSamples: number;
@@ -95,8 +130,19 @@ export type EuropeCupContextBundle = {
     draws: number;
     losses: number;
     detailSamples: number;
+    domesticSeasonSamples: number;
   };
 };
+
+/** Keep domestic rows that match All / Home / Away venue filter. */
+export function filterDomesticByVenue<T extends { isHome: boolean }>(
+  rows: readonly T[],
+  venue: DomesticVenueFilter,
+): T[] {
+  if (venue === "HOME") return rows.filter((row) => row.isHome);
+  if (venue === "AWAY") return rows.filter((row) => !row.isHome);
+  return [...rows];
+}
 
 export function europeCupCodeForApiId(apiId: number): EuropeCupCode | null {
   const competition = getEuropeanCompetitions().find((item) => item.apiId === apiId);
