@@ -45,8 +45,10 @@ export async function destroyCurrentSession(): Promise<void> {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
   if (token) {
+    const tokenHash = hashSessionToken(token);
+    authCacheStore().delete(tokenHash);
     await prisma.userSession.deleteMany({
-      where: { tokenHash: hashSessionToken(token) },
+      where: { tokenHash },
     });
   }
 
@@ -59,25 +61,53 @@ export async function destroyCurrentSession(): Promise<void> {
   });
 }
 
+type CachedAuthUser = {
+  expiresAtMs: number;
+  user: AuthenticatedUser | null;
+};
+
+const AUTH_CACHE_TTL_MS = 30_000;
+const globalAuthCache = globalThis as unknown as {
+  betProjectAuthByToken?: Map<string, CachedAuthUser>;
+};
+
+function authCacheStore(): Map<string, CachedAuthUser> {
+  if (!globalAuthCache.betProjectAuthByToken) {
+    globalAuthCache.betProjectAuthByToken = new Map();
+  }
+  return globalAuthCache.betProjectAuthByToken;
+}
+
 export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
 
   if (!token) return null;
 
+  const tokenHash = hashSessionToken(token);
+  const cache = authCacheStore();
+  const cached = cache.get(tokenHash);
+  if (cached && cached.expiresAtMs > Date.now()) {
+    return cached.user;
+  }
+
   const session = await prisma.userSession.findUnique({
-    where: { tokenHash: hashSessionToken(token) },
+    where: { tokenHash },
     include: { user: true },
   });
 
   if (!session || session.expiresAt.getTime() <= Date.now()) {
+    cache.set(tokenHash, { expiresAtMs: Date.now() + AUTH_CACHE_TTL_MS, user: null });
     return null;
   }
 
   const user = session.user;
 
-  if (!isMembershipActive(user.status, user.membershipEndsAt)) return null;
+  if (!isMembershipActive(user.status, user.membershipEndsAt)) {
+    cache.set(tokenHash, { expiresAtMs: Date.now() + AUTH_CACHE_TTL_MS, user: null });
+    return null;
+  }
 
-  return {
+  const authenticated: AuthenticatedUser = {
     id: user.id,
     email: user.email,
     name: user.name,
@@ -85,6 +115,11 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
     plan: user.plan,
     membershipEndsAt: user.membershipEndsAt,
   };
+  cache.set(tokenHash, {
+    expiresAtMs: Date.now() + AUTH_CACHE_TTL_MS,
+    user: authenticated,
+  });
+  return authenticated;
 }
 
 export async function requireAdmin(): Promise<AuthenticatedUser> {

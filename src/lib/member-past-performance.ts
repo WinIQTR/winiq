@@ -183,11 +183,16 @@ function bandFromCounts(wins: number, losses: number, voids: number, total: numb
  * Dashboard snapshot alone is too thin (upcoming-heavy) and previously drove
  * all-zero Güçlü/Orta/Zayıf cards while the results list still showed a few
  * published rows.
+ *
+ * `includeMatchDetails: false` skips the heavy 400-row nested join used for
+ * results boards — enough for member home ÖZET cards and v2 desk trust chips.
  */
 export async function loadMemberPastPerformance(options?: {
   matchLimit?: number;
+  includeMatchDetails?: boolean;
 }): Promise<MemberPastPerformanceBundle> {
   const matchLimit = options?.matchLimit ?? 40;
+  const includeMatchDetails = options?.includeMatchDetails !== false;
 
   const settledRows = await prisma.smartPickHistory.findMany({
     where: { result: { in: ["WON", "LOST", "VOID"] } },
@@ -204,6 +209,9 @@ export async function loadMemberPastPerformance(options?: {
       leagueName: true,
       kickoffAt: true,
       publishedAt: true,
+      probability: true,
+      actualHomeScore: true,
+      actualAwayScore: true,
     },
   });
 
@@ -363,6 +371,130 @@ export async function loadMemberPastPerformance(options?: {
     (total, band) => total + band.samples,
     0,
   );
+
+  if (!includeMatchDetails) {
+    const recentResults = [...settledRows]
+      .sort((a, b) => b.kickoffAt.getTime() - a.kickoffAt.getTime())
+      .map((row) => row.result)
+      .filter(
+        (result): result is "WON" | "LOST" | "VOID" =>
+          result === "WON" || result === "LOST" || result === "VOID",
+      )
+      .slice(0, 40);
+
+    let streak = 0;
+    let streakKind: "WON" | "LOST" | null = null;
+    for (const item of recentResults) {
+      if (item === "VOID") continue;
+      if (!streakKind) {
+        streakKind = item;
+        streak = 1;
+        continue;
+      }
+      if (item === streakKind) streak += 1;
+      else break;
+    }
+
+    const honestyFullSamples: HonestyPickSample[] = [];
+    let homeWins = 0;
+    let scoredMatches = 0;
+    const scoredSeen = new Set<number>();
+    for (const row of settledRows) {
+      if (row.result === "WON" || row.result === "LOST") {
+        const p = normalizePickProbability(row.probability);
+        if (p != null) {
+          honestyFullSamples.push({
+            probability: p,
+            won: row.result === "WON",
+          });
+        }
+      }
+      if (scoredSeen.has(row.matchId)) continue;
+      if (row.actualHomeScore == null || row.actualAwayScore == null) continue;
+      scoredSeen.add(row.matchId);
+      scoredMatches += 1;
+      if (row.actualHomeScore > row.actualAwayScore) homeWins += 1;
+    }
+    const honestyReport = buildMemberHonestyReport(honestyFullSamples);
+
+    const equitySparkline =
+      equityPoints.length > 1
+        ? (() => {
+            const min = Math.min(...equityPoints);
+            const max = Math.max(...equityPoints);
+            const span = Math.max(1e-6, max - min);
+            return equityPoints
+              .map((value, index) => {
+                const x = (index / (equityPoints.length - 1)) * 100;
+                const y = 26 - ((value - min) / span) * 24;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+              })
+              .join(" ");
+          })()
+        : null;
+
+    const leagueChips = [...leagueMap.entries()]
+      .map(([label, counts]) => {
+        const samples = counts.wins + counts.losses;
+        return {
+          label,
+          samples,
+          rate: samples ? (counts.wins / samples) * 100 : 0,
+        };
+      })
+      .filter((item) => item.samples >= 20)
+      .sort((a, b) => b.rate - a.rate)
+      .slice(0, 6);
+
+    const clvPct =
+      clvSamples.length > 0
+        ? (clvSamples.reduce((sum, value) => sum + value, 0) / clvSamples.length) *
+          100
+        : null;
+
+    return {
+      performance,
+      oddsBands,
+      strengthEvaluated,
+      oddsBandEvaluated,
+      oddsMissing,
+      matches: [],
+      v2: {
+        equitySparkline,
+        clvPct,
+        loggedBeforeKickoffPct: loggedTotal
+          ? (loggedBefore / loggedTotal) * 100
+          : null,
+        recentResults,
+        streakLabel:
+          streakKind && streak > 0
+            ? `${streak} ${streakKind === "WON" ? "win" : "loss"} streak`
+            : "No streak yet",
+        leagueChips,
+        voidsExcludedNote: true,
+        homeBaselineHitRate:
+          scoredMatches > 0 ? (homeWins / scoredMatches) * 100 : null,
+      },
+      honesty: {
+        settled: honestyReport.settled,
+        hits: honestyReport.hits,
+        misses: honestyReport.misses,
+        hitRate: honestyReport.hitRate,
+        brier: honestyReport.brier,
+        ece: honestyReport.ece,
+        favouriteSamples: honestyReport.favouriteSamples,
+        favouriteHits: honestyReport.favouriteHits,
+        favouriteHitRate: honestyReport.favouriteHitRate,
+        calibration: honestyReport.calibration.map((bin) => ({
+          label: bin.label,
+          samples: bin.samples,
+          meanPredicted: bin.meanPredicted,
+          observedHitRate: bin.observedHitRate,
+          gapPp: bin.gapPp,
+        })),
+      },
+    };
+  }
 
   const recent = await prisma.smartPickHistory.findMany({
     where: { result: { in: ["WON", "LOST", "VOID"] } },

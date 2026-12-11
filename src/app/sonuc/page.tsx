@@ -9,8 +9,8 @@ import { loadPublicTrackRecordSummary } from "@/lib/public-track-record";
 
 import styles from "./sonuc.module.css";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/** Public ÖZET uses a short-lived Neon aggregate cache (see loadPublicTrackRecordSummary). */
+export const revalidate = 120;
 
 function formatRate(rate: number | null): string {
   if (rate == null || !Number.isFinite(rate)) return "—";

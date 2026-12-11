@@ -123,17 +123,20 @@ export async function readSeriNotlarCacheForMatch(
 }
 
 /**
- * Prefer live DB build; fall back to last good cache on failure.
+ * Prefer cache on the request path (refresh jobs rebuild offline).
+ * Live DB build only when cache misses — avoids season-wide finished scans on SSR.
  */
 export async function loadSeriNotlarWithCache(
   matchId: number,
 ): Promise<{ report: SeriNotlarReport | null; fromCache: boolean }> {
+  const cached = await readSeriNotlarCacheForMatch(matchId);
+  if (cached) return { report: cached, fromCache: true };
+
   try {
     const report = await loadSeriNotlarForMatch(matchId);
     if (report) return { report, fromCache: false };
   } catch (error) {
     console.error("[seri-notlar] live load failed", matchId, error);
   }
-  const cached = await readSeriNotlarCacheForMatch(matchId);
-  return { report: cached, fromCache: Boolean(cached) };
+  return { report: null, fromCache: false };
 }
