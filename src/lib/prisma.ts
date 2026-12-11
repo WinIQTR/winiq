@@ -41,11 +41,5 @@ export const prisma =
     .betProjectPrisma ??
   createPrismaClient();
 
-if (
-  process.env.NODE_ENV !==
-  "production"
-) {
-  globalForPrisma
-    .betProjectPrisma =
-    prisma;
-}
+// Keep one client/pool per isolate in production too (Netlify/serverless cold paths).
+globalForPrisma.betProjectPrisma = prisma;

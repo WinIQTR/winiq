@@ -167,10 +167,36 @@ export function mergeDashboardPredictionHistory(
     .slice(0, MAXIMUM_ARCHIVED_PREDICTIONS);
 }
 
+type ParsedSnapshotCache = {
+  mtimeMs: number;
+  predictions: ProductionDashboardPrediction[];
+};
+
+const globalSnapshotCache = globalThis as unknown as {
+  betProjectDashboardSnapshot?: ParsedSnapshotCache;
+};
+
+/**
+ * Parse the ~4MB dashboard JSON once per isolate (mtime-keyed).
+ * Avoids re-parsing on every member SSR within the same warm function.
+ */
 async function readDashboardPredictionSnapshot(
   limit: number,
 ): Promise<ProductionDashboardPrediction[]> {
   try {
+    const { stat } = await import("node:fs/promises");
+    let mtimeMs = 0;
+    try {
+      mtimeMs = (await stat(PREDICTION_DASHBOARD_SNAPSHOT_PATH)).mtimeMs;
+    } catch {
+      mtimeMs = 0;
+    }
+
+    const cached = globalSnapshotCache.betProjectDashboardSnapshot;
+    if (cached && cached.mtimeMs === mtimeMs && mtimeMs > 0) {
+      return cached.predictions.slice(0, limit);
+    }
+
     const content = await readFile(
       PREDICTION_DASHBOARD_SNAPSHOT_PATH,
       "utf8",
@@ -193,15 +219,23 @@ async function readDashboardPredictionSnapshot(
       return [];
     }
 
-    return snapshot.predictions
+    const predictions = snapshot.predictions
       .map(hydratePrediction)
       .filter(
         (
           prediction,
         ): prediction is ProductionDashboardPrediction =>
           prediction !== null,
-      )
-      .slice(0, limit);
+      );
+
+    if (mtimeMs > 0) {
+      globalSnapshotCache.betProjectDashboardSnapshot = {
+        mtimeMs,
+        predictions,
+      };
+    }
+
+    return predictions.slice(0, limit);
   } catch (error: unknown) {
     const errorCode =
       error &&
@@ -266,6 +300,7 @@ export async function saveDashboardPredictionSnapshot(
   );
 
   await rename(temporaryPath, filePath);
+  globalSnapshotCache.betProjectDashboardSnapshot = undefined;
 
   // Neon stamp so member “Son güncelleme” can advance without a Netlify redeploy.
   try {
@@ -293,10 +328,12 @@ export async function saveDashboardPredictionSnapshot(
 
 export async function loadDashboardPredictionSnapshot(
   limit = 5_000,
+  options: { enrichStreaks?: boolean } = {},
 ): Promise<ProductionDashboardPrediction[]> {
   if (!Number.isInteger(limit) || limit <= 0) {
     throw new Error("limit must be a positive integer.");
   }
+  const enrichStreaks = options.enrichStreaks !== false;
 
   const predictions = await readDashboardPredictionSnapshot(limit);
   const byTeamDate = new Map<string, ProductionDashboardPrediction>();
@@ -312,6 +349,9 @@ export async function loadDashboardPredictionSnapshot(
     .slice(0, limit);
 
   // Enrich stale snapshots with DB streak facts (no live API; one season query).
+  // Skip on member-home critical path — match detail rebuilds when needed.
+  if (!enrichStreaks) return deduped;
+
   const needsStreak = deduped.some(
     (row) =>
       (!row.streakFacts || row.streakFacts.length === 0) &&

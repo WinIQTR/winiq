@@ -166,13 +166,16 @@ export default async function MemberMatchDetailPage({
     odds?: string;
   }>;
 }) {
-  const user = await requireMember();
-  const locale = await readAppLocale();
   const matchId = Number((await params).matchId);
   if (!Number.isInteger(matchId)) notFound();
   const navQuery = searchParams ? await searchParams : {};
 
-  const loaded = await loadMemberMatchPrediction(matchId);
+  // Auth + locale + prediction in parallel (was a sequential waterfall).
+  const [user, locale, loaded] = await Promise.all([
+    requireMember(),
+    readAppLocale(),
+    loadMemberMatchPrediction(matchId),
+  ]);
   if (!loaded) notFound();
   const { prediction, hasPublishedPrediction } = loaded;
 
@@ -207,11 +210,6 @@ export default async function MemberMatchDetailPage({
       primary?.pickScore ?? primary?.probability ?? prediction.confidenceScore ?? pickProbability,
     ),
   );
-
-  const league = await prisma.league.findFirst({
-    where: { name: prediction.leagueName },
-    select: { logoUrl: true },
-  });
 
   const topPicks = (prediction.topPicks.length
     ? prediction.topPicks
@@ -249,42 +247,18 @@ export default async function MemberMatchDetailPage({
     tr,
   );
 
-  const matchMeta = await prisma.match.findUnique({
+  const existingStreakFacts =
+    ((prediction.streakFacts as StreakFact[] | undefined) ?? []).length > 0;
+
+  const matchMetaPromise = prisma.match.findUnique({
     where: { id: matchId },
     select: { seasonId: true, kickoffAt: true, homeTeamId: true, awayTeamId: true },
   });
 
-  let streakFacts: StreakFact[] =
-    (prediction.streakFacts as StreakFact[] | undefined) ?? [];
-  let streakFactsUpdatedAt = prediction.streakFactsUpdatedAt ?? null;
-  let streakFactsInsufficient = Boolean(prediction.streakFactsInsufficient);
-  if (!streakFacts.length && matchMeta?.homeTeamId && matchMeta.awayTeamId) {
-    const samples = await buildTeamSampleMaps(
-      ACTIVE_SEASON_YEAR,
-      matchMeta.kickoffAt,
-    );
-    const streak = buildTeamStreakFacts({
-      homeTeam: prediction.homeTeam,
-      awayTeam: prediction.awayTeam,
-      homeTeamId: matchMeta.homeTeamId,
-      awayTeamId: matchMeta.awayTeamId,
-      homeSamples: samples.byTeam.get(matchMeta.homeTeamId) ?? [],
-      awaySamples: samples.byTeam.get(matchMeta.awayTeamId) ?? [],
-      maxFacts: 3,
-    });
-    streakFacts = streak.facts;
-    streakFactsUpdatedAt = streak.updatedAt;
-    streakFactsInsufficient = streak.insufficient;
-  }
-
-  const seriReport = buildSeriReportFromPrediction({
-    prediction,
-    hasPublishedPrediction,
-    streakFacts,
-    t: tr,
-  });
-
   const [
+    league,
+    matchMeta,
+    streakRebuild,
     matchContext,
     liveBoardMap,
     events,
@@ -299,6 +273,26 @@ export default async function MemberMatchDetailPage({
     finishedIntel,
     knowledgeCompare,
   ] = await Promise.all([
+    prisma.league.findFirst({
+      where: { name: prediction.leagueName },
+      select: { logoUrl: true },
+    }),
+    matchMetaPromise,
+    !existingStreakFacts && prediction.homeTeamId && prediction.awayTeamId
+      ? buildTeamSampleMaps(ACTIVE_SEASON_YEAR, new Date(prediction.kickoffAt))
+          .then((samples) =>
+            buildTeamStreakFacts({
+              homeTeam: prediction.homeTeam,
+              awayTeam: prediction.awayTeam,
+              homeTeamId: prediction.homeTeamId as number,
+              awayTeamId: prediction.awayTeamId as number,
+              homeSamples: samples.byTeam.get(prediction.homeTeamId as number) ?? [],
+              awaySamples: samples.byTeam.get(prediction.awayTeamId as number) ?? [],
+              maxFacts: 3,
+            }),
+          )
+          .catch(() => null)
+      : Promise.resolve(null),
     buildMatchContextSummary(matchId).catch(() => null),
     loadMatchLiveBoards([matchId]),
     loadMatchEvents(matchId),
@@ -332,17 +326,21 @@ export default async function MemberMatchDetailPage({
           awayTeamName: prediction.awayTeam,
         }).catch(() => null)
       : Promise.resolve(null),
-    prediction.homeTeamId && prediction.awayTeamId && matchMeta?.seasonId
-      ? buildMatchCompareSignals({
-          homeTeamId: prediction.homeTeamId,
-          awayTeamId: prediction.awayTeamId,
-          homeTeamName: prediction.homeTeam,
-          awayTeamName: prediction.awayTeam,
-          seasonId: matchMeta.seasonId,
-          before: matchMeta.kickoffAt ?? new Date(prediction.kickoffAt),
-          t: tr,
-        }).catch(() => null)
-      : Promise.resolve(null),
+    matchMetaPromise
+      .then((meta) =>
+        prediction.homeTeamId && prediction.awayTeamId && meta?.seasonId
+          ? buildMatchCompareSignals({
+              homeTeamId: prediction.homeTeamId,
+              awayTeamId: prediction.awayTeamId,
+              homeTeamName: prediction.homeTeam,
+              awayTeamName: prediction.awayTeam,
+              seasonId: meta.seasonId,
+              before: meta.kickoffAt ?? new Date(prediction.kickoffAt),
+              t: tr,
+            }).catch(() => null)
+          : null,
+      )
+      .catch(() => null),
     prediction.homeTeamId && prediction.awayTeamId
       ? loadDeepMatchCompare({
           homeTeamId: prediction.homeTeamId,
@@ -370,6 +368,23 @@ export default async function MemberMatchDetailPage({
         }).catch(() => null)
       : Promise.resolve(null),
   ]);
+
+  let streakFacts: StreakFact[] =
+    (prediction.streakFacts as StreakFact[] | undefined) ?? [];
+  let streakFactsUpdatedAt = prediction.streakFactsUpdatedAt ?? null;
+  let streakFactsInsufficient = Boolean(prediction.streakFactsInsufficient);
+  if (!streakFacts.length && streakRebuild) {
+    streakFacts = streakRebuild.facts;
+    streakFactsUpdatedAt = streakRebuild.updatedAt;
+    streakFactsInsufficient = streakRebuild.insufficient;
+  }
+
+  const seriReport = buildSeriReportFromPrediction({
+    prediction,
+    hasPublishedPrediction,
+    streakFacts,
+    t: tr,
+  });
   const seriNotlarReport = seriNotlarLoad.report;
   const seriNotlarFromCache = seriNotlarLoad.fromCache;
   const liveBoard = liveBoardMap[matchId] ?? null;

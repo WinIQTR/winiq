@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 import styles from "./loading.module.css";
 
 function TacticsOverlay() {
@@ -35,18 +33,11 @@ function TacticsOverlay() {
   );
 }
 
+/** Lightweight shell — no priority brand photo while Neon SSR finishes. */
 export default function Loading() {
   return (
     <main className={styles.shell} aria-busy="true" aria-live="polite">
       <div className={styles.backdrop} aria-hidden>
-        <Image
-          className={styles.backdropImage}
-          src="/brand/landing-pitch.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-        />
         <div className={styles.backdropScrim} />
         <TacticsOverlay />
       </div>

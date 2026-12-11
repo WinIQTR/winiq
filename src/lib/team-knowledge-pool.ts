@@ -4,6 +4,8 @@
  * and odds-band historical W% when bookmaker history exists.
  */
 
+import { unstable_cache } from "next/cache";
+
 import { prisma } from "@/lib/prisma";
 import {
   buildFormWindow,
@@ -350,7 +352,7 @@ export async function loadTeamKnowledgePool(options: {
   };
 }
 
-export async function loadMatchKnowledgePoolCompare(options: {
+async function loadMatchKnowledgePoolCompareUncached(options: {
   matchId: number;
   homeTeamId: number;
   awayTeamId: number;
@@ -387,4 +389,24 @@ export async function loadMatchKnowledgePoolCompare(options: {
     note: compared.note,
     deltas: compared.deltas,
   };
+}
+
+const loadCachedMatchKnowledgePoolCompare = unstable_cache(
+  async (matchId: number, homeTeamId: number, awayTeamId: number) =>
+    loadMatchKnowledgePoolCompareUncached({ matchId, homeTeamId, awayTeamId }),
+  ["match-knowledge-pool-compare-v1"],
+  { revalidate: 90 },
+);
+
+/** Shared across match detail + compare SSR for the same fixture. */
+export async function loadMatchKnowledgePoolCompare(options: {
+  matchId: number;
+  homeTeamId: number;
+  awayTeamId: number;
+}): Promise<MatchKnowledgePoolCompare | null> {
+  return loadCachedMatchKnowledgePoolCompare(
+    options.matchId,
+    options.homeTeamId,
+    options.awayTeamId,
+  );
 }

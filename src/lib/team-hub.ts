@@ -3,6 +3,8 @@
  * No per-view API-Football calls — Free plan safe.
  */
 
+import { unstable_cache } from "next/cache";
+
 import { ACTIVE_SEASON_YEAR } from "@/config/season";
 import { prisma } from "@/lib/prisma";
 import { fineFieldsFromTeamSeasonPayload } from "@/lib/team-season-payload";
@@ -220,15 +222,10 @@ function mean(values: number[]): number | null {
   return values.reduce((a, b) => a + b, 0) / values.length;
 }
 
-/**
- * Load member team hub from Neon only.
- */
-export async function loadTeamHub(
+async function loadTeamHubUncached(
   teamId: number,
-  options: { matchLimit?: number } = {},
+  matchLimit: number,
 ): Promise<TeamHubData | null> {
-  const matchLimit = options.matchLimit ?? 40;
-
   if (!Number.isInteger(teamId) || teamId <= 0) return null;
 
   const team = await prisma.team.findUnique({
@@ -754,4 +751,24 @@ export async function loadTeamHub(
     formSeries,
     squad,
   };
+}
+
+const loadCachedTeamHub = unstable_cache(
+  async (teamId: number, matchLimit: number) =>
+    loadTeamHubUncached(teamId, matchLimit),
+  ["team-hub-v1"],
+  { revalidate: 90 },
+);
+
+/**
+ * Load member team hub from Neon only.
+ * Short-lived cache cuts duplicate hub work on match → compare navigations.
+ */
+export async function loadTeamHub(
+  teamId: number,
+  options: { matchLimit?: number } = {},
+): Promise<TeamHubData | null> {
+  const matchLimit = options.matchLimit ?? 40;
+  if (!Number.isInteger(teamId) || teamId <= 0) return null;
+  return loadCachedTeamHub(teamId, matchLimit);
 }

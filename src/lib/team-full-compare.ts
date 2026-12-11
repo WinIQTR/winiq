@@ -251,8 +251,9 @@ export async function loadTeamFullCompare(
   if (!match) return null;
 
   const [homeHub, awayHub, poolCompare] = await Promise.all([
-    loadTeamHub(match.homeTeamId, { matchLimit: 12 }),
-    loadTeamHub(match.awayTeamId, { matchLimit: 12 }),
+    // Slimmer hub for compare SSR; unstable_cache shares warm hubs across navigations.
+    loadTeamHub(match.homeTeamId, { matchLimit: 8 }),
+    loadTeamHub(match.awayTeamId, { matchLimit: 8 }),
     loadMatchKnowledgePoolCompare({
       matchId: match.id,
       homeTeamId: match.homeTeamId,
